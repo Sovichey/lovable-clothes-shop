@@ -47,7 +47,7 @@ export function ProductCard({ product }: ProductCardProps) {
       <Button
         variant="ghost"
         size="icon"
-        className="absolute top-2 right-2 z-10 h-8 w-8 bg-transparent border border-grey rounded-full hover:bg-black/5 transition-colors"
+        className="absolute right-0 top-0 z-10 h-11 w-11 rounded-none border-0 bg-transparent p-0 shadow-none transition-colors hover:bg-transparent"
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -60,15 +60,15 @@ export function ProductCard({ product }: ProductCardProps) {
         aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
       >
         <Heart
-          className={`h-4 w-4 transition-colors ${
-            wishlisted ? "fill-red-500 text-red-500" : "text-muted-foreground"
+          className={`!h-6 !w-6 text-black transition-colors ${
+            wishlisted ? "fill-black" : "fill-none"
           }`}
         />
       </Button>
 
       {/* Sale Badge */}
       {hasDiscount && (
-        <Badge className="absolute top-2 left-2 z-10 bg-red-500 hover:bg-red-600">
+        <Badge className="absolute left-0 top-0 z-10 rounded-none border-0 bg-black px-4 py-1.5 text-white hover:bg-black">
           Sale
         </Badge>
       )}

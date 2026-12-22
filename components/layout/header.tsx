@@ -3,6 +3,7 @@
 import type React from "react";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Search, ShoppingBag, User, Menu, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,13 +12,29 @@ import { useCart } from "@/lib/context/cart-context";
 import { useWishlist } from "@/lib/context/wishlist-context";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const regions = [
+  { id: "kh", name: "Cambodia", language: "Khmer", flag: "🇰🇭" },
+  { id: "uk", name: "United Kingdom", language: "English", flag: "🇬🇧" },
+];
 
 export function Header() {
   const { itemCount } = useCart();
   const { items: wishlistItems } = useWishlist();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedRegion, setSelectedRegion] = useState("kh");
   const router = useRouter();
+  const currentRegion = regions.find((region) => region.id === selectedRegion)!;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,7 +86,44 @@ export function Header() {
             </Link>
           </div>
           {/* Right: Search and Actions (desktop only) */}
-          <div className="hidden lg:flex items-center justify-end space-x-2">
+          <div className="hidden lg:flex items-center justify-end gap-4">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Country and language: ${currentRegion.name}, ${currentRegion.language}`}
+                  title={`${currentRegion.name} · ${currentRegion.language}`}
+                  className="h-9 w-9 shrink-0 rounded-full p-0"
+                >
+                  <Image
+                    src={selectedRegion === "kh" ? "/khmer-flag.png" : "/uk-flag.png"}
+                    alt={`${currentRegion.name} flag`}
+                    width={24}
+                    height={24}
+                    className="h-6 w-6 rounded-full object-cover"
+                  />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>Country / Language</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuRadioGroup
+                  value={selectedRegion}
+                  onValueChange={setSelectedRegion}
+                >
+                  {regions.map((region) => (
+                    <DropdownMenuRadioItem key={region.id} value={region.id}>
+                      <span aria-hidden="true">{region.flag}</span>
+                      <span>{region.name}</span>
+                      <span className="ml-auto text-muted-foreground">
+                        {region.language}
+                      </span>
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <div className="w-40 relative">
               <form
                 onSubmit={handleSearch}
@@ -92,36 +146,38 @@ export function Header() {
                 </button>
               </form>
             </div>
-            <Link href="/wishlist">
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Wishlist"
-                className="relative"
-              >
-                <Heart className="h-5 w-5 text-black" />
-                {wishlistItems.length > 0 && (
-                  <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-black text-white text-[10px] flex items-center justify-center">
-                    {wishlistItems.length}
-                  </span>
-                )}
-              </Button>
-            </Link>
-            <Link href="/signin">
-              <Button variant="ghost" size="icon" className="hidden lg:flex">
-                <User className="h-5 w-5" />
-              </Button>
-            </Link>
-            <Link href="/cart">
-              <Button variant="ghost" size="icon" className="relative">
-                <ShoppingBag className="h-5 w-5" />
-                {itemCount > 0 && (
-                  <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center">
-                    {itemCount}
-                  </span>
-                )}
-              </Button>
-            </Link>
+            <div className="flex items-center gap-1">
+              <Link href="/wishlist">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Wishlist"
+                  className="relative"
+                >
+                  <Heart className="h-5 w-5 text-black" />
+                  {wishlistItems.length > 0 && (
+                    <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-black text-white text-[10px] flex items-center justify-center">
+                      {wishlistItems.length}
+                    </span>
+                  )}
+                </Button>
+              </Link>
+              <Link href="/signin">
+                <Button variant="ghost" size="icon" className="hidden lg:flex">
+                  <User className="h-5 w-5" />
+                </Button>
+              </Link>
+              <Link href="/cart">
+                <Button variant="ghost" size="icon" className="relative">
+                  <ShoppingBag className="h-5 w-5" />
+                  {itemCount > 0 && (
+                    <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center">
+                      {itemCount}
+                    </span>
+                  )}
+                </Button>
+              </Link>
+            </div>
           </div>
           {/* Mobile/Tablet: Logo, Actions, Hamburger Menu (below lg) */}
           <div className="flex lg:hidden items-center justify-between w-full">

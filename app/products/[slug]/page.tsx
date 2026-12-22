@@ -105,12 +105,12 @@ export default function ProductDetailPage({
   const wishlisted = isWishlisted(product.id);
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+    <div className="container mx-auto max-w-7xl px-4 py-6 sm:py-8">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-12">
         {/* Product Images */}
-        <div className="space-y-4">
+        <div className="mx-auto w-full max-w-md space-y-4 lg:max-w-[26rem] xl:max-w-[28rem]">
           {/* Main Image */}
-          <div className="aspect-square overflow-hidden rounded-lg border">
+          <div className="mx-auto aspect-[4/5] w-full max-h-[70vh] overflow-hidden rounded-lg border bg-muted/20">
             <Image
               src={
                 product.images[selectedImage]?.imageUrl ||
@@ -119,13 +119,13 @@ export default function ProductDetailPage({
               alt={product.images[selectedImage]?.altText || product.name}
               width={600}
               height={600}
-              className="w-full h-full object-cover"
+              className="h-full w-full object-cover"
               unoptimized
             />
           </div>
 
           {/* Thumbnail Images */}
-          <div className="flex space-x-2 overflow-x-auto">
+          <div className="flex justify-center gap-2 overflow-x-auto lg:justify-start">
             {product.images.map((image, index) => (
               <button
                 key={image.id}
@@ -148,7 +148,7 @@ export default function ProductDetailPage({
         </div>
 
         {/* Product Info */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {/* Header */}
           <div>
             {/* Removed brand name and star rating */}
@@ -160,7 +160,7 @@ export default function ProductDetailPage({
           {/* Color Selection */}
           <div className="space-y-3">
             <h3 className="font-bold tracking-wide mb-2">Available Colors</h3>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-20 max-w-xs">
+            <div className="grid w-full max-w-sm grid-cols-2 gap-3">
               {availableColors.map((color) => {
                 const colorVariant = product.variants.find(
                   (v) => v.color === color
@@ -173,14 +173,13 @@ export default function ProductDetailPage({
                       setSelectedSize("");
                       setQuantity(1);
                     }}
-                    className={`flex flex-col items-center justify-center p-4 rounded-xl border transition-all shadow-sm bg-background
+                    className={`flex min-w-0 flex-col items-center justify-center rounded-none border bg-background p-4 shadow-sm transition-all
                       ${
                         selectedColor === color
-                          ? "border-primary ring-2 ring-primary"
+                          ? "border-primary"
                           : "border-gray-200 hover:border-primary"
                       }
                     `}
-                    style={{ minWidth: 90 }}
                     title={color}
                   >
                     <span
@@ -190,7 +189,7 @@ export default function ProductDetailPage({
                       }}
                     />
                     <span
-                      className={`text-sm ${
+                      className={`whitespace-nowrap text-sm ${
                         selectedColor === color
                           ? "font-bold text-foreground"
                           : "text-muted-foreground"
@@ -212,7 +211,7 @@ export default function ProductDetailPage({
                 <Link href="/size-guide">Size Guide</Link>
               </Button>
             </div>
-            <div className="grid grid-cols-5 gap-2">
+            <div className="flex flex-wrap gap-2">
               {availableSizes.map(({ size, stock }) => (
                 <button
                   key={size}
@@ -221,7 +220,7 @@ export default function ProductDetailPage({
                     setQuantity(1);
                   }}
                   disabled={stock === 0}
-                  className={`py-2 px-3 text-sm border border-black rounded-none transition-colors ${
+                  className={`min-w-14 whitespace-nowrap rounded-none border border-black px-3 py-2 text-sm transition-colors ${
                     selectedSize === size
                       ? "border-primary bg-primary text-primary-foreground"
                       : stock === 0
@@ -290,11 +289,11 @@ export default function ProductDetailPage({
               {((product.salePrice || product.price) * quantity).toFixed(2)}
             </Button>
 
-            <div className="flex space-x-3">
+            <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
               <Button
                 variant="outline"
                 size="lg"
-                className="flex-1 bg-white font-bold border-black rounded-none hover:bg-black hover:text-white tracking-wide"
+                className="w-full min-w-0 bg-white font-bold border-black rounded-none hover:bg-black hover:text-white tracking-wide"
                 onClick={() => {
                   if (wishlisted) {
                     removeFromWishlist(product.id);
@@ -315,7 +314,7 @@ export default function ProductDetailPage({
               <Button
                 variant="outline"
                 size="lg"
-                className="bg-white font-bold border-black rounded-none hover:bg-black hover:text-white tracking-wide"
+                className="w-full bg-white font-bold border-black rounded-none hover:bg-black hover:text-white tracking-wide sm:w-auto"
                 onClick={handleShare}
               >
                 <Share2 className="h-4 w-4 mr-2" />
@@ -325,7 +324,7 @@ export default function ProductDetailPage({
           </div>
 
           {/* Features */}
-          <div className="grid grid-cols-3 gap-4 py-6 border-t">
+          <div className="grid grid-cols-1 gap-4 border-t py-6 sm:grid-cols-3">
             <div className="text-center space-y-2">
               <Truck className="h-6 w-6 mx-auto text-primary" />
               <div>
