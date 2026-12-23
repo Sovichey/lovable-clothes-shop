@@ -6,10 +6,15 @@ import { CategorySection } from "@/components/sections/category-section";
 import { allProducts } from "@/lib/data/products";
 import Link from "next/link";
 
-// Get featured products
-const featuredProducts = allProducts
-  .filter((product) => product.featured)
-  .slice(0, 3);
+// Keep the homepage callouts paired with products that fit their themes.
+const featuredProductSlugs = [
+  "womens-trench-coat",
+  "mens-denim-jacket",
+  "womens-blazer",
+];
+const featuredProducts = featuredProductSlugs
+  .map((slug) => allProducts.find((product) => product.slug === slug))
+  .filter((product): product is (typeof allProducts)[number] => Boolean(product));
 
 export default function HomePage() {
   return (
@@ -32,7 +37,7 @@ export default function HomePage() {
               <div className="text-center font-bold uppercase tracking-[0.1em] text-lg mb-4">
                 {
                   [
-                    "MODERN GETAWAY FASHION",
+                    "NEW JETSET STYLE",
                     "FRESH SEASONAL STYLES",
                     "STYLISH WOMAN SEASON",
                   ][idx]
@@ -83,7 +88,8 @@ export default function HomePage() {
                 />
                 <button
                   type="submit"
-                  className="w-10 h-10 bg-black text-white flex items-center justify-center rounded-none border-l border-black hover:border hover:bg-transparent hover:text-black transition group focus:outline-none"
+                  aria-label="Submit email address"
+                  className="group flex h-10 w-10 items-center justify-center rounded-none border border-black bg-black text-white transition-colors duration-200 hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
                 >
                   <span className="sr-only">Submit</span>
                   <svg
@@ -95,7 +101,6 @@ export default function HomePage() {
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="transition group-hover:text-black"
                   >
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                     <polyline points="12 5 19 12 12 19"></polyline>

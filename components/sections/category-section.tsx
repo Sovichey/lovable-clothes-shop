@@ -28,7 +28,7 @@ const categories = [
 export function CategorySection() {
   return (
     <ScrollAnimation animation="fadeInUp">
-      <section className="container mx-auto px-4 py-6">
+      <section id="collections" className="container mx-auto scroll-mt-24 px-4 py-6">
         <div className="text-center mb-2">
           <h2 className="text-center font-bold uppercase tracking-[0.1em] text-lg mb-2">
             Shop by Category

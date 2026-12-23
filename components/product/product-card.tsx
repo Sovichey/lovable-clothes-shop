@@ -25,6 +25,9 @@ export function ProductCard({ product }: ProductCardProps) {
   const primaryImage =
     product.images.find((img) => img.isPrimary) || product.images[0];
   const hasDiscount = product.salePrice && product.salePrice < product.price;
+  const discountPercentage = hasDiscount
+    ? Math.round(((product.price - product.salePrice!) / product.price) * 100)
+    : 0;
   const defaultVariant = product.variants[0]; // Use first variant as default
   const wishlisted = isWishlisted(product.id);
 
@@ -68,14 +71,14 @@ export function ProductCard({ product }: ProductCardProps) {
 
       {/* Sale Badge */}
       {hasDiscount && (
-        <Badge className="absolute left-0 top-0 z-10 rounded-none border-0 bg-black px-4 py-1.5 text-white hover:bg-black">
-          Sale
+        <Badge className="absolute left-0 top-0 z-10 rounded-none border border-red-600 bg-red-600 px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-white hover:bg-red-700">
+          -{discountPercentage}%
         </Badge>
       )}
 
       {/* Product Image */}
       <Link href={`/products/${product.slug}`}>
-        <div className="aspect-square overflow-hidden relative group">
+        <div className="group relative aspect-[5/6] overflow-hidden">
           <Image
             src={
               primaryImage?.imageUrl || "/placeholder.svg?height=200&width=200"

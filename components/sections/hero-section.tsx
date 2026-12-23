@@ -61,7 +61,7 @@ export function HeroSection() {
                 className="text-xs bg-gray-100 text-gray-900 border rounded-none hover:text-white hover:bg-transparent hover:border-black font-bold tracking-wide"
                 asChild
               >
-                <Link href="/products/men" aria-label="Explore Collections">
+                <Link href="#collections" aria-label="Explore Collections">
                   EXPLORE COLLECTIONS
                 </Link>
               </Button>
