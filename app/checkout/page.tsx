@@ -18,11 +18,13 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCart } from "@/lib/context/cart-context";
 import { useToast } from "@/components/ui/toast";
+import { useCurrency } from "@/lib/context/currency-context";
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, total, clearCart } = useCart();
   const { addToast } = useToast();
+  const { formatCurrency } = useCurrency();
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [formData, setFormData] = useState({
@@ -325,7 +327,7 @@ export default function CheckoutPage() {
                           {item.variant.size} / {item.variant.color}
                         </p>
                         <p className="text-sm font-medium">
-                          ${(currentPrice * item.quantity).toFixed(2)}
+                          {formatCurrency(currentPrice * item.quantity)}
                         </p>
                       </div>
                     </div>
@@ -337,22 +339,22 @@ export default function CheckoutPage() {
               <div className="space-y-2 border-t pt-4">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span>${subtotal.toFixed(2)}</span>
+                  <span>{formatCurrency(subtotal)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Shipping</span>
                   <span>
-                    {shipping === 0 ? "Free" : `$${shipping.toFixed(2)}`}
+                    {shipping === 0 ? "Free" : formatCurrency(shipping)}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Tax</span>
-                  <span>${tax.toFixed(2)}</span>
+                  <span>{formatCurrency(tax)}</span>
                 </div>
                 <div className="border-t pt-2">
                   <div className="flex justify-between font-semibold text-lg">
                     <span>Total</span>
-                    <span>${finalTotal.toFixed(2)}</span>
+                    <span>{formatCurrency(finalTotal)}</span>
                   </div>
                 </div>
               </div>
@@ -366,7 +368,7 @@ export default function CheckoutPage() {
               >
                 {isProcessing
                   ? "Processing..."
-                  : `Place Order - $${finalTotal.toFixed(2)}`}
+                  : `Place Order - ${formatCurrency(finalTotal)}`}
               </Button>
 
               <p className="text-xs text-muted-foreground text-center">

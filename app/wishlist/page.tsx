@@ -8,7 +8,7 @@ import { ProductCard } from "@/components/product/product-card";
 export default function WishlistPage() {
   const { items } = useWishlist();
   return (
-    <div className="container mx-auto px-4 py-16 min-h-[60vh] flex flex-col items-center justify-center text-center">
+    <div className="container mx-auto flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center px-4 text-center">
       {items.length === 0 ? (
         <>
           <div className="mb-8">

@@ -4,7 +4,7 @@ import { Facebook, Instagram, Twitter, Mail } from "lucide-react";
 export function Footer() {
   return (
     <footer className="bg-black border-t">
-      <div className="mx-[5%] w-[90%] py-12">
+      <div className="mx-[5%] w-[90%] py-12 text-left">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Navigation Sections (span 3 columns on md+) */}
           <div className="md:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -66,7 +66,7 @@ export function Footer() {
                 >
                   Connect
                 </h3>
-                <div className="flex space-x-4 mt-2">
+                <div className="mt-2 flex justify-start space-x-4">
                   <Link
                     href="#"
                     className="text-white hover:text-black hover:bg-white border-2 border-white rounded-full bg-transparent p-1 transition"
@@ -151,11 +151,11 @@ export function Footer() {
                 >
                   We Accept
                 </h3>
-                <div className="flex items-center justify-start">
+                <div className="flex items-center justify-center md:justify-start">
                   <img
                     src="/payment/pay.png"
                     alt="Payment Methods"
-                    className="h-15 w-auto -ml-2"
+                    className="h-15 w-auto md:-ml-2"
                   />
                 </div>
               </div>

@@ -12,6 +12,7 @@ import { useState } from "react";
 import { useCart } from "@/lib/context/cart-context";
 import { useToast } from "@/components/ui/toast";
 import { useWishlist } from "@/lib/context/wishlist-context";
+import { useCurrency } from "@/lib/context/currency-context";
 
 interface ProductCardProps {
   product: Product;
@@ -21,6 +22,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCart();
   const { addToast } = useToast();
   const { addToWishlist, removeFromWishlist, isWishlisted } = useWishlist();
+  const { formatCurrency } = useCurrency();
 
   const primaryImage =
     product.images.find((img) => img.isPrimary) || product.images[0];
@@ -50,7 +52,7 @@ export function ProductCard({ product }: ProductCardProps) {
       <Button
         variant="ghost"
         size="icon"
-        className="absolute right-0 top-0 z-10 h-11 w-11 rounded-none border-0 bg-transparent p-0 shadow-none transition-colors hover:bg-transparent"
+          className="absolute right-0 top-0 z-10 h-11 w-11 rounded-none border-0 bg-transparent p-0 shadow-none transition-colors hover:bg-transparent"
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -63,7 +65,7 @@ export function ProductCard({ product }: ProductCardProps) {
         aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
       >
         <Heart
-          className={`!h-6 !w-6 text-black transition-colors ${
+          className={`!h-8 !w-8 text-black transition-colors ${
             wishlisted ? "fill-black" : "fill-none"
           }`}
         />
@@ -111,11 +113,11 @@ export function ProductCard({ product }: ProductCardProps) {
         {/* Price */}
         <div className="flex items-center justify-center space-x-2">
           <span className="font-semibold text-sm">
-            ${product.salePrice || product.price}
+            {formatCurrency(product.salePrice || product.price)}
           </span>
           {hasDiscount && (
             <span className="text-xs text-muted-foreground line-through">
-              ${product.price}
+              {formatCurrency(product.price)}
             </span>
           )}
         </div>

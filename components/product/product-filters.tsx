@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { useCurrency } from "@/lib/context/currency-context";
 import {
   Sheet,
   SheetContent,
@@ -38,6 +39,7 @@ export function ProductFilters({
   availableColors,
   availableMaterials,
 }: ProductFiltersProps) {
+  const { currency, formatCurrency } = useCurrency();
   const [isOpen, setIsOpen] = useState(false);
   const [priceRange, setPriceRange] = useState<[number, number]>(
     filters.priceRange || [0, 200]
@@ -197,19 +199,26 @@ export function ProductFilters({
           <AccordionContent>
             <div className="space-y-4">
               <Slider
-                value={priceRange}
+                value={
+                  currency === "USD"
+                    ? priceRange
+                    : priceRange.map((amount) => Math.round(amount * 4000))
+                }
                 onValueChange={(value) => {
-                  setPriceRange(value as [number, number]);
-                  handleFilterChange("priceRange", value);
+                  const usdRange = (currency === "USD"
+                    ? value
+                    : value.map((amount) => amount / 4000)) as [number, number];
+                  setPriceRange(usdRange);
+                  handleFilterChange("priceRange", usdRange);
                 }}
-                max={200}
+                max={currency === "USD" ? 200 : 800000}
                 min={0}
-                step={5}
+                step={currency === "USD" ? 5 : 5000}
                 className="w-full"
               />
               <div className="flex items-center justify-between text-sm text-muted-foreground">
-                <span>${priceRange[0]}</span>
-                <span>${priceRange[1]}</span>
+                <span>{formatCurrency(priceRange[0])}</span>
+                <span>{formatCurrency(priceRange[1])}</span>
               </div>
             </div>
           </AccordionContent>
@@ -233,9 +242,9 @@ export function ProductFilters({
             Filters
           </Button>
         </SheetTrigger>
-        <SheetContent side="left" className="w-80">
-          <SheetHeader>
-            <SheetTitle>Filters</SheetTitle>
+        <SheetContent side="left" className="w-80 [&>button]:top-6">
+          <SheetHeader className="flex h-6 flex-row items-center justify-start space-y-0 pr-8 text-left">
+            <SheetTitle className="text-left text-sm font-bold uppercase tracking-[0.08em]">Fashion Haven</SheetTitle>
           </SheetHeader>
           <div
             className="mt-6 overflow-y-auto max-h-[80vh] scrollbar-none"

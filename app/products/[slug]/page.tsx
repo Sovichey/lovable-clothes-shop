@@ -23,6 +23,7 @@ import type { Product } from "@/lib/types";
 import { allProducts } from "@/lib/data/products";
 import Link from "next/link";
 import { useWishlist } from "@/lib/context/wishlist-context";
+import { useCurrency } from "@/lib/context/currency-context";
 import { useRouter } from "next/navigation";
 
 export default function ProductDetailPage({
@@ -37,6 +38,7 @@ export default function ProductDetailPage({
 
   const { addItem } = useCart();
   const { addToast } = useToast();
+  const { formatCurrency } = useCurrency();
   const { addToWishlist, removeFromWishlist, isWishlisted } = useWishlist();
   const router = useRouter();
 
@@ -285,8 +287,7 @@ export default function ProductDetailPage({
                 selectedVariant.stockQuantity === 0
               }
             >
-              Add to Cart - $
-              {((product.salePrice || product.price) * quantity).toFixed(2)}
+              Add to Cart - {formatCurrency((product.salePrice || product.price) * quantity)}
             </Button>
 
             <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">

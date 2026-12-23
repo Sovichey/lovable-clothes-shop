@@ -23,6 +23,7 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
+        sans: ["Futura PT", "FuturaStd", "Helvetica", "Arial", "sans-serif"],
         didot: ["Didot", "serif"],
       },
       borderRadius: {

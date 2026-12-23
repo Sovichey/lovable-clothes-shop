@@ -16,10 +16,12 @@ import { ProductFilters } from "@/components/product/product-filters";
 import type { Product, FilterOptions } from "@/lib/types";
 import { allProducts } from "@/lib/data/products";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 
 export default function ProductsPage() {
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get("search") || "";
+  const categoryQuery = searchParams.get("category") || "";
   const [products, setProducts] = useState<Product[]>(allProducts);
   const [filters, setFilters] = useState<FilterOptions>({});
   const [sortBy, setSortBy] = useState<string>("name");
@@ -55,7 +57,6 @@ export default function ProductsPage() {
     }
 
     // Apply category filter from URL (now using top-level category IDs)
-    const categoryQuery = searchParams.get("category");
     if (categoryQuery) {
       filteredProducts = filteredProducts.filter((product) => {
         const categoryMap: { [key: string]: number[] } = {
@@ -132,14 +133,18 @@ export default function ProductsPage() {
     });
 
     setProducts(filteredProducts);
-  }, [filters, sortBy, searchQuery]);
+  }, [filters, sortBy, searchQuery, categoryQuery]);
 
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold tracking-wide mb-4">All Products</h1>
+        <h1 className="text-2xl font-bold tracking-wide mb-4">
+          {searchQuery ? "Search Results" : "All Products"}
+        </h1>
         <p className="font-xs tracking-wide text-black">
-          Discover our complete collection of premium clothing and accessories.
+          {searchQuery
+            ? `Showing results for “${searchQuery}”`
+            : "Discover our complete collection of premium clothing and accessories."}
         </p>
       </div>
 
@@ -189,9 +194,17 @@ export default function ProductsPage() {
           ) : (
             <div className="text-center py-12">
               <p className="text-muted-foreground mb-4">
-                No products found matching your criteria.
+                {searchQuery
+                  ? `No products found for “${searchQuery}”. Try a different search.`
+                  : "No products found matching your criteria."}
               </p>
-              <Button onClick={() => setFilters({})}>Clear Filters</Button>
+              {searchQuery ? (
+                <Button asChild>
+                  <Link href="/products" onClick={() => setFilters({})}>Clear Search</Link>
+                </Button>
+              ) : (
+                <Button onClick={() => setFilters({})}>Clear Filters</Button>
+              )}
             </div>
           )}
         </div>

@@ -3,6 +3,9 @@
 @tailwind utilities;
 
 html {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
   scroll-behavior: smooth;
 }
 
@@ -47,5 +50,8 @@ html {
 }
 
 body {
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  font-family: "Futura PT", FuturaStd, Helvetica, Arial, sans-serif;
 }

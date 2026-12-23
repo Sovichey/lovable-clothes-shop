@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { User, Package, Heart, Settings, LogOut } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Heart, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import {
   Card,
   CardContent,
@@ -12,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useCurrency } from "@/lib/context/currency-context";
 
 // Mock user data
 const mockUser = {
@@ -74,14 +76,41 @@ const getStatusColor = (status: string) => {
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState("overview");
+  const { formatCurrency } = useCurrency();
+  const searchParams = useSearchParams();
+  const sectionCopy = {
+    overview: {
+      title: "My Account",
+      description: "Manage your account, orders, and preferences",
+    },
+    orders: {
+      title: "Order History",
+      description: "View and track all your orders",
+    },
+    wishlist: {
+      title: "My Wishlist",
+      description: "Review the products you saved for later",
+    },
+    settings: {
+      title: "Account Settings",
+      description: "Manage your profile and account preferences",
+    },
+  } as const;
+  const currentSection = sectionCopy[activeTab as keyof typeof sectionCopy];
+
+  useEffect(() => {
+    const requestedTab = searchParams.get("tab");
+    if (["overview", "orders", "wishlist", "settings"].includes(requestedTab || "")) {
+      setActiveTab(requestedTab!);
+    }
+  }, [searchParams]);
+
 
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">My Account</h1>
-        <p className="text-muted-foreground">
-          Manage your account, orders, and preferences
-        </p>
+        <h1 className="text-3xl font-bold mb-2">{currentSection.title}</h1>
+        <p className="text-muted-foreground">{currentSection.description}</p>
       </div>
 
       <Tabs
@@ -89,25 +118,6 @@ export default function DashboardPage() {
         onValueChange={setActiveTab}
         className="space-y-6"
       >
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="overview" className="flex items-center gap-2">
-            <User className="h-4 w-4" />
-            Overview
-          </TabsTrigger>
-          <TabsTrigger value="orders" className="flex items-center gap-2">
-            <Package className="h-4 w-4" />
-            Orders
-          </TabsTrigger>
-          <TabsTrigger value="wishlist" className="flex items-center gap-2">
-            <Heart className="h-4 w-4" />
-            Wishlist
-          </TabsTrigger>
-          <TabsTrigger value="settings" className="flex items-center gap-2">
-            <Settings className="h-4 w-4" />
-            Settings
-          </TabsTrigger>
-        </TabsList>
-
         <TabsContent value="overview" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Card>
@@ -132,10 +142,9 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  $
-                  {mockOrders
+                  {formatCurrency(mockOrders
                     .reduce((sum, order) => sum + order.total, 0)
-                    .toFixed(2)}
+                  )}
                 </div>
                 <p className="text-xs text-muted-foreground">Lifetime value</p>
               </CardContent>
@@ -183,7 +192,7 @@ export default function DashboardPage() {
                           order.status.slice(1)}
                       </Badge>
                       <p className="text-sm font-medium mt-1">
-                        ${order.total.toFixed(2)}
+                        {formatCurrency(order.total)}
                       </p>
                     </div>
                   </div>
@@ -194,13 +203,7 @@ export default function DashboardPage() {
         </TabsContent>
 
         <TabsContent value="orders" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Order History</CardTitle>
-              <CardDescription>View and track all your orders</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-6">
+          <div className="space-y-6">
                 {mockOrders.map((order) => (
                   <div key={order.id} className="border rounded-lg p-6">
                     <div className="flex items-center justify-between mb-4">
@@ -216,7 +219,7 @@ export default function DashboardPage() {
                             order.status.slice(1)}
                         </Badge>
                         <p className="text-lg font-semibold mt-1">
-                          ${order.total.toFixed(2)}
+                          {formatCurrency(order.total)}
                         </p>
                       </div>
                     </div>
@@ -231,7 +234,7 @@ export default function DashboardPage() {
                             {item.name} × {item.quantity}
                           </span>
                           <span>
-                            ${(item.price * item.quantity).toFixed(2)}
+                            {formatCurrency(item.price * item.quantity)}
                           </span>
                         </div>
                       ))}
@@ -254,17 +257,11 @@ export default function DashboardPage() {
                     </div>
                   </div>
                 ))}
-              </div>
-            </CardContent>
-          </Card>
+          </div>
         </TabsContent>
 
         <TabsContent value="wishlist" className="space-y-6">
           <Card>
-            <CardHeader>
-              <CardTitle>My Wishlist</CardTitle>
-              <CardDescription>Items you've saved for later</CardDescription>
-            </CardHeader>
             <CardContent>
               <div className="text-center py-12">
                 <Heart className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
@@ -330,10 +327,10 @@ export default function DashboardPage() {
                 <Button variant="outline" className="w-full bg-transparent">
                   Two-Factor Authentication
                 </Button>
-                <Button variant="destructive" className="w-full">
-                  <LogOut className="h-4 w-4 mr-2" />
-                  Sign Out
-                </Button>
+                  <Button variant="destructive" className="w-full">
+                    <LogOut className="h-4 w-4 mr-2" />
+                    Sign Out
+                  </Button>
               </CardContent>
             </Card>
           </div>

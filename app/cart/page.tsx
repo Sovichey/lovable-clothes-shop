@@ -6,10 +6,12 @@ import { Minus, Plus, Trash2, ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useCart } from "@/lib/context/cart-context"
 import { useToast } from "@/components/ui/toast"
+import { useCurrency } from "@/lib/context/currency-context"
 
 export default function CartPage() {
   const { items, total, itemCount, updateQuantity, removeItem } = useCart()
   const { addToast } = useToast()
+  const { formatCurrency } = useCurrency()
 
   const handleQuantityChange = (id: number, newQuantity: number) => {
     if (newQuantity < 1) {
@@ -33,10 +35,10 @@ export default function CartPage() {
 
   if (items.length === 0) {
     return (
-      <div className="container mx-auto px-4 py-16">
-        <div className="text-center space-y-6">
+      <div className="container mx-auto flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center px-4 text-center">
+        <div className="space-y-6">
           <h1 className="text-2xl text-black font-bold tracking-wide uppercase">Your Cart is Empty!</h1>
-          <p className="text-muted-foreground tex-sm mt-3">Looks like you haven't added any items to your cart yet.</p>
+          <p className="text-muted-foreground text-sm mt-3">Looks like you haven't added any items to your cart yet.</p>
           <Button asChild className="rounded-none font-bold tracking-wide border border-black hover:text-black hover:bg-white">
             <Link href="/products">
               <ArrowLeft className="mr-2 h-4 w-4" />
@@ -129,8 +131,8 @@ export default function CartPage() {
 
                     {/* Price */}
                     <div className="text-right">
-                      <p className="font-medium">${(currentPrice * item.quantity).toFixed(2)}</p>
-                      <p className="text-sm text-muted-foreground">${currentPrice} each</p>
+                      <p className="font-medium">{formatCurrency(currentPrice * item.quantity)}</p>
+                      <p className="text-sm text-muted-foreground">{formatCurrency(currentPrice)} each</p>
                     </div>
                   </div>
                 </div>
@@ -147,27 +149,27 @@ export default function CartPage() {
             <div className="space-y-2">
               <div className="flex justify-between">
                 <span>Subtotal ({itemCount} items)</span>
-                <span>${total.toFixed(2)}</span>
+                <span>{formatCurrency(total)}</span>
               </div>
               <div className="flex justify-between">
                 <span>Shipping</span>
-                <span>{total >= 50 ? "Free" : "$5.99"}</span>
+                <span>{total >= 50 ? "Free" : formatCurrency(5.99)}</span>
               </div>
               <div className="flex justify-between">
                 <span>Tax</span>
-                <span>${(total * 0.08).toFixed(2)}</span>
+                <span>{formatCurrency(total * 0.08)}</span>
               </div>
               <div className="border-t pt-2">
                 <div className="flex justify-between font-semibold text-lg">
                   <span>Total</span>
-                  <span>${(total + (total >= 50 ? 0 : 5.99) + total * 0.08).toFixed(2)}</span>
+                  <span>{formatCurrency(total + (total >= 50 ? 0 : 5.99) + total * 0.08)}</span>
                 </div>
               </div>
             </div>
 
             {total < 50 && (
               <div className="bg-muted/50 p-3 rounded-md">
-                <p className="text-sm text-muted-foreground">Add ${(50 - total).toFixed(2)} more for free shipping!</p>
+                <p className="text-sm text-muted-foreground">Add {formatCurrency(50 - total)} more for free shipping!</p>
               </div>
             )}
 
