@@ -310,7 +310,7 @@ export default function CheckoutPage() {
                         <img
                           src={
                             primaryImage?.imageUrl ||
-                            "/placeholder.svg?height=60&width=60"
+                            "/placeholders/placeholder.svg?height=60&width=60"
                           }
                           alt={item.product.name}
                           className="w-12 h-12 object-cover rounded-md"

@@ -3,8 +3,10 @@ import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product/product-card";
 import { HeroSection } from "@/components/sections/hero-section";
 import { CategorySection } from "@/components/sections/category-section";
+import { CategoryShortcuts } from "@/components/sections/category-shortcuts";
 import { allProducts } from "@/lib/data/products";
 import Link from "next/link";
+import Image from "next/image";
 
 // Keep the homepage callouts paired with products that fit their themes.
 const featuredProductSlugs = [
@@ -15,12 +17,19 @@ const featuredProductSlugs = [
 const featuredProducts = featuredProductSlugs
   .map((slug) => allProducts.find((product) => product.slug === slug))
   .filter((product): product is (typeof allProducts)[number] => Boolean(product));
+const latestProducts = [...allProducts].sort((a, b) => b.id - a.id).slice(0, 5);
+const bestSellingProducts = [...allProducts]
+  .sort((a, b) => (b.reviewCount || 0) - (a.reviewCount || 0))
+  .slice(0, 5);
 
 export default function HomePage() {
   return (
     <div className="space-y-0">
       {/* Hero Section */}
       <HeroSection />
+
+      {/* Circular category shortcuts */}
+      <CategoryShortcuts />
 
       {/* Featured Products */}
       <section className="container mx-auto px-4 py-16">
@@ -65,7 +74,57 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Categories */}
+      {/* Latest Drops */}
+      <section className="container mx-auto px-4 py-16">
+        <div className="mb-8 flex items-end justify-between gap-4">
+          <div>
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500">
+              New arrivals
+            </p>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Latest Drops
+            </h2>
+          </div>
+          <Link
+            href="/products"
+            className="mb-1 inline-flex shrink-0 items-center gap-2 text-xs font-bold uppercase tracking-wide hover:underline"
+          >
+            View all <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
+          {latestProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </section>
+
+      {/* Best Sellers */}
+      <section className="container mx-auto px-4 pb-16">
+        <div className="mb-8 flex items-end justify-between gap-4">
+          <div>
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500">
+              Customer favorites
+            </p>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Best Sellers
+            </h2>
+          </div>
+          <Link
+            href="/products"
+            className="mb-1 inline-flex shrink-0 items-center gap-2 text-xs font-bold uppercase tracking-wide hover:underline"
+          >
+            View all <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
+          {bestSellingProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </section>
+
+      {/* Find Your Style */}
       <CategorySection />
 
       {/* Newsletter */}
@@ -108,6 +167,46 @@ export default function HomePage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      </section>
+
+      {/* Full-width promotion banner above the footer */}
+      <section className="relative left-1/2 w-screen -translate-x-1/2 bg-[#111111] text-white">
+        <div className="grid w-full md:min-h-[360px] md:grid-cols-2">
+          <div className="relative h-64 overflow-hidden sm:h-80 md:h-full md:min-h-[360px]">
+          <Image
+            src="/banners/banner.png"
+            alt="Fashion Haven collection campaign"
+            width={1200}
+            height={830}
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="h-full w-full object-cover object-center"
+            unoptimized
+          />
+          </div>
+          <div className="flex items-center px-7 py-12 sm:px-12 md:px-14 lg:px-16">
+            <div className="max-w-lg">
+              <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.24em] text-white/70">
+                The Fashion Haven story
+              </p>
+              <h2 className="text-3xl font-bold leading-tight sm:text-4xl">
+                More Than Just Clothes
+              </h2>
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75">
+                Thoughtful pieces for everyday life. Find your fit, build your
+                wardrobe, and make every look your own.
+              </p>
+              <Button
+                asChild
+                variant="outline"
+                className="mt-6 h-10 rounded-none border-white bg-transparent px-5 text-xs font-bold uppercase tracking-wide text-white hover:bg-white hover:text-black"
+              >
+                <Link href="/about">
+                  Learn more <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </section>

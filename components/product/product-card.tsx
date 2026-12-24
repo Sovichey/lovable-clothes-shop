@@ -68,6 +68,7 @@ export function ProductCard({ product }: ProductCardProps) {
           className={`!h-8 !w-8 text-black transition-colors ${
             wishlisted ? "fill-black" : "fill-none"
           }`}
+          strokeWidth={1.25}
         />
       </Button>
 
@@ -83,7 +84,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="group relative aspect-[5/6] overflow-hidden">
           <Image
             src={
-              primaryImage?.imageUrl || "/placeholder.svg?height=200&width=200"
+              primaryImage?.imageUrl || "/placeholders/placeholder.svg?height=200&width=200"
             }
             alt={primaryImage?.altText || product.name}
             width={200}

@@ -116,7 +116,7 @@ export default function ProductDetailPage({
             <Image
               src={
                 product.images[selectedImage]?.imageUrl ||
-                "/placeholder.svg?height=600&width=600"
+                "/placeholders/placeholder.svg?height=600&width=600"
               }
               alt={product.images[selectedImage]?.altText || product.name}
               width={600}
@@ -137,7 +137,7 @@ export default function ProductDetailPage({
                 }`}
               >
                 <Image
-                  src={image.imageUrl || "/placeholder.svg"}
+                  src={image.imageUrl || "/placeholders/placeholder.svg"}
                   alt={image.altText || `${product.name} ${index + 1}`}
                   width={80}
                   height={80}

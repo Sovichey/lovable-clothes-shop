@@ -131,7 +131,7 @@ export default function SearchPage() {
               <Link key={product.id} href={`/products/${product.slug}`} className="group min-w-0">
                 <div className="relative aspect-[4/5] overflow-hidden bg-gray-100">
                   <Image
-                    src={image?.imageUrl || "/placeholder.svg"}
+                    src={image?.imageUrl || "/placeholders/placeholder.svg"}
                     alt={image?.altText || product.name}
                     fill
                     sizes="(max-width: 640px) 50vw, 25vw"

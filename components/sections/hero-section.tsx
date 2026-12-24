@@ -7,34 +7,72 @@ import { useState, useEffect } from "react";
 import { SparklesText } from "@/components/ui/sparkles-text";
 import { GetStartedButton } from "@/components/ui/get-started-button";
 
-const heroImages = ["/hero/model3.png", "/hero/model4.png"];
+const heroImages = [
+  "/hero/model.png",
+  "/hero/model1.png",
+  "/hero/model2.png",
+  "/hero/model5.png",
+  "/hero/model6.png",
+];
+const SLIDE_DURATION_MS = 4000;
+const IMAGE_HOLD_DURATION_MS = 3000;
+const SLIDE_INTERVAL_MS = SLIDE_DURATION_MS + IMAGE_HOLD_DURATION_MS;
 
 export function HeroSection() {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [slideState, setSlideState] = useState({
+    current: 0,
+    previous: heroImages.length - 1,
+    animate: true,
+  });
+  const { current: currentImageIndex, previous: previousImageIndex } = slideState;
+
+  const showImage = (nextIndex: number) => {
+    setSlideState((current) =>
+      current.current === nextIndex
+        ? current
+        : { current: nextIndex, previous: nextIndex, animate: false }
+    );
+  };
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % heroImages.length);
-    }, 2000); // Change image every 2 seconds
+      setSlideState((current) => ({
+        previous: current.current,
+        current: (current.current + 1) % heroImages.length,
+        animate: true,
+      }));
+    }, SLIDE_INTERVAL_MS);
 
     return () => clearInterval(interval);
   }, []);
 
   return (
-    <div className="relative w-full">
+    <div className="relative left-1/2 w-screen -translate-x-1/2">
       <section className="relative flex min-h-[calc(100svh_-_5rem)] w-full items-center overflow-hidden z-10">
         {/* Background Image Carousel */}
         <div className="absolute inset-0 w-full h-full z-0">
-          <div className="absolute inset-0 w-full h-full">
+          {heroImages.map((image, index) => (
             <Image
-              src={heroImages[currentImageIndex] || "/placeholder.svg"}
-              alt={`Fashion model ${currentImageIndex + 1}`}
+              key={image}
+              src={image}
+              alt={index === currentImageIndex ? `Fashion model ${index + 1}` : ""}
               fill
-              className="object-cover w-full h-full"
-              priority={currentImageIndex === 0}
+              className={`object-cover object-center will-change-transform ${
+                slideState.animate
+                  ? "transition-transform ease-in-out"
+                  : "transition-none"
+              } ${
+                index === currentImageIndex
+                  ? "z-20 translate-x-0"
+                  : index === previousImageIndex
+                    ? "z-10 -translate-x-full"
+                    : "z-0 translate-x-full"
+              }`}
+              style={{ transitionDuration: `${SLIDE_DURATION_MS}ms` }}
+              priority={index === 0}
               unoptimized
             />
-          </div>
+          ))}
         </div>
 
         <div className="pointer-events-none absolute inset-0 z-[1] bg-black/25 shadow-[inset_0_0_120px_35px_rgba(0,0,0,0.3)]" />
@@ -74,7 +112,7 @@ export function HeroSection() {
           {heroImages.map((_, index) => (
             <button
               key={index}
-              onClick={() => setCurrentImageIndex(index)}
+              onClick={() => showImage(index)}
               className={`w-2 h-2 rounded-full transition-all duration-300 ${
                 index === currentImageIndex ? "bg-white w-6" : "bg-white/50"
               }`}

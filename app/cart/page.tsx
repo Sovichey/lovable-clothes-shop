@@ -71,7 +71,7 @@ export default function CartPage() {
                 {/* Product Image */}
                 <div className="flex-shrink-0">
                   <Image
-                    src={primaryImage?.imageUrl || "/placeholder.svg?height=120&width=120"}
+                    src={primaryImage?.imageUrl || "/placeholders/placeholder.svg?height=120&width=120"}
                     alt={primaryImage?.altText || item.product.name}
                     width={120}
                     height={120}

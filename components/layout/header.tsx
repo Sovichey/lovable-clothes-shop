@@ -26,9 +26,9 @@ const regions = [
 ];
 
 const mobileCategories = [
-  { title: "Womenswear", href: "/products/women", image: "/category/womencollection.png" },
-  { title: "Menswear", href: "/products/men", image: "/category/mencollection.png" },
-  { title: "Accessories", href: "/products/accessories", image: "/category/accessories.png" },
+  { title: "Womenswear", href: "/products/women", image: "/category/womenswear-mobile.png" },
+  { title: "Menswear", href: "/products/men", image: "/category/menswear-mobile.png" },
+  { title: "Accessories", href: "/products/accessories", image: "/category/accessories-mobile.png" },
 ];
 
 function ProfileMenu({ className = "" }: { className?: string }) {
@@ -188,7 +188,7 @@ export function Header() {
                   className="h-9 w-9 shrink-0 rounded-full p-0"
                 >
                   <Image
-                    src={selectedRegion === "kh" ? "/khmer-flag.png" : "/uk-flag.png"}
+                    src={selectedRegion === "kh" ? "/flags/khmer-flag.png" : "/flags/uk-flag.png"}
                     alt={`${currentRegion.name} flag`}
                     width={24}
                     height={24}
@@ -340,7 +340,7 @@ export function Header() {
                     onClick={() => closeMobileMenu()}
                     className="group relative block h-24 overflow-hidden bg-gray-200"
                   >
-                    <Image src={category.image} alt="" fill sizes="100vw" className="object-cover" />
+                    <Image src={category.image} alt="" fill sizes="100vw" className="object-cover object-top" />
                     <span className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-transparent" />
                     <span className="absolute inset-y-0 left-4 flex items-center text-base font-semibold tracking-wide text-white">
                       {category.title}
@@ -383,7 +383,7 @@ export function Header() {
                       aria-label={`Country and language: ${currentRegion.name}, ${currentRegion.language}`}
                     >
                       <Image
-                        src={selectedRegion === "kh" ? "/khmer-flag.png" : "/uk-flag.png"}
+                        src={selectedRegion === "kh" ? "/flags/khmer-flag.png" : "/flags/uk-flag.png"}
                         alt=""
                         width={18}
                         height={18}

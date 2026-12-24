@@ -3,7 +3,7 @@ import { Facebook, Instagram, Twitter, Mail } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="bg-black border-t">
+    <footer className="border-t border-gray-200 bg-white text-black">
       <div className="mx-[5%] w-[90%] py-12 text-left">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Navigation Sections (span 3 columns on md+) */}
@@ -11,7 +11,7 @@ export function Footer() {
             {/* Shop */}
             <div className="space-y-4">
               <h3
-                className="font-semibold text-white uppercase text-sm"
+                className="font-semibold text-black uppercase text-sm"
                 style={{ letterSpacing: "0.1em" }}
               >
                 Shop
@@ -20,7 +20,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/products"
-                    className="text-white/80 hover:text-white hover:underline"
+                    className="text-gray-600 hover:text-black hover:underline"
                   >
                     All Products
                   </Link>
@@ -28,7 +28,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/products?category=men"
-                    className="text-white/80 hover:text-white hover:underline"
+                    className="text-gray-600 hover:text-black hover:underline"
                   >
                     Men
                   </Link>
@@ -36,7 +36,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/products?category=women"
-                    className="text-white/80 hover:text-white hover:underline"
+                    className="text-gray-600 hover:text-black hover:underline"
                   >
                     Women
                   </Link>
@@ -44,7 +44,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/products?category=accessories"
-                    className="text-white/80 hover:text-white hover:underline"
+                    className="text-gray-600 hover:text-black hover:underline"
                   >
                     Accessories
                   </Link>
@@ -52,7 +52,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/products?featured=true"
-                    className="text-white/80 hover:text-white hover:underline"
+                    className="text-gray-600 hover:text-black hover:underline"
                   >
                     Featured
                   </Link>
@@ -61,7 +61,7 @@ export function Footer() {
               {/* Connect Section below Shop */}
               <div className="mt-14">
                 <h3
-                  className="font-semibold text-white uppercase text-sm"
+                  className="font-semibold text-black uppercase text-sm"
                   style={{ letterSpacing: "0.1em" }}
                 >
                   Connect
@@ -69,25 +69,25 @@ export function Footer() {
                 <div className="mt-2 flex justify-start space-x-4">
                   <Link
                     href="#"
-                    className="text-white hover:text-black hover:bg-white border-2 border-white rounded-full bg-transparent p-1 transition"
+                    className="rounded-full border-2 border-gray-300 bg-transparent p-1 text-gray-700 transition hover:border-black hover:bg-black hover:text-white"
                   >
                     <Facebook className="h-5 w-5" />
                   </Link>
                   <Link
                     href="#"
-                    className="text-white hover:text-black hover:bg-white border-2 border-white rounded-full bg-transparent p-1 transition"
+                    className="rounded-full border-2 border-gray-300 bg-transparent p-1 text-gray-700 transition hover:border-black hover:bg-black hover:text-white"
                   >
                     <Instagram className="h-5 w-5" />
                   </Link>
                   <Link
                     href="#"
-                    className="text-white hover:text-black hover:bg-white border-2 border-white rounded-full bg-transparent p-1 transition"
+                    className="rounded-full border-2 border-gray-300 bg-transparent p-1 text-gray-700 transition hover:border-black hover:bg-black hover:text-white"
                   >
                     <Twitter className="h-5 w-5" />
                   </Link>
                   <Link
                     href="#"
-                    className="text-white hover:text-black hover:bg-white border-2 border-white rounded-full bg-transparent p-1 transition"
+                    className="rounded-full border-2 border-gray-300 bg-transparent p-1 text-gray-700 transition hover:border-black hover:bg-black hover:text-white"
                   >
                     <Mail className="h-5 w-5" />
                   </Link>
@@ -97,7 +97,7 @@ export function Footer() {
             {/* Customer Service */}
             <div className="space-y-4">
               <h3
-                className="font-semibold text-white uppercase text-sm"
+                className="font-semibold text-black uppercase text-sm"
                 style={{ letterSpacing: "0.1em" }}
               >
                 Customer Service
@@ -106,7 +106,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/contact"
-                    className="text-white/80 hover:text-white hover:underline"
+                    className="text-gray-600 hover:text-black hover:underline"
                   >
                     Contact Us
                   </Link>
@@ -114,7 +114,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/shipping"
-                    className="text-white/80 hover:text-white hover:underline"
+                    className="text-gray-600 hover:text-black hover:underline"
                   >
                     Shipping Info
                   </Link>
@@ -122,7 +122,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/returns"
-                    className="text-white/80 hover:text-white hover:underline"
+                    className="text-gray-600 hover:text-black hover:underline"
                   >
                     Returns
                   </Link>
@@ -130,7 +130,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/size-guide"
-                    className="text-white/80 hover:text-white hover:underline"
+                    className="text-gray-600 hover:text-black hover:underline"
                   >
                     Size Guide
                   </Link>
@@ -138,7 +138,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/faq"
-                    className="text-white/80 hover:text-white hover:underline"
+                    className="text-gray-600 hover:text-black hover:underline"
                   >
                     FAQ
                   </Link>
@@ -146,16 +146,16 @@ export function Footer() {
               </ul>
               <div className="mt-10">
                 <h3
-                  className="font-semibold text-white uppercase text-sm mb-2"
+                  className="font-semibold text-black uppercase text-sm mb-2"
                   style={{ letterSpacing: "0.1em" }}
                 >
                   We Accept
                 </h3>
-                <div className="flex items-center justify-center md:justify-start">
+                <div className="flex items-center justify-start">
                   <img
-                    src="/payment/pay.png"
+                    src="/payment/pay-nobg.png"
                     alt="Payment Methods"
-                    className="h-15 w-auto md:-ml-2"
+                    className="h-[60px] w-auto md:-ml-2"
                   />
                 </div>
               </div>
@@ -163,7 +163,7 @@ export function Footer() {
             {/* Company */}
             <div className="space-y-4">
               <h3
-                className="font-semibold text-white uppercase text-sm"
+                className="font-semibold text-black uppercase text-sm"
                 style={{ letterSpacing: "0.1em" }}
               >
                 Company
@@ -172,7 +172,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/about"
-                    className="text-white/80 hover:text-white hover:underline"
+                    className="text-gray-600 hover:text-black hover:underline"
                   >
                     About Us
                   </Link>
@@ -180,7 +180,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/careers"
-                    className="text-white/80 hover:text-white hover:underline"
+                    className="text-gray-600 hover:text-black hover:underline"
                   >
                     Careers
                   </Link>
@@ -188,7 +188,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/privacy"
-                    className="text-white/80 hover:text-white hover:underline"
+                    className="text-gray-600 hover:text-black hover:underline"
                   >
                     Privacy Policy
                   </Link>
@@ -196,7 +196,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/terms"
-                    className="text-white/80 hover:text-white hover:underline"
+                    className="text-gray-600 hover:text-black hover:underline"
                   >
                     Terms of Service
                   </Link>
@@ -208,12 +208,12 @@ export function Footer() {
           <div className="space-y-4 flex flex-col justify-between text-center">
             <div>
               <h3
-                className="font-semibold text-white uppercase text-sm mb-2"
+                className="font-semibold text-black uppercase text-sm mb-2"
                 style={{ letterSpacing: "0.1em" }}
               >
                 SHOP SMARTER, ANYTIME
               </h3>
-              <p className="text-xs text-white mb-4 tracking-wide">
+              <p className="mb-4 text-xs tracking-wide text-gray-600">
                 Enjoy faster shopping and exclusive app-only deals on iOS and
                 Android
               </p>
@@ -229,7 +229,7 @@ export function Footer() {
         </div>
       </div>
       <div className="w-full">
-        <div className="border-t p-3 text-center text-sm text-white/60">
+        <div className="border-t border-gray-200 p-3 text-center text-sm text-gray-500">
           <p>
             &copy; {new Date().getFullYear()} Fashion Haven. All rights
             reserved.

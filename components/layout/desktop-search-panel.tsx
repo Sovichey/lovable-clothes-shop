@@ -101,7 +101,7 @@ export function DesktopSearchPanel({ onClose }: { onClose: () => void }) {
       role="dialog"
       aria-modal="true"
       aria-label="Product search"
-      className={`relative z-10 h-auto max-h-[calc(100vh-7rem)] w-full overflow-hidden bg-white shadow-xl ${isClosing ? "animate-out fade-out-0 slide-out-to-top-4 duration-200 ease-in" : "animate-in fade-in-0 slide-in-from-top-4 duration-500 ease-out"}`}
+      className={`relative z-10 max-h-[calc(100dvh-4rem)] w-full overflow-y-auto overscroll-contain bg-white pb-4 shadow-xl ${isClosing ? "animate-out fade-out-0 slide-out-to-top-4 duration-200 ease-in" : "animate-in fade-in-0 slide-in-from-top-4 duration-500 ease-out"}`}
     >
       <div className="mx-auto flex max-w-[1440px] items-center justify-end gap-6 border-b border-gray-200 px-8 py-5 lg:px-12">
         <form onSubmit={submitSearch} className="relative flex w-full max-w-xl items-center border-b-2 border-black">
@@ -188,9 +188,9 @@ export function DesktopSearchPanel({ onClose }: { onClose: () => void }) {
               const image = product.images.find((item) => item.isPrimary) || product.images[0];
               return (
                 <Link key={product.id} href={`/products/${product.slug}`} onClick={closePanel} className="group min-w-0">
-                  <div className="relative aspect-square overflow-hidden bg-gray-50">
+                  <div className="search-discount-image relative aspect-square overflow-hidden bg-gray-50">
                     <Image
-                      src={image?.imageUrl || "/placeholder.svg"}
+                      src={image?.imageUrl || "/placeholders/placeholder.svg"}
                       alt={image?.altText || product.name}
                       fill
                       sizes="(max-width: 1024px) 50vw, 25vw"

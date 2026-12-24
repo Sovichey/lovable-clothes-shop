@@ -31,7 +31,7 @@ export function CategorySection() {
       <section id="collections" className="container mx-auto scroll-mt-24 px-4 py-6">
         <div className="text-center mb-2">
           <h2 className="text-center font-bold uppercase tracking-[0.1em] text-lg mb-2">
-            Shop by Category
+            Find Your Style
           </h2>
           <p className="text-center text-black max-w-2xl mx-auto mb-2 text-sm tracking-[0.1em]">
             Find exactly what you're looking for in our curated collections.
@@ -57,7 +57,7 @@ export function CategorySection() {
               >
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent z-10" />
                 <Image
-                  src={category.image || "/placeholder.svg"}
+                  src={category.image || "/placeholders/placeholder.svg"}
                   alt={category.title}
                   fill
                   className="object-cover group-hover:scale-105 transition-transform duration-700"

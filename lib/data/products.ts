@@ -22,7 +22,7 @@ export const allProducts: Product[] = [
       {
         id: 1,
         productId: 1,
-        imageUrl: "/products/1.png",
+        imageUrl: "/products/men/1.png",
         altText: "Classic Cotton T-Shirt",
         sortOrder: 0,
         isPrimary: true,
@@ -82,7 +82,7 @@ export const allProducts: Product[] = [
       {
         id: 4,
         productId: 2,
-        imageUrl: "/products/2.png",
+        imageUrl: "/products/men/2.png",
         altText: "Men's Casual Hoodie",
         sortOrder: 0,
         isPrimary: true,
@@ -132,7 +132,7 @@ export const allProducts: Product[] = [
       {
         id: 7,
         productId: 3,
-        imageUrl: "/products/3.png",
+        imageUrl: "/products/men/3.png",
         altText: "Men's Chino Pants",
         sortOrder: 0,
         isPrimary: true,
@@ -181,7 +181,7 @@ export const allProducts: Product[] = [
       {
         id: 10,
         productId: 4,
-        imageUrl: "/products/4.png",
+        imageUrl: "/products/men/4.png",
         altText: "Men's Polo Shirt",
         sortOrder: 0,
         isPrimary: true,
@@ -230,7 +230,7 @@ export const allProducts: Product[] = [
       {
         id: 13,
         productId: 5,
-        imageUrl: "/products/Men's-Dress-Shirt.jpg",
+        imageUrl: "/products/men/Men's-Dress-Shirt.jpg",
         altText: "Men's Dress Shirt",
         sortOrder: 0,
         isPrimary: true,
@@ -279,7 +279,7 @@ export const allProducts: Product[] = [
       {
         id: 16,
         productId: 6,
-        imageUrl: "/products/Men's-Sneakers.jpg",
+        imageUrl: "/products/men/Men's-Sneakers.jpg",
         altText: "Men's Sneakers",
         sortOrder: 0,
         isPrimary: true,
@@ -329,7 +329,7 @@ export const allProducts: Product[] = [
       {
         id: 38,
         productId: 7,
-        imageUrl: "/products/7.png",
+        imageUrl: "/products/men/7.png",
         altText: "Men's Denim Jacket",
         sortOrder: 0,
         isPrimary: true,
@@ -378,7 +378,7 @@ export const allProducts: Product[] = [
       {
         id: 40,
         productId: 8,
-        imageUrl: "/products/Men's-Sweatpants.jpg",
+        imageUrl: "/products/men/Men's-Sweatpants.jpg",
         altText: "Men's Sweatpants",
         sortOrder: 0,
         isPrimary: true,
@@ -428,7 +428,7 @@ export const allProducts: Product[] = [
       {
         id: 42,
         productId: 9,
-        imageUrl: "/products/9.png",
+        imageUrl: "/products/men/9.png",
         altText: "Men's Leather Boots",
         sortOrder: 0,
         isPrimary: true,
@@ -477,7 +477,7 @@ export const allProducts: Product[] = [
       {
         id: 44,
         productId: 10,
-        imageUrl: "/products/Men's-Wool-Sweater.jpg",
+        imageUrl: "/products/men/Men's-Wool-Sweater.jpg",
         altText: "Men's Wool Sweater",
         sortOrder: 0,
         isPrimary: true,
@@ -529,7 +529,7 @@ export const allProducts: Product[] = [
       {
         id: 3,
         productId: 11,
-        imageUrl: "/products/Elegant-Summer-Dress.jpg",
+        imageUrl: "/products/women/Elegant-Summer-Dress.jpg",
         altText: "Elegant Summer Dress",
         sortOrder: 0,
         isPrimary: true,
@@ -579,7 +579,7 @@ export const allProducts: Product[] = [
       {
         id: 5,
         productId: 12,
-        imageUrl: "/products/Women's-Silk-Blouse.jpg",
+        imageUrl: "/products/women/Women's-Silk-Blouse.jpg",
         altText: "Women's Silk Blouse",
         sortOrder: 0,
         isPrimary: true,
@@ -629,7 +629,7 @@ export const allProducts: Product[] = [
       {
         id: 8,
         productId: 13,
-        imageUrl: "/products/Women's-Cardigan-Sweater.jpg",
+        imageUrl: "/products/women/Women's-Cardigan-Sweater.jpg",
         altText: "Women's Cardigan Sweater",
         sortOrder: 0,
         isPrimary: true,
@@ -678,7 +678,7 @@ export const allProducts: Product[] = [
       {
         id: 11,
         productId: 14,
-        imageUrl: "/products/Women-dressed.jpg",
+        imageUrl: "/products/women/Women-dressed.jpg",
         altText: "Women's Midi Skirt",
         sortOrder: 0,
         isPrimary: true,
@@ -728,7 +728,7 @@ export const allProducts: Product[] = [
       {
         id: 14,
         productId: 15,
-        imageUrl: "/products/Women's-Ankle-Boots.jpg",
+        imageUrl: "/products/women/Women's-Ankle-Boots.jpg",
         altText: "Women's Ankle Boots",
         sortOrder: 0,
         isPrimary: true,
@@ -777,7 +777,7 @@ export const allProducts: Product[] = [
       {
         id: 17,
         productId: 16,
-        imageUrl: "/products/Women's-Blazer.jpg",
+        imageUrl: "/products/women/Women's-Blazer.jpg",
         altText: "Women's Blazer",
         sortOrder: 0,
         isPrimary: true,
@@ -827,7 +827,7 @@ export const allProducts: Product[] = [
       {
         id: 46,
         productId: 17,
-        imageUrl: "/products/Women's-Jeans.png",
+        imageUrl: "/products/women/Women's-Jeans.png",
         altText: "Women's Jeans",
         sortOrder: 0,
         isPrimary: true,
@@ -876,7 +876,7 @@ export const allProducts: Product[] = [
       {
         id: 48,
         productId: 18,
-        imageUrl: "/products/Women's-Wrap-Top.jpg",
+        imageUrl: "/products/women/Women's-Wrap-Top.jpg",
         altText: "Women's Wrap Top",
         sortOrder: 0,
         isPrimary: true,
@@ -926,7 +926,7 @@ export const allProducts: Product[] = [
       {
         id: 50,
         productId: 19,
-        imageUrl: "/products/Women's-Trench-Coat.jpg",
+        imageUrl: "/products/women/Women's-Trench-Coat.jpg",
         altText: "Women's Trench Coat",
         sortOrder: 0,
         isPrimary: true,
@@ -975,7 +975,7 @@ export const allProducts: Product[] = [
       {
         id: 52,
         productId: 20,
-        imageUrl: "/products/Women's-Cashmere-Scarf.jpg",
+        imageUrl: "/products/women/Women's-Cashmere-Scarf.jpg",
         altText: "Women's Cashmere Scarf",
         sortOrder: 0,
         isPrimary: true,
@@ -1027,7 +1027,7 @@ export const allProducts: Product[] = [
       {
         id: 6,
         productId: 21,
-        imageUrl: "/products/Leather-Crossbody-Bag.jpg",
+        imageUrl: "/products/accessories/Leather-Crossbody-Bag.jpg",
         altText: "Leather Crossbody Bag",
         sortOrder: 0,
         isPrimary: true,
@@ -1076,7 +1076,7 @@ export const allProducts: Product[] = [
       {
         id: 9,
         productId: 22,
-        imageUrl: "/products/Unisex-Baseball-Cap.jpg",
+        imageUrl: "/products/accessories/Unisex-Baseball-Cap.jpg",
         altText: "Unisex Baseball Cap",
         sortOrder: 0,
         isPrimary: true,
@@ -1125,7 +1125,7 @@ export const allProducts: Product[] = [
       {
         id: 12,
         productId: 23,
-        imageUrl: "/products/Leather-Belt.jpg",
+        imageUrl: "/products/accessories/Leather-Belt.jpg",
         altText: "Leather Belt",
         sortOrder: 0,
         isPrimary: true,
@@ -1175,7 +1175,7 @@ export const allProducts: Product[] = [
       {
         id: 15,
         productId: 24,
-        imageUrl: "/products/Sunglasses.jpg",
+        imageUrl: "/products/accessories/Sunglasses.jpg",
         altText: "Sunglasses",
         sortOrder: 0,
         isPrimary: true,
@@ -1224,7 +1224,7 @@ export const allProducts: Product[] = [
       {
         id: 18,
         productId: 25,
-        imageUrl: "/products/wool-scarf.jpg",
+        imageUrl: "/products/accessories/wool-scarf.jpg",
         altText: "Wool Scarf",
         sortOrder: 0,
         isPrimary: true,
@@ -1274,7 +1274,7 @@ export const allProducts: Product[] = [
       {
         id: 54,
         productId: 26,
-        imageUrl: "/products/Leather-Wallet.jpg",
+        imageUrl: "/products/accessories/Leather-Wallet.jpg",
         altText: "Leather Wallet",
         sortOrder: 0,
         isPrimary: true,
@@ -1324,7 +1324,7 @@ export const allProducts: Product[] = [
       {
         id: 56,
         productId: 27,
-        imageUrl: "/products/Watch.jpg",
+        imageUrl: "/products/accessories/Watch.jpg",
         altText: "Watch",
         sortOrder: 0,
         isPrimary: true,
@@ -1373,7 +1373,7 @@ export const allProducts: Product[] = [
       {
         id: 58,
         productId: 28,
-        imageUrl: "/products/Backpack.jpg",
+        imageUrl: "/products/accessories/Backpack.jpg",
         altText: "Backpack",
         sortOrder: 0,
         isPrimary: true,
@@ -1422,7 +1422,7 @@ export const allProducts: Product[] = [
       {
         id: 60,
         productId: 29,
-        imageUrl: "/products/Silk-Tie.jpg",
+        imageUrl: "/products/accessories/Silk-Tie.jpg",
         altText: "Silk Tie",
         sortOrder: 0,
         isPrimary: true,
@@ -1471,7 +1471,7 @@ export const allProducts: Product[] = [
       {
         id: 62,
         productId: 30,
-        imageUrl: "/products/Phone-Case.jpg",
+        imageUrl: "/products/accessories/Phone-Case.jpg",
         altText: "Phone Case",
         sortOrder: 0,
         isPrimary: true,
