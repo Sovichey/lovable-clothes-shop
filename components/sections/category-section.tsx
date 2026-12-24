@@ -29,12 +29,14 @@ export function CategorySection() {
   return (
     <ScrollAnimation animation="fadeInUp">
       <section id="collections" className="container mx-auto scroll-mt-24 px-4 py-6">
-        <div className="text-center mb-2">
-          <h2 className="text-center font-bold uppercase tracking-[0.1em] text-lg mb-2">
+        <div className="mb-2 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
+          <h2 className="text-center text-3xl font-bold uppercase leading-none tracking-tight sm:text-left sm:text-4xl lg:text-5xl">
             Find Your Style
           </h2>
-          <p className="text-center text-black max-w-2xl mx-auto mb-2 text-sm tracking-[0.1em]">
-            Find exactly what you're looking for in our curated collections.
+          <p className="mx-auto max-w-sm text-center text-xs leading-relaxed tracking-wide text-black sm:mx-0 sm:text-right">
+            Explore thoughtfully selected clothing and accessories for every
+            occasion. Find versatile pieces, fresh seasonal looks, and the
+            details that make your style your own.
           </p>
         </div>
 

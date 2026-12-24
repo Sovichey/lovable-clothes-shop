@@ -230,7 +230,7 @@ export function ProductFilters({
   return (
     <>
       {/* Desktop Filters */}
-      <div className="hidden lg:block w-64 space-y-6">
+      <div className="relative z-20 hidden w-64 space-y-6 lg:block">
         <FilterContent />
       </div>
 

@@ -27,6 +27,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const primaryImage =
     product.images.find((img) => img.isPrimary) || product.images[0];
   const hasDiscount = product.salePrice && product.salePrice < product.price;
+  const rating = product.averageRating ?? 0;
   const discountPercentage = hasDiscount
     ? Math.round(((product.price - product.salePrice!) / product.price) * 100)
     : 0;
@@ -94,7 +95,7 @@ export function ProductCard({ product }: ProductCardProps) {
           />
           {/* Quick View Overlay */}
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer pointer-events-none">
-            <span className="text-xs font-bold tracking-wide text-black rounded-sm border-1 border-black px-4 py-1 bg-white/80 pointer-events-auto hover:underline">
+            <span className="rounded-none border border-black bg-white/80 px-4 py-1 text-xs font-bold tracking-wide text-black pointer-events-auto hover:underline">
               QUICK VIEW
             </span>
           </div>
@@ -108,6 +109,27 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.name}
           </h3>
         </Link>
+        <div
+          className="flex items-center justify-center gap-1"
+          aria-label={`Rated ${rating.toFixed(1)} out of 5`}
+        >
+          <span className="flex items-center" aria-hidden="true">
+            {Array.from({ length: 5 }, (_, index) => (
+              <span key={index} className="relative inline-block h-3 w-3">
+                <Star className="absolute inset-0 h-3 w-3 text-gray-300" />
+                <span
+                  className="absolute inset-y-0 left-0 overflow-hidden"
+                  style={{
+                    width: `${Math.max(0, Math.min(1, rating - index)) * 100}%`,
+                  }}
+                >
+                  <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                </span>
+              </span>
+            ))}
+          </span>
+          <span className="text-xs font-medium">{rating.toFixed(1)}</span>
+        </div>
         {product.brand && (
           <p className="text-xs text-muted-foreground">{product.brand}</p>
         )}

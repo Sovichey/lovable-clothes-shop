@@ -50,16 +50,18 @@ export function HeroSection() {
     <div className="relative left-1/2 w-screen -translate-x-1/2">
       <section className="relative flex min-h-[calc(100svh_-_5rem)] w-full items-center overflow-hidden z-10">
         {/* Background Image Carousel */}
-        <div className="absolute inset-0 w-full h-full z-0">
+        <div className="pointer-events-none absolute inset-0 z-0 h-full w-full">
           {heroImages.map((image, index) => (
             <Image
               key={image}
               src={image}
               alt={index === currentImageIndex ? `Fashion model ${index + 1}` : ""}
               fill
+              sizes="100vw"
+              loading="eager"
               className={`object-cover object-center will-change-transform ${
                 slideState.animate
-                  ? "transition-transform ease-in-out"
+                  ? "transition-transform [transition-duration:4000ms] ease-in-out motion-reduce:transition-none"
                   : "transition-none"
               } ${
                 index === currentImageIndex
@@ -68,9 +70,7 @@ export function HeroSection() {
                     ? "z-10 -translate-x-full"
                     : "z-0 translate-x-full"
               }`}
-              style={{ transitionDuration: `${SLIDE_DURATION_MS}ms` }}
               priority={index === 0}
-              unoptimized
             />
           ))}
         </div>
@@ -108,11 +108,12 @@ export function HeroSection() {
         </div>
 
         {/* Image Indicators (centered at bottom) */}
-        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex space-x-2 z-20">
+        <div className="pointer-events-auto absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 space-x-2">
           {heroImages.map((_, index) => (
             <button
               key={index}
               onClick={() => showImage(index)}
+              aria-pressed={index === currentImageIndex}
               className={`w-2 h-2 rounded-full transition-all duration-300 ${
                 index === currentImageIndex ? "bg-white w-6" : "bg-white/50"
               }`}

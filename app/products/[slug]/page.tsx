@@ -46,6 +46,7 @@ export default function ProductDetailPage({
   if (!product) {
     return <div className="p-8 text-center text-lg">Product not found</div>;
   }
+  const rating = product.averageRating ?? 0;
 
   const availableColors = [...new Set(product.variants.map((v) => v.color))];
   const availableSizes = product.variants
@@ -153,8 +154,30 @@ export default function ProductDetailPage({
         <div className="min-w-0 space-y-6">
           {/* Header */}
           <div>
-            {/* Removed brand name and star rating */}
-            <h1 className="text-2xl font-bold mb-2 tracking-wide uppercase">{product.name}</h1>
+            <h1 className="mb-2 text-2xl font-bold tracking-wide uppercase">
+              {product.name}
+            </h1>
+            <div
+              className="mb-3 flex items-center gap-1.5"
+              aria-label={`Rated ${rating.toFixed(1)} out of 5`}
+            >
+              <span className="flex items-center" aria-hidden="true">
+                {Array.from({ length: 5 }, (_, index) => (
+                  <span key={index} className="relative inline-block h-4 w-4">
+                    <Star className="absolute inset-0 h-4 w-4 text-gray-300" />
+                    <span
+                      className="absolute inset-y-0 left-0 overflow-hidden"
+                      style={{
+                        width: `${Math.max(0, Math.min(1, rating - index)) * 100}%`,
+                      }}
+                    >
+                      <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                    </span>
+                  </span>
+                ))}
+              </span>
+              <span className="text-sm font-medium">{rating.toFixed(1)}</span>
+            </div>
             <p className="text-sm text-muted-foreground mb-4">Fashion Haven</p>
             {/* ...rest of header... */}
           </div>
@@ -417,13 +440,91 @@ export default function ProductDetailPage({
           </TabsContent>
 
           <TabsContent value="reviews" className="mt-6">
-            <div className="flex flex-col items-center justify-center py-12">
-              <p className="text-lg font-bold text-black mb-3 tracking-wide">
-                Let us know what you think
-              </p>
-              <button className="bg-primary text-primary-foreground px-6 py-2 rounded-full font-normal traking-wide border-2 border-black hover:bg-white hover:text-black hover:borderr-black transition-colors">
-                Be the first to write a review!
-              </button>
+            <div className="space-y-4">
+              <div>
+                <h3 className="text-lg font-bold uppercase tracking-wide">
+                  Sample customer reviews
+                </h3>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Demo content only. Replace these examples with verified customer feedback.
+                </p>
+              </div>
+              {[
+                {
+                  name: "Maya R.",
+                  date: "June 12, 2025",
+                  rating: 4.8,
+                  title: "Lovely quality",
+                  comment:
+                    "The fabric feels soft and well made, and the piece looks just like the photos.",
+                },
+                {
+                  name: "Amelia T.",
+                  date: "May 28, 2025",
+                  rating: 4.5,
+                  title: "A great wardrobe staple",
+                  comment:
+                    "Comfortable to wear and easy to style. I would happily recommend it.",
+                },
+                {
+                  name: "Jordan P.",
+                  date: "May 9, 2025",
+                  rating: 4.2,
+                  title: "Fits beautifully",
+                  comment:
+                    "The fit is comfortable and the finish feels thoughtful. Very pleased with the look.",
+                },
+              ].map((review) => (
+                <article
+                  key={review.name}
+                  className="border border-gray-200 p-4 sm:p-5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-3">
+                      <Image
+                        src="/placeholders/placeholder-user.jpg"
+                        alt={`${review.name} sample profile`}
+                        width={40}
+                        height={40}
+                        className="h-10 w-10 rounded-full border border-gray-200 object-cover"
+                      />
+                      <div>
+                      <h4 className="font-semibold">{review.title}</h4>
+                      <p className="text-sm text-muted-foreground">
+                        {review.name} · Sample reviewer
+                      </p>
+                      </div>
+                    </div>
+                    <time className="text-xs text-muted-foreground">
+                      {review.date}
+                    </time>
+                  </div>
+                  <div
+                    className="mt-3 flex items-center gap-1"
+                    aria-label={`${review.rating.toFixed(1)} out of 5 stars`}
+                  >
+                    {Array.from({ length: 5 }, (_, index) => (
+                      <span key={index} className="relative inline-block h-4 w-4">
+                        <Star className="absolute inset-0 h-4 w-4 text-gray-300" aria-hidden="true" />
+                        <span
+                          className="absolute inset-y-0 left-0 overflow-hidden"
+                          style={{
+                            width: `${Math.max(0, Math.min(1, review.rating - index)) * 100}%`,
+                          }}
+                        >
+                          <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
+                        </span>
+                      </span>
+                    ))}
+                    <span className="ml-1 text-sm font-medium">
+                      {review.rating.toFixed(1)}
+                    </span>
+                  </div>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                    {review.comment}
+                  </p>
+                </article>
+              ))}
             </div>
           </TabsContent>
         </Tabs>

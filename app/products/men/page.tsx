@@ -157,7 +157,7 @@ export default function MenProductsPage() {
               Showing {products.length} products
             </p>
 
-            <div className="flex items-center gap-4">
+            <div className="relative z-20 flex items-center gap-4">
               <span className="text-sm font-medium">Sort by:</span>
               <Select value={sortBy} onValueChange={setSortBy}>
                 <SelectTrigger className="w-48 rounded-none">

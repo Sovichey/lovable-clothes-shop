@@ -77,24 +77,21 @@ export default function HomePage() {
       {/* Latest Drops */}
       <section className="container mx-auto px-4 py-16">
         <div className="mb-8 flex items-end justify-between gap-4">
-          <div>
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500">
-              New arrivals
-            </p>
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Latest Drops
-            </h2>
-          </div>
+          <h2 className="text-3xl font-bold uppercase leading-none tracking-tight sm:text-4xl lg:text-5xl">
+            Latest Drops
+          </h2>
           <Link
             href="/products"
-            className="mb-1 inline-flex shrink-0 items-center gap-2 text-xs font-bold uppercase tracking-wide hover:underline"
+            className="inline-flex h-11 shrink-0 items-end gap-2 px-2 pb-1 text-xs font-bold uppercase tracking-wide hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
           >
             View all <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
+        <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5 lg:gap-5">
           {latestProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <div key={product.id} className="min-w-[72%] snap-start sm:min-w-0">
+              <ProductCard product={product} />
+            </div>
           ))}
         </div>
       </section>
@@ -102,24 +99,21 @@ export default function HomePage() {
       {/* Best Sellers */}
       <section className="container mx-auto px-4 pb-16">
         <div className="mb-8 flex items-end justify-between gap-4">
-          <div>
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500">
-              Customer favorites
-            </p>
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Best Sellers
-            </h2>
-          </div>
+          <h2 className="text-3xl font-bold uppercase leading-none tracking-tight sm:text-4xl lg:text-5xl">
+            Best Sellers
+          </h2>
           <Link
             href="/products"
-            className="mb-1 inline-flex shrink-0 items-center gap-2 text-xs font-bold uppercase tracking-wide hover:underline"
+            className="inline-flex h-11 shrink-0 items-end gap-2 px-2 pb-1 text-xs font-bold uppercase tracking-wide hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
           >
             View all <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
+        <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5 lg:gap-5">
           {bestSellingProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <div key={product.id} className="min-w-[72%] snap-start sm:min-w-0">
+              <ProductCard product={product} />
+            </div>
           ))}
         </div>
       </section>

@@ -40,7 +40,7 @@ export function ScrollToTopButton() {
       onClick={scrollToTop}
       aria-label="Scroll to top"
       style={{ bottom: bottomOffset, right: 24, position: "fixed", zIndex: 50 }}
-      className="bg-transparent border border-black text-black rounded-full p-3 shadow-lg hover:bg-black/10 transition-colors"
+      className="rounded-full border border-white/40 bg-white/25 p-3 text-black shadow-lg backdrop-blur-md transition-colors hover:bg-white/40"
     >
       <ArrowUp className="h-6 w-6 text-black" />
     </button>
