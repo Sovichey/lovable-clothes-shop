@@ -17,7 +17,7 @@
 html {
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   scroll-behavior: smooth;
 }
 
@@ -64,7 +64,7 @@ html {
 body {
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   font-family: "Futura PT", FuturaStd, Helvetica, Arial, sans-serif;
 }
 
@@ -73,3 +73,42 @@ body {
     aspect-ratio: 4 / 3;
   }
 }
+
+body.non-home-route .site-footer {
+  border-color: #262626;
+  background-color: #000;
+  color: #fff;
+}
+
+body.non-home-route .site-footer h3 {
+  color: #fff;
+}
+
+body.non-home-route .site-footer p,
+body.non-home-route .site-footer .text-gray-600,
+body.non-home-route .site-footer .text-gray-500 {
+  color: #b3b3b3;
+}
+
+body.non-home-route .site-footer a {
+  color: #b3b3b3;
+}
+
+body.non-home-route .site-footer a:hover {
+  color: #fff;
+}
+
+body.non-home-route .site-footer a.rounded-full:hover {
+  border-color: #fff;
+  background-color: #262626;
+  color: #fff;
+}
+
+body.non-home-route .site-footer .border-t {
+  border-color: #262626;
+}
+
+body.non-home-route .site-footer img[src="/footer/ios.png"] {
+  border-color: #fff;
+}
+

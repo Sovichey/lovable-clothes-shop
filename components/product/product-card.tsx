@@ -53,7 +53,7 @@ export function ProductCard({ product }: ProductCardProps) {
       <Button
         variant="ghost"
         size="icon"
-          className="absolute right-0 top-0 z-10 h-11 w-11 rounded-none border-0 bg-transparent p-0 shadow-none transition-colors hover:bg-transparent"
+          className="absolute right-2 top-2 z-10 h-10 w-10 rounded-full border border-white/40 bg-white/25 p-0 text-black shadow-lg backdrop-blur-md transition-colors hover:bg-white/40"
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -66,7 +66,7 @@ export function ProductCard({ product }: ProductCardProps) {
         aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
       >
         <Heart
-          className={`!h-8 !w-8 text-black transition-colors ${
+          className={`!h-5 !w-5 text-black transition-colors ${
             wishlisted ? "fill-black" : "fill-none"
           }`}
           strokeWidth={1.25}

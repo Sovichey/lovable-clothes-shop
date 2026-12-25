@@ -17,6 +17,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useCart } from "@/lib/context/cart-context";
 import { useToast } from "@/components/ui/toast";
 import type { Product } from "@/lib/types";
@@ -35,6 +41,7 @@ export default function ProductDetailPage({
   const [selectedColor, setSelectedColor] = useState("Black");
   const [selectedSize, setSelectedSize] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const [isReviewsOpen, setIsReviewsOpen] = useState(false);
 
   const { addItem } = useCart();
   const { addToast } = useToast();
@@ -128,7 +135,7 @@ export default function ProductDetailPage({
           </div>
 
           {/* Thumbnail Images */}
-          <div className="flex justify-center gap-2 overflow-x-auto lg:justify-start">
+          <div className="flex justify-start gap-2 overflow-x-auto">
             {product.images.map((image, index) => (
               <button
                 key={image.id}
@@ -157,9 +164,11 @@ export default function ProductDetailPage({
             <h1 className="mb-2 text-2xl font-bold tracking-wide uppercase">
               {product.name}
             </h1>
-            <div
-              className="mb-3 flex items-center gap-1.5"
-              aria-label={`Rated ${rating.toFixed(1)} out of 5`}
+            <button
+              type="button"
+              className="mb-3 flex items-center gap-1.5 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+              aria-label={`Read ${product.reviewCount ?? 0} reviews. Rated ${rating.toFixed(1)} out of 5 stars.`}
+              onClick={() => setIsReviewsOpen(true)}
             >
               <span className="flex items-center" aria-hidden="true">
                 {Array.from({ length: 5 }, (_, index) => (
@@ -177,7 +186,10 @@ export default function ProductDetailPage({
                 ))}
               </span>
               <span className="text-sm font-medium">{rating.toFixed(1)}</span>
-            </div>
+              <span className="text-sm text-muted-foreground underline underline-offset-2">
+                Read {product.reviewCount ?? 0} reviews
+              </span>
+            </button>
             <p className="text-sm text-muted-foreground mb-4">Fashion Haven</p>
             {/* ...rest of header... */}
           </div>
@@ -266,6 +278,7 @@ export default function ProductDetailPage({
               <Button
                 variant="outline"
                 size="icon"
+                className="rounded-none"
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
                 disabled={quantity <= 1}
               >
@@ -275,6 +288,7 @@ export default function ProductDetailPage({
               <Button
                 variant="outline"
                 size="icon"
+                className="rounded-none"
                 onClick={() => {
                   if (
                     selectedVariant &&
@@ -381,30 +395,24 @@ export default function ProductDetailPage({
       {/* Product Details Tabs */}
       <div className="mt-16">
         <Tabs defaultValue="description" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 text-black">
+          <TabsList className="h-auto justify-start gap-2 rounded-none border-b border-gray-200 bg-transparent p-0 text-black">
             <TabsTrigger
               value="description"
-              className="data-[state=active]:bg-black data-[state=active]:text-white"
+              className="rounded-none border-b-2 border-transparent px-4 py-3 data-[state=active]:border-black data-[state=active]:bg-transparent data-[state=active]:text-black data-[state=active]:shadow-none"
             >
               Description
             </TabsTrigger>
             <TabsTrigger
               value="details"
-              className="data-[state=active]:bg-black data-[state=active]:text-white"
+              className="rounded-none border-b-2 border-transparent px-4 py-3 data-[state=active]:border-black data-[state=active]:bg-transparent data-[state=active]:text-black data-[state=active]:shadow-none"
             >
               Details & Care
-            </TabsTrigger>
-            <TabsTrigger
-              value="reviews"
-              className="data-[state=active]:bg-black data-[state=active]:text-white"
-            >
-              Reviews
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="description" className="mt-6">
             <div className="prose max-w-none">
-              <p className="text-muted-foreground leading-relaxed text-center">
+              <p className="text-muted-foreground leading-relaxed text-left">
                 {product.description}
               </p>
             </div>
@@ -432,24 +440,35 @@ export default function ProductDetailPage({
 
               <div>
                 <h3 className="font-semibold mb-4">Care Instructions</h3>
-                <p className="text-muted-foreground">
-                  {product.careInstructions}
-                </p>
+                <ul className="space-y-2 text-muted-foreground">
+                  {(product.careInstructions || "Follow the care label for this item.")
+                    .split("\n")
+                    .map((instruction, index) => (
+                      <li key={index} className="flex gap-2">
+                        <span aria-hidden="true">•</span>
+                        <span>{instruction}</span>
+                      </li>
+                    ))}
+                </ul>
               </div>
             </div>
           </TabsContent>
 
-          <TabsContent value="reviews" className="mt-6">
-            <div className="space-y-4">
-              <div>
-                <h3 className="text-lg font-bold uppercase tracking-wide">
-                  Sample customer reviews
-                </h3>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Demo content only. Replace these examples with verified customer feedback.
-                </p>
-              </div>
-              {[
+        </Tabs>
+      </div>
+
+      <Dialog open={isReviewsOpen} onOpenChange={setIsReviewsOpen}>
+        <DialogContent className="flex h-[100dvh] max-h-[100dvh] w-screen max-w-none flex-col items-stretch justify-start gap-4 overflow-y-auto rounded-none border-0 p-4 sm:h-auto sm:max-h-[85vh] sm:w-full sm:max-w-2xl sm:border sm:p-6">
+          <DialogHeader>
+            <DialogTitle className="pr-8 text-left font-bold uppercase tracking-wide">
+              Customer reviews
+            </DialogTitle>
+            <p className="text-left text-xs text-muted-foreground">
+              Demo content only. Replace these examples with verified customer feedback.
+            </p>
+          </DialogHeader>
+          <div className="space-y-4">
+            {[
                 {
                   name: "Maya R.",
                   date: "June 12, 2025",
@@ -474,7 +493,7 @@ export default function ProductDetailPage({
                   comment:
                     "The fit is comfortable and the finish feels thoughtful. Very pleased with the look.",
                 },
-              ].map((review) => (
+            ].map((review) => (
                 <article
                   key={review.name}
                   className="border border-gray-200 p-4 sm:p-5"
@@ -483,7 +502,7 @@ export default function ProductDetailPage({
                     <div className="flex items-center gap-3">
                       <Image
                         src="/placeholders/placeholder-user.jpg"
-                        alt={`${review.name} sample profile`}
+                        alt={`${review.name} profile`}
                         width={40}
                         height={40}
                         className="h-10 w-10 rounded-full border border-gray-200 object-cover"
@@ -491,7 +510,7 @@ export default function ProductDetailPage({
                       <div>
                       <h4 className="font-semibold">{review.title}</h4>
                       <p className="text-sm text-muted-foreground">
-                        {review.name} · Sample reviewer
+                        {review.name}
                       </p>
                       </div>
                     </div>
@@ -524,11 +543,10 @@ export default function ProductDetailPage({
                     {review.comment}
                   </p>
                 </article>
-              ))}
-            </div>
-          </TabsContent>
-        </Tabs>
-      </div>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

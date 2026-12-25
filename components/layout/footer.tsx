@@ -3,7 +3,7 @@ import { Facebook, Instagram, Twitter, Mail } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-gray-200 bg-white text-black">
+    <footer className="site-footer border-t border-gray-200 bg-white text-black">
       <div className="mx-[5%] w-[90%] py-12 text-left">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Navigation Sections (span 3 columns on md+) */}
@@ -221,7 +221,7 @@ export function Footer() {
                 <img
                   src="/footer/ios.png"
                   alt="Download on the App Store"
-                  className="h-10 w-auto rounded-2xl mx-auto"
+                  className="h-10 w-auto rounded-2xl border border-black mx-auto"
                 />
               </div>
             </div>

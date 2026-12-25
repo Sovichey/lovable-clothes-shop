@@ -12,9 +12,13 @@ import { WishlistProvider } from "@/lib/context/wishlist-context";
 import { CurrencyProvider } from "@/lib/context/currency-context";
 import { ScrollToTopButton } from "@/components/ui/scroll-to-top-button";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
+import { PageTitle } from "@/components/layout/page-title";
 
 export const metadata: Metadata = {
-  title: "Fashion Haven - Premium Clothing Store",
+  title: {
+    default: "Fashion Haven",
+    template: "Fashion Haven | %s",
+  },
   description:
     "Discover premium clothing for the modern lifestyle. Quality, comfort, and style in every piece.",
   keywords: "clothing, fashion, premium, men, women, accessories",
@@ -39,6 +43,7 @@ export default function RootLayout({
         <link rel="apple-touch-icon" href="/brand/fashion-haven-logo-2.png" />
       </head>
       <body className="min-h-screen bg-white text-foreground antialiased">
+        <PageTitle />
         <CartProvider>
           <WishlistProvider>
             <CurrencyProvider>

@@ -41,19 +41,20 @@ export default function ShippingPage() {
     <div className="relative bg-white min-h-screen">
       <div className="container mx-auto px-4 py-12 max-w-5xl flex flex-col lg:flex-row gap-12">
         {/* Sidebar Navigation (desktop only) */}
-        <nav className="hidden lg:block w-64 flex-shrink-0 sticky top-24 self-start">
-          <div className="bg-white rounded-xl shadow p-6 border border-gray-100">
-            <h2 className="text-lg font-semibold mb-4">On this page</h2>
-            <ul className="space-y-2">
+        <nav className="sticky top-16 z-30 hidden w-full flex-shrink-0 self-start lg:top-24 lg:block lg:w-64">
+          <div className="border border-gray-200 bg-white p-3 sm:p-4 lg:p-6">
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-black sm:mb-3 lg:mb-4">On this page</h2>
+            <ul className="-mx-1 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:block lg:space-y-2 lg:overflow-visible">
               {sections.map((section) => (
-                <li key={section.id}>
+                <li key={section.id} className="shrink-0 lg:shrink">
                   <a
                     href={`#${section.id}`}
-                    className={`block px-2 py-1 rounded transition-colors
+                    aria-current={activeId === section.id ? "location" : undefined}
+                    className={`block whitespace-nowrap border-b-2 border-transparent px-3 py-2 transition-colors lg:border-b-0 lg:border-l-2
                       ${
                         activeId === section.id
-                          ? "text-black font-bold"
-                          : "text-muted-foreground"
+                          ? "border-black bg-gray-50 text-black font-bold lg:border-l-black"
+                          : "border-transparent text-gray-500 lg:border-l-transparent"
                       }
                       hover:text-black hover:font-bold`}
                   >
@@ -69,15 +70,15 @@ export default function ShippingPage() {
         <div className="flex-1 w-full space-y-12">
           {/* Overview */}
           <section id="overview">
-            <h1 className="text-4xl font-bold mb-4 text-primary">
+            <h1 className="mb-4 text-3xl font-bold uppercase tracking-wide text-black sm:text-4xl">
               Shipping Information
             </h1>
             <p className="text-lg text-muted-foreground mb-6 max-w-2xl">
               Learn about our shipping options, delivery times, and how we get
               your order to you quickly and safely.
             </p>
-            <div className="bg-green-50 border-l-4 border-green-400 p-4 rounded mb-4">
-              <span className="font-semibold text-green-700">
+            <div className="mb-4 border border-gray-200 bg-gray-50 p-4">
+              <span className="font-semibold text-black">
                 Free Shipping:
               </span>{" "}
               Enjoy free standard shipping on all orders over $50.
@@ -86,7 +87,7 @@ export default function ShippingPage() {
 
           {/* Shipping Options */}
           <section id="options">
-            <h2 className="text-2xl font-semibold mb-4">Shipping Options</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Shipping Options</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>Standard Shipping (5-7 business days)</li>
               <li>Express Shipping (2-3 business days)</li>
@@ -94,8 +95,8 @@ export default function ShippingPage() {
                 Overnight Shipping (1 business day, available in select areas)
               </li>
             </ul>
-            <div className="mt-4 bg-blue-50 border-l-4 border-blue-400 p-4 rounded">
-              <span className="font-semibold text-blue-700">Note:</span>{" "}
+            <div className="mt-4 border border-gray-200 bg-gray-50 p-4">
+              <span className="font-semibold text-black">Note:</span>{" "}
               Shipping options and rates are calculated at checkout based on
               your location.
             </div>
@@ -103,7 +104,7 @@ export default function ShippingPage() {
 
           {/* Delivery Times */}
           <section id="delivery">
-            <h2 className="text-2xl font-semibold mb-4">Delivery Times</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Delivery Times</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>Orders are processed within 1-2 business days.</li>
               <li>
@@ -118,11 +119,11 @@ export default function ShippingPage() {
 
           {/* Tracking */}
           <section id="tracking">
-            <h2 className="text-2xl font-semibold mb-4">Order Tracking</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Order Tracking</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>
                 Track your order status anytime from your{" "}
-                <Link href="/dashboard" className="underline">
+                <Link href="/dashboard" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                   Account Dashboard
                 </Link>
                 .
@@ -139,7 +140,7 @@ export default function ShippingPage() {
 
           {/* International Shipping */}
           <section id="international">
-            <h2 className="text-2xl font-semibold mb-4">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">
               International Shipping
             </h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
@@ -157,9 +158,9 @@ export default function ShippingPage() {
 
           {/* Shipping FAQ */}
           <section id="faq">
-            <h2 className="text-2xl font-semibold mb-4">Shipping FAQ</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Shipping FAQ</h2>
             <div className="space-y-4">
-              <div className="bg-muted/50 rounded p-4 text-left">
+              <div className="border border-gray-200 bg-gray-50 p-4 text-left">
                 <h3 className="font-semibold mb-1">
                   How do I qualify for free shipping?
                 </h3>
@@ -168,7 +169,7 @@ export default function ShippingPage() {
                   standard shipping within the US.
                 </p>
               </div>
-              <div className="bg-muted/50 rounded p-4 text-left">
+              <div className="border border-gray-200 bg-gray-50 p-4 text-left">
                 <h3 className="font-semibold mb-1">
                   Can I change my shipping address after placing an order?
                 </h3>
@@ -177,7 +178,7 @@ export default function ShippingPage() {
                   we'll do our best to update your address.
                 </p>
               </div>
-              <div className="bg-muted/50 rounded p-4 text-left">
+              <div className="border border-gray-200 bg-gray-50 p-4 text-left">
                 <h3 className="font-semibold mb-1">
                   Do you ship internationally?
                 </h3>
@@ -191,8 +192,8 @@ export default function ShippingPage() {
 
           {/* Contact Us */}
           <section id="contact">
-            <h2 className="text-2xl font-semibold mb-4">Need Help?</h2>
-            <div className="bg-primary/5 border-l-4 border-primary p-4 rounded mb-4 text-left">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Need Help?</h2>
+            <div className="mb-4 border border-gray-200 bg-gray-50 p-4 text-left">
               <p className="mb-2 font-medium">
                 Our customer support team is here to help with any shipping
                 questions or concerns.
@@ -200,7 +201,7 @@ export default function ShippingPage() {
               <ul className="space-y-1">
                 <li>
                   <span className="font-semibold">Live Chat:</span>{" "}
-                  <Link href="#" className="underline">
+                  <Link href="#" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                     Start a chat
                   </Link>
                 </li>
@@ -208,20 +209,20 @@ export default function ShippingPage() {
                   <span className="font-semibold">Email:</span>{" "}
                   <Link
                     href="mailto:support@yourstore.com"
-                    className="underline"
+                    className="font-medium text-black underline underline-offset-4 hover:text-gray-600"
                   >
                     support@yourstore.com
                   </Link>
                 </li>
                 <li>
                   <span className="font-semibold">Phone:</span>{" "}
-                  <Link href="tel:1-800-123-4567" className="underline">
+                  <Link href="tel:1-800-123-4567" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                     1-800-123-4567
                   </Link>
                 </li>
               </ul>
             </div>
-            <Button asChild size="lg">
+            <Button asChild size="lg" className="rounded-none border border-black bg-black text-xs font-bold tracking-wide text-white transition hover:bg-transparent hover:text-black">
               <Link href="/contact">Contact Us</Link>
             </Button>
           </section>
@@ -230,3 +231,6 @@ export default function ShippingPage() {
     </div>
   );
 }
+
+
+

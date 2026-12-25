@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { Minus, Plus, Trash2, ArrowLeft } from "lucide-react"
+import { Minus, Plus, Trash2, ArrowLeft, ShoppingBag } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useCart } from "@/lib/context/cart-context"
 import { useToast } from "@/components/ui/toast"
@@ -37,6 +37,7 @@ export default function CartPage() {
     return (
       <div className="container mx-auto flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center px-4 text-center">
         <div className="space-y-6">
+          <ShoppingBag aria-hidden="true" className="mx-auto h-14 w-14 text-black" strokeWidth={1.5} />
           <h1 className="text-2xl text-black font-bold tracking-wide uppercase">Your Cart is Empty!</h1>
           <p className="text-muted-foreground text-sm mt-3">Looks like you haven't added any items to your cart yet.</p>
           <Button asChild className="rounded-none font-bold tracking-wide border border-black hover:text-black hover:bg-white">

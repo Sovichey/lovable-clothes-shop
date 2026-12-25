@@ -9,6 +9,12 @@ import { useCart } from "@/lib/context/cart-context";
 import { useWishlist } from "@/lib/context/wishlist-context";
 import { useCurrency, type Currency } from "@/lib/context/currency-context";
 import { DesktopSearchPanel } from "@/components/layout/desktop-search-panel";
+import {
+  Sheet as MobileNavigationSheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { useEffect, useRef, useState } from "react";
 import {
   DropdownMenu,
@@ -101,41 +107,18 @@ export function Header() {
   const { itemCount } = useCart();
   const { items: wishlistItems } = useWishlist();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isMenuClosing, setIsMenuClosing] = useState(false);
   const [isDesktopSearchOpen, setIsDesktopSearchOpen] = useState(false);
-  const [isAccountExpanded, setIsAccountExpanded] = useState(false);
+  const [isAccountExpanded, setIsAccountExpanded] = useState(true);
   const [selectedRegion, setSelectedRegion] = useState("kh");
   const { currency, setCurrency } = useCurrency();
   const currentRegion = regions.find((region) => region.id === selectedRegion)!;
-  const menuCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   const closeMobileMenu = (afterClose?: () => void) => {
-    if (!isMenuOpen) {
-      afterClose?.();
-      return;
-    }
-    if (menuCloseTimerRef.current) clearTimeout(menuCloseTimerRef.current);
-    setIsMenuClosing(true);
-    menuCloseTimerRef.current = setTimeout(() => {
-      setIsMenuOpen(false);
-      setIsMenuClosing(false);
-      afterClose?.();
-    }, 200);
+    setIsMenuOpen(false);
+    afterClose?.();
   };
 
-  useEffect(() => {
-    if (!isMenuOpen) return;
-    const previousBodyOverflow = document.body.style.overflow;
-    const previousDocumentOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousBodyOverflow;
-      document.documentElement.style.overflow = previousDocumentOverflow;
-    };
-  }, [isMenuOpen]);
-
   return (
+    <MobileNavigationSheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
     <header className="sticky top-0 z-50 w-full border-b bg-background">
       <div className="px-4 max-[360px]:px-0 md:mx-[5%]">
         <div className="flex h-16 items-center justify-between relative">
@@ -264,24 +247,18 @@ export function Header() {
           {/* Mobile and tablet header */}
           <div className="grid min-[1200px]:hidden w-full grid-cols-[1fr_auto_1fr] items-center">
             <div className="flex items-center">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-11 w-11 p-0"
-                onClick={() => {
-                  if (isMenuOpen) closeMobileMenu();
-                  else {
-                    if (menuCloseTimerRef.current) clearTimeout(menuCloseTimerRef.current);
-                    setIsMenuClosing(false);
-                    setIsMenuOpen(true);
-                  }
-                }}
-                aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-                aria-expanded={isMenuOpen}
-                aria-controls="mobile-navigation"
-              >
-                {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-              </Button>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-11 w-11 p-0"
+                  aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                  aria-expanded={isMenuOpen}
+                  aria-controls="mobile-navigation"
+                >
+                  {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                </Button>
+              </SheetTrigger>
               <Button
                 variant="ghost"
                 size="icon"
@@ -320,19 +297,22 @@ export function Header() {
         {isDesktopSearchOpen && (
           <DesktopSearchPanel onClose={() => setIsDesktopSearchOpen(false)} />
         )}
-        {/* Mobile Navigation */}
-        {isMenuOpen && (
-          <button
-            type="button"
-            aria-label="Close navigation menu"
-            onClick={() => closeMobileMenu()}
-            className={`absolute left-0 right-0 top-full z-[55] h-[calc(100vh-4rem)] bg-black/30 backdrop-blur-sm min-[1200px]:hidden ${isMenuClosing ? "animate-out fade-out-0 duration-200 ease-in" : "animate-in fade-in-0 duration-300 ease-out"}`}
-          />
-        )}
-        {isMenuOpen && (
-          <div id="mobile-navigation" className={`absolute left-0 right-0 top-full z-[60] max-h-[calc(100vh-4rem)] overflow-y-auto border-t bg-white px-4 pb-4 pt-4 shadow-lg md:px-[5%] ${isMenuClosing ? "animate-out fade-out-0 slide-out-to-top-2 duration-200 ease-in" : "animate-in fade-in-0 slide-in-from-top-2 duration-300 ease-out"}`}>
+      </div>
+    </header>
+    <SheetContent
+      side="left"
+      className="flex h-[100dvh] w-screen max-w-none flex-col gap-0 overflow-hidden border-0 p-0 sm:max-w-none min-[1200px]:hidden [&>button]:right-4 [&>button]:top-5 [&>button]:flex [&>button]:h-6 [&>button]:w-6 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-none [&>button]:border [&>button]:border-black [&>button]:opacity-100 [&>button]:text-black"
+    >
+          <SheetTitle className="sr-only">Navigation menu</SheetTitle>
+          <div id="mobile-navigation" className="flex h-full flex-col">
+            <div className="flex h-16 shrink-0 items-center border-b border-gray-200 px-4 pr-14 md:px-[5%]">
+              <Link href="/" onClick={() => closeMobileMenu()} className="text-base font-bold uppercase tracking-[0.12em] text-black">
+                Fashion Haven
+              </Link>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4 pt-4 md:px-[5%]">
             <div className="flex flex-col">
-              <nav aria-label="Shop categories" className="space-y-3">
+              <nav aria-label="Shop categories" className="space-y-2">
                 {mobileCategories.map((category) => (
                   <Link
                     key={category.title}
@@ -439,8 +419,8 @@ export function Header() {
               </div>
             </div>
           </div>
-        )}
-      </div>
-    </header>
+          </div>
+    </SheetContent>
+    </MobileNavigationSheet>
   );
 }

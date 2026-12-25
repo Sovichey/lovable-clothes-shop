@@ -10,7 +10,7 @@ const shortcuts = [
   { label: "Men", href: "/products/men", image: "/category/hero-shortcuts/men.png" },
   { label: "Dresses", href: "/products/women?search=dress", image: "/category/hero-shortcuts/dresses.png" },
   { label: "Tops", href: "/products?search=shirt", image: "/category/hero-shortcuts/tops.png" },
-  { label: "Shoes", href: "/products?search=boots", image: "/category/hero-shortcuts/shoes.png" },
+  { label: "Shoes", href: "/products?search=shoes", image: "/category/hero-shortcuts/shoes.png" },
   { label: "Bags", href: "/products/accessories?search=bag", image: "/category/hero-shortcuts/bags.png" },
   { label: "Accessories", href: "/products/accessories", image: "/category/hero-shortcuts/accessories.png" },
 ];
@@ -75,14 +75,24 @@ export function CategoryShortcuts() {
               >
                 <span
                   aria-hidden="true"
-                  className="relative grid h-[88px] w-[88px] place-items-center overflow-hidden rounded-full border border-gray-200 bg-gray-100 transition-colors group-hover:border-gray-400 sm:h-[104px] sm:w-[104px]"
+                  className={`relative grid h-[88px] w-[88px] place-items-center overflow-hidden rounded-full border border-gray-200 transition-colors group-hover:border-gray-400 sm:h-[104px] sm:w-[104px] ${
+                    shortcut.label === "Bags"
+                      ? "bg-[#f2f2f2]"
+                      : ["Men", "Dresses", "Accessories"].includes(shortcut.label)
+                        ? "bg-white"
+                        : "bg-gray-100"
+                  }`}
                 >
                   <Image
                     src={shortcut.image}
                     alt=""
                     fill
                     sizes="104px"
-                    className="object-cover"
+                    className={`${
+                      ["Men", "Dresses", "Bags", "Accessories"].includes(shortcut.label)
+                        ? "object-contain p-1"
+                        : "object-cover"
+                    }`}
                   />
                 </span>
                 <span className="text-sm font-normal uppercase tracking-wide text-black group-hover:underline">

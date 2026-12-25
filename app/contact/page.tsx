@@ -40,19 +40,20 @@ export default function ContactPage() {
     <div className="relative bg-white min-h-screen">
       <div className="container mx-auto px-4 py-12 max-w-5xl flex flex-col lg:flex-row gap-12">
         {/* Sidebar Navigation (desktop only) */}
-        <nav className="hidden lg:block w-64 flex-shrink-0 sticky top-24 self-start">
-          <div className="bg-white rounded-xl shadow p-6 border border-gray-100">
-            <h2 className="text-lg font-semibold mb-4">On this page</h2>
-            <ul className="space-y-2">
+        <nav className="sticky top-16 z-30 hidden w-full flex-shrink-0 self-start lg:top-24 lg:block lg:w-64">
+          <div className="border border-gray-200 bg-white p-3 sm:p-4 lg:p-6">
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-black sm:mb-3 lg:mb-4">On this page</h2>
+            <ul className="-mx-1 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:block lg:space-y-2 lg:overflow-visible">
               {sections.map((section) => (
-                <li key={section.id}>
+                <li key={section.id} className="shrink-0 lg:shrink">
                   <a
                     href={`#${section.id}`}
-                    className={`block px-2 py-1 rounded transition-colors
+                    aria-current={activeId === section.id ? "location" : undefined}
+                    className={`block whitespace-nowrap border-b-2 border-transparent px-3 py-2 transition-colors lg:border-b-0 lg:border-l-2
                       ${
                         activeId === section.id
-                          ? "text-black font-bold"
-                          : "text-muted-foreground"
+                          ? "border-black bg-gray-50 text-black font-bold lg:border-l-black"
+                          : "border-transparent text-gray-500 lg:border-l-transparent"
                       }
                       hover:text-black hover:font-bold`}
                   >
@@ -68,13 +69,13 @@ export default function ContactPage() {
         <div className="flex-1 w-full space-y-12">
           {/* Overview */}
           <section id="overview">
-            <h1 className="text-4xl font-bold mb-4 text-primary">Contact Us</h1>
+            <h1 className="mb-4 text-3xl font-bold uppercase tracking-wide text-black sm:text-4xl">Contact Us</h1>
             <p className="text-lg text-muted-foreground mb-6 max-w-2xl">
               We're here to help! Reach out to us for any questions, feedback,
               or support needs.
             </p>
-            <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded mb-4">
-              <span className="font-semibold text-blue-700">
+            <div className="mb-4 border border-gray-200 bg-gray-50 p-4">
+              <span className="font-semibold text-black">
                 Customer Care:
               </span>{" "}
               Our team is available 7 days a week.
@@ -83,23 +84,23 @@ export default function ContactPage() {
 
           {/* Customer Support */}
           <section id="support">
-            <h2 className="text-2xl font-semibold mb-4">Customer Support</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Customer Support</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>
                 Email:{" "}
-                <Link href="mailto:support@luvc7.com" className="underline">
+                <Link href="mailto:support@luvc7.com" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                   support@luvc7.com
                 </Link>
               </li>
               <li>
                 Phone:{" "}
-                <Link href="tel:+15551234567" className="underline">
+                <Link href="tel:+15551234567" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                   +1 (555) 123-4567
                 </Link>
               </li>
               <li>
                 Live Chat:{" "}
-                <Link href="#" className="underline">
+                <Link href="#" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                   Start a chat
                 </Link>
               </li>
@@ -108,23 +109,23 @@ export default function ContactPage() {
 
           {/* Business Inquiries */}
           <section id="business">
-            <h2 className="text-2xl font-semibold mb-4">Business Inquiries</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Business Inquiries</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>
                 Wholesale:{" "}
-                <Link href="mailto:wholesale@luvc7.com" className="underline">
+                <Link href="mailto:wholesale@luvc7.com" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                   wholesale@luvc7.com
                 </Link>
               </li>
               <li>
                 Press:{" "}
-                <Link href="mailto:press@luvc7.com" className="underline">
+                <Link href="mailto:press@luvc7.com" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                   press@luvc7.com
                 </Link>
               </li>
               <li>
                 Collaborations:{" "}
-                <Link href="mailto:collab@luvc7.com" className="underline">
+                <Link href="mailto:collab@luvc7.com" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                   collab@luvc7.com
                 </Link>
               </li>
@@ -133,7 +134,7 @@ export default function ContactPage() {
 
           {/* Visit Us */}
           <section id="visit">
-            <h2 className="text-2xl font-semibold mb-4">Visit Us</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Visit Us</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>Address: 123 Fashion Ave, Style City, ST 98765</li>
               <li>Store Hours: Mon-Sat 10am-8pm, Sun 12pm-6pm</li>
@@ -143,15 +144,15 @@ export default function ContactPage() {
 
           {/* Contact FAQ */}
           <section id="faq">
-            <h2 className="text-2xl font-semibold mb-4">Contact FAQ</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Contact FAQ</h2>
             <div className="space-y-4">
-              <div className="bg-muted/50 rounded p-4 text-left">
+              <div className="border border-gray-200 bg-gray-50 p-4 text-left">
                 <h3 className="font-semibold mb-1">
                   How quickly do you respond to emails?
                 </h3>
                 <p>We aim to respond to all emails within 24 hours.</p>
               </div>
-              <div className="bg-muted/50 rounded p-4 text-left">
+              <div className="border border-gray-200 bg-gray-50 p-4 text-left">
                 <h3 className="font-semibold mb-1">
                   Can I visit your store in person?
                 </h3>
@@ -160,7 +161,7 @@ export default function ContactPage() {
                   Us section for details.
                 </p>
               </div>
-              <div className="bg-muted/50 rounded p-4 text-left">
+              <div className="border border-gray-200 bg-gray-50 p-4 text-left">
                 <h3 className="font-semibold mb-1">
                   Do you offer support in other languages?
                 </h3>
@@ -174,33 +175,33 @@ export default function ContactPage() {
 
           {/* Get in Touch */}
           <section id="get-in-touch">
-            <h2 className="text-2xl font-semibold mb-4">Get in Touch</h2>
-            <div className="bg-primary/5 border-l-4 border-primary p-4 rounded mb-4 text-left">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Get in Touch</h2>
+            <div className="mb-4 border border-gray-200 bg-gray-50 p-4 text-left">
               <p className="mb-2 font-medium">
                 Still have questions? Our team is ready to help.
               </p>
               <ul className="space-y-1">
                 <li>
                   <span className="font-semibold">Live Chat:</span>{" "}
-                  <Link href="#" className="underline">
+                  <Link href="#" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                     Start a chat
                   </Link>
                 </li>
                 <li>
                   <span className="font-semibold">Email:</span>{" "}
-                  <Link href="mailto:support@luvc7.com" className="underline">
+                  <Link href="mailto:support@luvc7.com" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                     support@luvc7.com
                   </Link>
                 </li>
                 <li>
                   <span className="font-semibold">Phone:</span>{" "}
-                  <Link href="tel:+15551234567" className="underline">
+                  <Link href="tel:+15551234567" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                     +1 (555) 123-4567
                   </Link>
                 </li>
               </ul>
             </div>
-            <Button asChild size="lg">
+            <Button asChild size="lg" className="rounded-none border border-black bg-black text-xs font-bold tracking-wide text-white transition hover:bg-transparent hover:text-black">
               <Link href="/">Back to Home</Link>
             </Button>
           </section>
@@ -209,3 +210,6 @@ export default function ContactPage() {
     </div>
   );
 }
+
+
+

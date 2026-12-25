@@ -40,19 +40,20 @@ export default function PrivacyPage() {
     <div className="relative bg-white min-h-screen">
       <div className="container mx-auto px-4 py-12 max-w-5xl flex flex-col lg:flex-row gap-12">
         {/* Sidebar Navigation (desktop only) */}
-        <nav className="hidden lg:block w-64 flex-shrink-0 sticky top-24 self-start">
-          <div className="bg-white rounded-xl shadow p-6 border border-gray-100">
-            <h2 className="text-lg font-semibold mb-4">On this page</h2>
-            <ul className="space-y-2">
+        <nav className="sticky top-16 z-30 hidden w-full flex-shrink-0 self-start lg:top-24 lg:block lg:w-64">
+          <div className="border border-gray-200 bg-white p-3 sm:p-4 lg:p-6">
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-black sm:mb-3 lg:mb-4">On this page</h2>
+            <ul className="-mx-1 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:block lg:space-y-2 lg:overflow-visible">
               {sections.map((section) => (
-                <li key={section.id}>
+                <li key={section.id} className="shrink-0 lg:shrink">
                   <a
                     href={`#${section.id}`}
-                    className={`block px-2 py-1 rounded transition-colors
+                    aria-current={activeId === section.id ? "location" : undefined}
+                    className={`block whitespace-nowrap border-b-2 border-transparent px-3 py-2 transition-colors lg:border-b-0 lg:border-l-2
                       ${
                         activeId === section.id
-                          ? "text-black font-bold"
-                          : "text-muted-foreground"
+                          ? "border-black bg-gray-50 text-black font-bold lg:border-l-black"
+                          : "border-transparent text-gray-500 lg:border-l-transparent"
                       }
                       hover:text-black hover:font-bold`}
                   >
@@ -68,14 +69,14 @@ export default function PrivacyPage() {
         <div className="flex-1 w-full space-y-12">
           {/* Overview */}
           <section id="overview">
-            <h1 className="text-4xl font-bold mb-4 text-primary">
+            <h1 className="mb-4 text-3xl font-bold uppercase tracking-wide text-black sm:text-4xl">
               Privacy Policy
             </h1>
             <p className="text-lg text-muted-foreground mb-6 max-w-2xl">
               Your privacy is important to us. Learn how we protect your data
               and respect your rights.
             </p>
-            <div className="bg-primary/5 border-l-4 border-primary p-4 rounded mb-4 text-left">
+            <div className="mb-4 border border-gray-200 bg-gray-50 p-4 text-left">
               <span className="font-semibold">Transparency:</span> We are
               committed to clear, honest communication about your data.
             </div>
@@ -83,7 +84,7 @@ export default function PrivacyPage() {
 
           {/* Data Collection */}
           <section id="collection">
-            <h2 className="text-2xl font-semibold mb-4">Data Collection</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Data Collection</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>
                 We collect information you provide when you create an account,
@@ -98,7 +99,7 @@ export default function PrivacyPage() {
 
           {/* Use of Information */}
           <section id="use">
-            <h2 className="text-2xl font-semibold mb-4">Use of Information</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Use of Information</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>To process orders and provide customer service</li>
               <li>To improve our website and personalize your experience</li>
@@ -111,9 +112,9 @@ export default function PrivacyPage() {
 
           {/* Cookies */}
           <section id="cookies">
-            <h2 className="text-2xl font-semibold mb-4">Cookies</h2>
-            <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded mb-4">
-              <span className="font-semibold text-blue-700">Cookies:</span> We
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Cookies</h2>
+            <div className="border border-gray-200 bg-gray-50 p-4 mb-4">
+              <span className="font-semibold text-black">Cookies:</span> We
               use cookies to enhance your browsing experience and analyze site
               traffic.
             </div>
@@ -129,7 +130,7 @@ export default function PrivacyPage() {
 
           {/* Your Rights */}
           <section id="rights">
-            <h2 className="text-2xl font-semibold mb-4">Your Rights</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Your Rights</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>
                 Access, update, or delete your personal information at any time
@@ -146,27 +147,27 @@ export default function PrivacyPage() {
 
           {/* Contact Us */}
           <section id="contact">
-            <h2 className="text-2xl font-semibold mb-4">Contact Us</h2>
-            <div className="bg-primary/5 border-l-4 border-primary p-4 rounded mb-4 text-left">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Contact Us</h2>
+            <div className="mb-4 border border-gray-200 bg-gray-50 p-4 text-left">
               <p className="mb-2 font-medium">
                 Have privacy questions or requests? Our team is here to help.
               </p>
               <ul className="space-y-1">
                 <li>
                   <span className="font-semibold">Email:</span>{" "}
-                  <Link href="mailto:privacy@luvc7.com" className="underline">
+                  <Link href="mailto:privacy@luvc7.com" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                     privacy@luvc7.com
                   </Link>
                 </li>
                 <li>
                   <span className="font-semibold">Phone:</span>{" "}
-                  <Link href="tel:+15551234567" className="underline">
+                  <Link href="tel:+15551234567" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                     +1 (555) 123-4567
                   </Link>
                 </li>
               </ul>
             </div>
-            <Button asChild size="lg">
+            <Button asChild size="lg" className="rounded-none border border-black bg-black text-xs font-bold tracking-wide text-white transition hover:bg-transparent hover:text-black">
               <Link href="/contact">Contact Us</Link>
             </Button>
           </section>
@@ -175,3 +176,6 @@ export default function PrivacyPage() {
     </div>
   );
 }
+
+
+

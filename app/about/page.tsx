@@ -40,19 +40,20 @@ export default function AboutPage() {
     <div className="relative bg-white min-h-screen">
       <div className="container mx-auto px-4 py-12 max-w-5xl flex flex-col lg:flex-row gap-12">
         {/* Sidebar Navigation (desktop only) */}
-        <nav className="hidden lg:block w-64 flex-shrink-0 sticky top-24 self-start">
-          <div className="bg-white rounded-xl shadow p-6 border border-gray-100">
-            <h2 className="text-lg font-semibold mb-4">On this page</h2>
-            <ul className="space-y-2">
+        <nav className="sticky top-16 z-30 hidden w-full flex-shrink-0 self-start lg:top-24 lg:block lg:w-64">
+          <div className="border border-gray-200 bg-white p-3 sm:p-4 lg:p-6">
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-black sm:mb-3 lg:mb-4">On this page</h2>
+            <ul className="-mx-1 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:block lg:space-y-2 lg:overflow-visible">
               {sections.map((section) => (
-                <li key={section.id}>
+                <li key={section.id} className="shrink-0 lg:shrink">
                   <a
                     href={`#${section.id}`}
-                    className={`block px-2 py-1 rounded transition-colors
+                    aria-current={activeId === section.id ? "location" : undefined}
+                    className={`block whitespace-nowrap border-b-2 border-transparent px-3 py-2 transition-colors lg:border-b-0 lg:border-l-2
                       ${
                         activeId === section.id
-                          ? "text-black font-bold"
-                          : "text-muted-foreground"
+                          ? "border-black bg-gray-50 text-black font-bold lg:border-l-black"
+                          : "border-transparent text-gray-500 lg:border-l-transparent"
                       }
                       hover:text-black hover:font-bold`}
                   >
@@ -68,14 +69,14 @@ export default function AboutPage() {
         <div className="flex-1 w-full space-y-12">
           {/* Our Story */}
           <section id="story">
-            <h1 className="text-4xl font-bold mb-4 text-primary">
+            <h1 className="mb-4 text-3xl font-bold uppercase tracking-wide text-black sm:text-4xl">
               About Fashion Haven
             </h1>
             <p className="text-lg text-muted-foreground mb-6 max-w-2xl">
               Discover who we are, what we stand for, and how we bring premium
               fashion to life.
             </p>
-            <div className="bg-primary/5 border-l-4 border-primary p-4 rounded mb-4 text-left">
+            <div className="mb-4 border border-gray-200 bg-gray-50 p-4 text-left">
               <span className="font-semibold">Founded in 2023:</span> Fashion
               Haven was created to redefine modern clothing with a focus on
               quality, comfort, and style.
@@ -84,7 +85,7 @@ export default function AboutPage() {
 
           {/* Mission & Values */}
           <section id="mission">
-            <h2 className="text-2xl font-semibold mb-4">Mission & Values</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Mission & Values</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>
                 Deliver exceptional products that inspire confidence and joy.
@@ -96,9 +97,9 @@ export default function AboutPage() {
 
           {/* Sustainability */}
           <section id="sustainability">
-            <h2 className="text-2xl font-semibold mb-4">Sustainability</h2>
-            <div className="bg-green-50 border-l-4 border-green-400 p-4 rounded mb-4">
-              <span className="font-semibold text-green-700">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Sustainability</h2>
+            <div className="mb-4 border border-gray-200 bg-gray-50 p-4">
+              <span className="font-semibold text-black">
                 Eco-Friendly:
               </span>{" "}
               We use sustainable materials and processes to reduce our
@@ -113,7 +114,7 @@ export default function AboutPage() {
 
           {/* Our Team */}
           <section id="team">
-            <h2 className="text-2xl font-semibold mb-4">Our Team</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Our Team</h2>
             <p>
               Meet the passionate people behind Fashion Haven. Our diverse team
               brings together expertise in design, technology, and customer
@@ -123,10 +124,10 @@ export default function AboutPage() {
 
           {/* Careers */}
           <section id="careers">
-            <h2 className="text-2xl font-semibold mb-4">Careers</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Careers</h2>
             <p>
               Interested in joining us? See our{" "}
-              <Link href="/careers" className="underline">
+              <Link href="/careers" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                 Careers page
               </Link>{" "}
               for current openings and opportunities.
@@ -135,27 +136,27 @@ export default function AboutPage() {
 
           {/* Contact Us */}
           <section id="contact">
-            <h2 className="text-2xl font-semibold mb-4">Contact Us</h2>
-            <div className="bg-primary/5 border-l-4 border-primary p-4 rounded mb-4 text-left">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Contact Us</h2>
+            <div className="mb-4 border border-gray-200 bg-gray-50 p-4 text-left">
               <p className="mb-2 font-medium">
                 Have questions or feedback? Our team is here to help.
               </p>
               <ul className="space-y-1">
                 <li>
                   <span className="font-semibold">Email:</span>{" "}
-                  <Link href="mailto:support@luvc7.com" className="underline">
+                  <Link href="mailto:support@luvc7.com" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                     support@luvc7.com
                   </Link>
                 </li>
                 <li>
                   <span className="font-semibold">Phone:</span>{" "}
-                  <Link href="tel:+15551234567" className="underline">
+                  <Link href="tel:+15551234567" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                     +1 (555) 123-4567
                   </Link>
                 </li>
               </ul>
             </div>
-            <Button asChild size="lg">
+            <Button asChild size="lg" className="rounded-none border border-black bg-black text-xs font-bold tracking-wide text-white transition hover:bg-transparent hover:text-black">
               <Link href="/contact">Contact Us</Link>
             </Button>
           </section>
@@ -164,3 +165,6 @@ export default function AboutPage() {
     </div>
   );
 }
+
+
+

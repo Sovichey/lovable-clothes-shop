@@ -39,19 +39,20 @@ export default function SizeGuidePage() {
     <div className="relative bg-white min-h-screen">
       <div className="container mx-auto px-4 py-12 max-w-5xl flex flex-col lg:flex-row gap-12">
         {/* Sidebar Navigation (desktop only) */}
-        <nav className="hidden lg:block w-64 flex-shrink-0 sticky top-24 self-start">
-          <div className="bg-white rounded-xl shadow p-6 border border-gray-100">
-            <h2 className="text-lg font-semibold mb-4">On this page</h2>
-            <ul className="space-y-2">
+        <nav className="sticky top-16 z-30 hidden w-full flex-shrink-0 self-start lg:top-24 lg:block lg:w-64">
+          <div className="border border-gray-200 bg-white p-3 sm:p-4 lg:p-6">
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-black sm:mb-3 lg:mb-4">On this page</h2>
+            <ul className="-mx-1 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:block lg:space-y-2 lg:overflow-visible">
               {sections.map((section) => (
-                <li key={section.id}>
+                <li key={section.id} className="shrink-0 lg:shrink">
                   <a
                     href={`#${section.id}`}
-                    className={`block px-2 py-1 rounded transition-colors
+                    aria-current={activeId === section.id ? "location" : undefined}
+                    className={`block whitespace-nowrap border-b-2 border-transparent px-3 py-2 transition-colors lg:border-b-0 lg:border-l-2
                       ${
                         activeId === section.id
-                          ? "text-black font-bold"
-                          : "text-muted-foreground"
+                          ? "border-black bg-gray-50 text-black font-bold lg:border-l-black"
+                          : "border-transparent text-gray-500 lg:border-l-transparent"
                       }
                       hover:text-black hover:font-bold`}
                   >
@@ -65,7 +66,7 @@ export default function SizeGuidePage() {
 
         {/* Main Content */}
         <div className="flex-1 w-full">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 text-primary">
+          <h1 className="mb-4 text-3xl font-bold uppercase tracking-wide text-black sm:text-4xl">
             Size Guide
           </h1>
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl">
@@ -77,7 +78,7 @@ export default function SizeGuidePage() {
 
           {/* How to Measure */}
           <section id="how-to-measure" className="mb-12">
-            <h2 className="text-2xl font-semibold mb-4">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">
               How to Measure Yourself
             </h2>
             <div className="grid md:grid-cols-2 gap-8">
@@ -92,8 +93,8 @@ export default function SizeGuidePage() {
                   <li>Stand straight and relax your body.</li>
                   <li>Ask someone to help for the most accurate results.</li>
                 </ul>
-                <div className="mt-6 bg-blue-50 border-l-4 border-blue-400 p-4 rounded">
-                  <span className="font-semibold text-blue-700">Tip:</span> For
+                <div className="mt-6 border border-gray-200 bg-gray-50 p-4">
+                  <span className="font-semibold text-black">Tip:</span> For
                   best results, measure yourself in front of a mirror and
                   double-check each measurement.
                 </div>
@@ -149,10 +150,10 @@ export default function SizeGuidePage() {
 
           {/* Women's Size Chart */}
           <section id="women" className="mb-12">
-            <h2 className="text-2xl font-semibold mb-4">Women's Size Chart</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Women's Size Chart</h2>
             <div className="mb-6">
               <h3 className="font-semibold mb-2">Tops, Dresses, Jackets</h3>
-              <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+              <div className="overflow-x-auto rounded-none border border-gray-200 bg-white">
                 <table className="min-w-full text-sm text-left">
                   <thead className="bg-muted/50">
                     <tr>
@@ -225,7 +226,7 @@ export default function SizeGuidePage() {
               <h3 className="font-semibold mb-2">
                 Bottoms (Pants, Skirts, Shorts)
               </h3>
-              <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+              <div className="overflow-x-auto rounded-none border border-gray-200 bg-white">
                 <table className="min-w-full text-sm text-left">
                   <thead className="bg-muted/50">
                     <tr>
@@ -298,10 +299,10 @@ export default function SizeGuidePage() {
 
           {/* Men's Size Chart */}
           <section id="men" className="mb-12">
-            <h2 className="text-2xl font-semibold mb-4">Men's Size Chart</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Men's Size Chart</h2>
             <div className="mb-6">
               <h3 className="font-semibold mb-2">Tops, Jackets, Coats</h3>
-              <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+              <div className="overflow-x-auto rounded-none border border-gray-200 bg-white">
                 <table className="min-w-full text-sm text-left">
                   <thead className="bg-muted/50">
                     <tr>
@@ -349,7 +350,7 @@ export default function SizeGuidePage() {
               <h3 className="font-semibold mb-2">
                 Bottoms (Pants, Jeans, Shorts)
               </h3>
-              <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+              <div className="overflow-x-auto rounded-none border border-gray-200 bg-white">
                 <table className="min-w-full text-sm text-left">
                   <thead className="bg-muted/50">
                     <tr>
@@ -408,12 +409,12 @@ export default function SizeGuidePage() {
 
           {/* Accessories Size Guide */}
           <section id="accessories" className="mb-12">
-            <h2 className="text-2xl font-semibold mb-4">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">
               Accessories Size Guide
             </h2>
             <div className="mb-6">
               <h3 className="font-semibold mb-2">Hats</h3>
-              <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white mb-2">
+              <div className="overflow-x-auto rounded-none border border-gray-200 bg-white mb-2">
                 <table className="min-w-full text-sm text-left">
                   <thead className="bg-muted/50">
                     <tr>
@@ -449,7 +450,7 @@ export default function SizeGuidePage() {
             </div>
             <div className="mb-6">
               <h3 className="font-semibold mb-2">Belts</h3>
-              <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white mb-2">
+              <div className="overflow-x-auto rounded-none border border-gray-200 bg-white mb-2">
                 <table className="min-w-full text-sm text-left">
                   <thead className="bg-muted/50">
                     <tr>
@@ -493,7 +494,7 @@ export default function SizeGuidePage() {
             </div>
             <div className="mb-6">
               <h3 className="font-semibold mb-2">Socks</h3>
-              <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white mb-2">
+              <div className="overflow-x-auto rounded-none border border-gray-200 bg-white mb-2">
                 <table className="min-w-full text-sm text-left">
                   <thead className="bg-muted/50">
                     <tr>
@@ -526,11 +527,11 @@ export default function SizeGuidePage() {
 
           {/* Fit Information & Special Notes */}
           <section id="fit-info" className="mb-12">
-            <h2 className="text-2xl font-semibold mb-4">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">
               Fit Information & Special Notes
             </h2>
-            <div className="mb-6 bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded">
-              <span className="font-semibold text-yellow-700">Note:</span> All
+            <div className="mb-6 border border-gray-200 bg-gray-50 p-4">
+              <span className="font-semibold text-black">Note:</span> All
               size charts above refer to <strong>body measurements</strong>, not
               garment dimensions. For the best fit, measure your body and
               compare to the charts.
@@ -556,8 +557,8 @@ export default function SizeGuidePage() {
 
           {/* Help Section */}
           <section id="help" className="mb-12">
-            <h2 className="text-2xl font-semibold mb-4">Still Unsure?</h2>
-            <div className="bg-primary/5 border-l-4 border-primary p-4 rounded mb-4">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Still Unsure?</h2>
+            <div className="mb-4 border border-gray-200 bg-gray-50 p-4">
               <p className="mb-2 font-medium">
                 If you have any questions or need personalized sizing advice,
                 our team is here to help!
@@ -565,7 +566,7 @@ export default function SizeGuidePage() {
               <ul className="space-y-1">
                 <li>
                   <span className="font-semibold">Live Chat:</span>{" "}
-                  <Link href="#" className="underline">
+                  <Link href="#" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                     Start a chat
                   </Link>
                 </li>
@@ -573,14 +574,14 @@ export default function SizeGuidePage() {
                   <span className="font-semibold">Email:</span>{" "}
                   <Link
                     href="mailto:support@yourstore.com"
-                    className="underline"
+                    className="font-medium text-black underline underline-offset-4 hover:text-gray-600"
                   >
                     support@yourstore.com
                   </Link>
                 </li>
                 <li>
                   <span className="font-semibold">Phone:</span>{" "}
-                  <Link href="tel:1-800-123-4567" className="underline">
+                  <Link href="tel:1-800-123-4567" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
                     1-800-123-4567
                   </Link>
                 </li>
@@ -595,3 +596,6 @@ export default function SizeGuidePage() {
     </div>
   );
 }
+
+
+

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useWishlist } from "@/lib/context/wishlist-context";
 import { ProductCard } from "@/components/product/product-card";
+import { Heart } from "lucide-react";
 
 export default function WishlistPage() {
   const { items } = useWishlist();
@@ -12,7 +13,7 @@ export default function WishlistPage() {
       {items.length === 0 ? (
         <>
           <div className="mb-8">
-            <span className="text-6xl">💖</span>
+            <Heart aria-hidden="true" className="h-14 w-14 text-black" strokeWidth={1.5} />
           </div>
           <div className="mb-8">
             <p className="text-lg font-semibold text-gray-700">

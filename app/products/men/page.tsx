@@ -128,7 +128,7 @@ export default function MenProductsPage() {
   }, [filters, sortBy, searchQuery]);
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto -mx-4 px-2 py-8 md:mx-auto md:px-4">
       <div className="mb-8">
         <h1 className="text-2xl font-bold tracking-wide mb-4">
           Men's Collection
@@ -141,6 +141,7 @@ export default function MenProductsPage() {
       <div className="flex flex-col lg:flex-row gap-8">
         {/* Filters Sidebar */}
         <ProductFilters
+          display="desktop"
           filters={filters}
           onFiltersChange={setFilters}
           availableCategories={availableCategories}
@@ -152,19 +153,29 @@ export default function MenProductsPage() {
         {/* Products Grid */}
         <div className="flex-1">
           {/* Sort and Results Header */}
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-            <p className="text-sm text-muted-foreground">
-              Showing {products.length} products
+          <div className="flex flex-row items-center justify-between gap-2 mb-6">
+            <p className="order-2 text-right text-sm text-muted-foreground sm:order-1 sm:text-left">
+              <span className="sm:hidden">{products.length} items</span>
+              <span className="hidden sm:inline">Showing {products.length} products</span>
             </p>
 
-            <div className="relative z-20 flex items-center gap-4">
-              <span className="text-sm font-medium">Sort by:</span>
+            <div className="relative z-20 order-1 flex shrink-0 items-center gap-2 sm:order-2 sm:gap-4">
+              <ProductFilters
+                display="mobile"
+                filters={filters}
+                onFiltersChange={setFilters}
+                availableCategories={availableCategories}
+                availableSizes={availableSizes as string[]}
+                availableColors={availableColors as string[]}
+                availableMaterials={availableMaterials as string[]}
+              />
+              <span className="hidden text-sm font-medium sm:inline">Sort by:</span>
               <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-48 rounded-none">
+                <SelectTrigger className="w-[112px] sm:w-48 rounded-none">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-none ">
-                  <SelectItem value="name">Name</SelectItem>
+                  <SelectItem value="name">Name (A-Z)</SelectItem>
                   <SelectItem value="price-asc">Price: Low to High</SelectItem>
                   <SelectItem value="price-desc">Price: High to Low</SelectItem>
                   <SelectItem value="newest">Newest</SelectItem>
@@ -176,7 +187,7 @@ export default function MenProductsPage() {
 
           {/* Products Grid */}
           {products.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+            <div className="-mx-2 grid grid-cols-2 gap-[2px] md:mx-0 md:gap-4 xl:grid-cols-4">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

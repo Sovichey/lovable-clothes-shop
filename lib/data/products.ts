@@ -1504,6 +1504,289 @@ export const allProducts: Product[] = [
   },
 ];
 
+const careSteps = (...steps: string[]) => steps.join("\n");
+
+const detailedProductCopy: Record<
+  string,
+  { description: string; careInstructions: string }
+> = {
+  "classic-cotton-tshirt": {
+    description:
+      "An everyday cotton essential with a clean, easy-to-style silhouette. Soft, breathable fabric and a versatile shape make it a natural choice on its own or layered under shirts and jackets.",
+    careInstructions: careSteps(
+      "Wash inside out in cold water with similar colors.",
+      "Use a mild detergent and avoid bleach.",
+      "Air dry or tumble dry on low. Iron on a low to medium setting if needed."
+    ),
+  },
+  "mens-casual-hoodie": {
+    description:
+      "A relaxed layering piece made from a cotton and polyester blend. The comfortable shape works for off-duty days, travel, and cool-weather layering with tees or lightweight outerwear.",
+    careInstructions: careSteps(
+      "Wash inside out in cold water with similar colors.",
+      "Choose a gentle cycle and mild detergent; do not use bleach.",
+      "Tumble dry low or air dry. Smooth seams while damp and avoid high heat."
+    ),
+  },
+  "mens-chino-pants": {
+    description:
+      "A versatile chino with a neat, tailored look and a small amount of stretch for ease of movement. Pair it with a polo or casual shirt for everyday plans, or dress it up with a button-down.",
+    careInstructions: careSteps(
+      "Turn inside out and machine wash cold with similar colors.",
+      "Use mild detergent and avoid bleach or prolonged soaking.",
+      "Line dry or tumble dry low. Use a warm iron if needed."
+    ),
+  },
+  "mens-polo-shirt": {
+    description:
+      "A classic pique cotton polo that brings a polished finish to casual outfits. Wear it with chinos or denim for an easy look that feels more considered than a basic tee.",
+    careInstructions: careSteps(
+      "Wash inside out in cold water with similar colors.",
+      "Use mild detergent and avoid bleach to help preserve the fabric.",
+      "Reshape while damp and air dry, or tumble dry on low. Avoid high heat."
+    ),
+  },
+  "mens-dress-shirt": {
+    description:
+      "A crisp cotton shirt for workdays, occasions, and smart everyday dressing. Its clean lines make it easy to wear tucked into tailored trousers or open over a simple base layer.",
+    careInstructions: careSteps(
+      "Machine wash cold with similar colors and a mild detergent.",
+      "Remove promptly and hang to dry to help reduce creasing.",
+      "Iron on a medium setting while slightly damp if needed."
+    ),
+  },
+  "mens-sneakers": {
+    description:
+      "An easy everyday sneaker with a canvas upper and rubber sole. The versatile profile pairs with denim, chinos, and relaxed weekend outfits.",
+    careInstructions: careSteps(
+      "Brush away dry dirt before cleaning.",
+      "Spot clean the canvas and rubber with a soft cloth, mild soap, and cool water.",
+      "Wipe away residue and air dry fully. Do not use a tumble dryer or direct heat."
+    ),
+  },
+  "mens-denim-jacket": {
+    description:
+      "A timeless cotton denim layer with a classic jacket shape. Wear it over tees and knitwear through changing seasons, or pair it with your favorite everyday basics.",
+    careInstructions: careSteps(
+      "Wash only when needed, inside out in cold water with similar colors.",
+      "Use mild detergent and avoid bleach; denim may release color during washing.",
+      "Hang to dry away from direct heat. Iron on a medium setting if needed."
+    ),
+  },
+  "mens-sweatpants": {
+    description:
+      "Soft cotton-blend sweatpants designed for relaxed days and low-key movement. Their casual feel makes them an easy match with tees, hoodies, and everyday sneakers.",
+    careInstructions: careSteps(
+      "Turn inside out and wash cold with similar colors.",
+      "Use mild detergent and avoid bleach or fabric care products with harsh solvents.",
+      "Tumble dry low or air dry. Avoid high heat to help maintain the fabric feel."
+    ),
+  },
+  "mens-leather-boots": {
+    description:
+      "A durable leather boot with a versatile profile for everyday outfits and smarter casual looks. The genuine leather upper develops character with regular, careful wear and maintenance.",
+    careInstructions: careSteps(
+      "Brush off dust and allow damp boots to air dry naturally.",
+      "Use a cleaner and conditioner suitable for the leather; test products on a hidden area first.",
+      "Keep away from radiators and direct heat. Store in a cool, ventilated place."
+    ),
+  },
+  "mens-wool-sweater": {
+    description:
+      "A warm merino wool knit that layers comfortably over a shirt or tee. Its simple design makes it a dependable piece for cool days, office layers, and relaxed weekend dressing.",
+    careInstructions: careSteps(
+      "Hand wash gently in cool water with wool-safe detergent.",
+      "Do not wring. Press out excess water with a clean towel and reshape while damp.",
+      "Dry flat away from direct sunlight or heat. Fold for storage."
+    ),
+  },
+  "elegant-summer-dress": {
+    description:
+      "A lightweight viscose dress with a flowing feel for warm-weather plans. Style it with sandals for daytime or add a layer and simple accessories for an evening look.",
+    careInstructions: careSteps(
+      "Hand wash gently in cold water with mild detergent.",
+      "Do not bleach, wring, or twist the fabric; press out water gently.",
+      "Reshape and lay flat to dry away from direct sunlight. Use a low iron if needed."
+    ),
+  },
+  "womens-silk-blouse": {
+    description:
+      "A refined silk blouse with a fluid drape that works for both tailored and relaxed outfits. Wear it tucked into trousers or skirts, or layer it beneath a blazer for a polished finish.",
+    careInstructions: careSteps(
+      "Professional dry cleaning is recommended for this silk garment.",
+      "Avoid bleach, perfume, and direct contact with harsh cleaning products.",
+      "If pressing is needed, use a cool iron on the reverse side with a pressing cloth."
+    ),
+  },
+  "womens-cardigan-sweater": {
+    description:
+      "A soft merino cardigan made for easy layering across the seasons. Wear it over a blouse or tee, or button it up on its own for a simple, comfortable knit look.",
+    careInstructions: careSteps(
+      "Hand wash gently in cool water with wool-safe detergent.",
+      "Do not wring. Press out water with a towel and reshape while damp.",
+      "Dry flat away from direct heat and sunlight. Fold rather than hang for storage."
+    ),
+  },
+  "womens-midi-skirt": {
+    description:
+      "A versatile midi skirt in a smooth stretch blend, easy to style for work or weekends. Pair it with a tucked-in blouse and boots, or keep it casual with a simple knit and flats.",
+    careInstructions: careSteps(
+      "Wash inside out in cold water on a gentle cycle.",
+      "Use mild detergent and do not bleach.",
+      "Hang to dry. If needed, press on a low setting and avoid direct high heat."
+    ),
+  },
+  "womens-ankle-boots": {
+    description:
+      "A practical ankle boot with a clean, versatile shape and comfortable heel. It pairs easily with denim, dresses, and skirts for everyday wear across the seasons.",
+    careInstructions: careSteps(
+      "Wipe the synthetic leather with a soft, slightly damp cloth.",
+      "For marks, use a small amount of mild soap and wipe clean without soaking.",
+      "Air dry naturally and keep away from direct heat."
+    ),
+  },
+  "womens-blazer": {
+    description:
+      "A polished stretch-blend blazer that adds structure to workwear and everyday outfits. Layer it over a blouse, knit, or tee for a tailored finish without feeling overly formal.",
+    careInstructions: careSteps(
+      "Professional dry cleaning is recommended to help maintain its shape.",
+      "Between cleans, hang on a broad hanger and brush off surface dust.",
+      "Use a garment steamer carefully from a short distance; avoid pressing directly at high heat."
+    ),
+  },
+  "womens-jeans": {
+    description:
+      "A cotton-rich denim jean with a touch of stretch for comfortable everyday wear. Build a simple outfit with a tee and sneakers, or pair it with a blouse and boots for a more dressed-up look.",
+    careInstructions: careSteps(
+      "Wash inside out in cold water with similar colors and mild detergent.",
+      "Wash only when needed and avoid bleach; denim may release color.",
+      "Line dry or tumble dry low. Avoid high heat to help preserve the stretch."
+    ),
+  },
+  "womens-wrap-top": {
+    description:
+      "A flattering wrap-style top in a soft viscose stretch blend. The adjustable-looking wrap silhouette pairs naturally with tailored trousers, denim, or a simple skirt.",
+    careInstructions: careSteps(
+      "Wash inside out in cold water on a gentle cycle with mild detergent.",
+      "Avoid bleach and do not wring the fabric.",
+      "Hang or lay flat to dry. Use a low iron on the reverse side if needed."
+    ),
+  },
+  "womens-trench-coat": {
+    description:
+      "A classic cotton gabardine trench coat for transitional weather and polished layering. Wear it over everyday outfits or workwear when you want a practical outer layer with a timeless silhouette.",
+    careInstructions: careSteps(
+      "Professional dry cleaning is recommended for this cotton gabardine coat.",
+      "Brush away surface dust and spot clean only when appropriate.",
+      "Hang on a sturdy hanger after wear and store in a cool, dry, ventilated place."
+    ),
+  },
+  "womens-cashmere-scarf": {
+    description:
+      "A soft cashmere scarf that adds a warm, lightweight layer to cold-weather outfits. Wrap it loosely over coats and knitwear or drape it around the shoulders indoors.",
+    careInstructions: careSteps(
+      "Hand wash gently in cool water with cashmere or wool-safe detergent.",
+      "Do not rub or wring. Press out water gently with a clean towel.",
+      "Reshape and dry flat away from sunlight and heat. Fold for storage."
+    ),
+  },
+  "leather-crossbody-bag": {
+    description:
+      "A genuine leather crossbody bag with an adjustable strap for hands-free everyday carrying. Its clean profile pairs easily with casual outfits and more polished looks.",
+    careInstructions: careSteps(
+      "Wipe gently with a clean, dry or slightly damp soft cloth.",
+      "Use a leather conditioner sparingly and test it on a hidden area first.",
+      "Avoid soaking, prolonged sunlight, and contact with oils or solvents. Store in a dry place."
+    ),
+  },
+  "unisex-baseball-cap": {
+    description:
+      "A classic cotton baseball cap with an adjustable strap for a comfortable everyday fit. Finish casual outfits with it or use it as a simple layer of shade outdoors.",
+    careInstructions: careSteps(
+      "Spot clean with cool water and a small amount of mild detergent.",
+      "Do not machine wash or tumble dry, as this may affect the cap's shape.",
+      "Reshape and air dry naturally away from direct heat."
+    ),
+  },
+  "leather-belt": {
+    description:
+      "A genuine leather belt with a classic buckle, made to finish everyday and tailored outfits. Pair it with denim or trousers for a simple, considered detail.",
+    careInstructions: careSteps(
+      "Wipe with a soft, dry cloth after wear.",
+      "Apply a small amount of leather conditioner occasionally, testing a hidden area first.",
+      "Keep dry and store flat or loosely coiled without sharp bends."
+    ),
+  },
+  sunglasses: {
+    description:
+      "A versatile pair of sunglasses with an acetate frame for a clean finishing touch. Keep them close for sunny commutes, travel, and everyday outings.",
+    careInstructions: careSteps(
+      "Clean lenses with a microfiber cloth and lens-safe cleaner.",
+      "Avoid paper towels, rough fabrics, and household solvents that can scratch or damage surfaces.",
+      "Store in a protective case when not in use."
+    ),
+  },
+  "wool-scarf": {
+    description:
+      "A warm wool scarf that adds a soft layer to cold-weather outfits. Wear it wrapped around the neck or draped over a coat for an easy seasonal finish.",
+    careInstructions: careSteps(
+      "Hand wash gently in cool water with wool-safe detergent.",
+      "Do not wring. Press out excess water with a clean towel.",
+      "Dry flat away from heat and sunlight, then fold for storage."
+    ),
+  },
+  "leather-wallet": {
+    description:
+      "A practical genuine leather wallet with multiple card slots for keeping daily essentials organized. Its compact shape makes it easy to carry in a bag or pocket.",
+    careInstructions: careSteps(
+      "Wipe with a clean, soft cloth and avoid overfilling the card slots.",
+      "Use a leather conditioner sparingly after testing on a hidden area.",
+      "Keep away from excess moisture, heat, and direct sunlight."
+    ),
+  },
+  watch: {
+    description:
+      "A classic watch pairing a stainless steel case with a leather strap. Its understated design works with everyday outfits as well as more formal layers.",
+    careInstructions: careSteps(
+      "Wipe the case with a soft, dry cloth.",
+      "Keep the leather strap as dry as possible and avoid perfumes or cleaning solvents.",
+      "Do not submerge unless the watch's water-resistance rating specifically allows it."
+    ),
+  },
+  backpack: {
+    description:
+      "A durable canvas backpack with leather details for carrying daily essentials. Use it for commuting, study, or weekend plans, and pair it with casual everyday layers.",
+    careInstructions: careSteps(
+      "Brush away loose dirt from the canvas before cleaning.",
+      "Spot clean canvas with cool water and mild soap; wipe leather details separately with a soft cloth.",
+      "Do not machine wash. Air dry fully away from direct heat."
+    ),
+  },
+  "silk-tie": {
+    description:
+      "A refined silk tie for formal occasions, workwear, and special events. The smooth finish adds a considered detail to a dress shirt and tailored jacket.",
+    careInstructions: careSteps(
+      "Professional dry cleaning is recommended for silk.",
+      "Blot small spills gently; do not rub or machine wash.",
+      "After wear, loosen the knot and hang or roll loosely to help release creases."
+    ),
+  },
+  "phone-case": {
+    description:
+      "A protective silicone and plastic phone case with a clean everyday design. Choose a compatible listed model and color to keep your device covered while maintaining easy access to its controls.",
+    careInstructions: careSteps(
+      "Remove the case from the phone before cleaning.",
+      "Wipe with a soft cloth dampened with water and mild soap; avoid bleach and solvents.",
+      "Dry the case completely before putting it back on the device."
+    ),
+  },
+};
+
+for (const product of allProducts) {
+  const detailedCopy = detailedProductCopy[product.slug];
+  if (detailedCopy) Object.assign(product, detailedCopy);
+}
+
 // Helper functions to get products by category
 export const getMensProducts = () =>
   allProducts.filter((product) => product.categoryId === 1);

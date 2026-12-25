@@ -4,6 +4,7 @@ import { ProductCard } from "@/components/product/product-card";
 import { HeroSection } from "@/components/sections/hero-section";
 import { CategorySection } from "@/components/sections/category-section";
 import { CategoryShortcuts } from "@/components/sections/category-shortcuts";
+import { ProductScrollRail } from "@/components/sections/product-scroll-rail";
 import { allProducts } from "@/lib/data/products";
 import Link from "next/link";
 import Image from "next/image";
@@ -76,46 +77,36 @@ export default function HomePage() {
 
       {/* Latest Drops */}
       <section className="container mx-auto px-4 py-16">
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <h2 className="text-3xl font-bold uppercase leading-none tracking-tight sm:text-4xl lg:text-5xl">
+        <div className="mb-8 flex items-center justify-between gap-4">
+          <h2 className="text-2xl font-bold uppercase leading-none tracking-tight sm:text-3xl lg:text-4xl">
             Latest Drops
           </h2>
-          <Link
-            href="/products"
-            className="inline-flex h-11 shrink-0 items-end gap-2 px-2 pb-1 text-xs font-bold uppercase tracking-wide hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+          <Button
+            size="lg"
+            className="shrink-0 rounded-none border border-black bg-black text-xs font-bold tracking-wide text-white transition hover:border-black hover:bg-transparent hover:text-black"
+            asChild
           >
-            View all <ArrowRight className="h-4 w-4" />
-          </Link>
+            <Link href="/products">SHOP NOW</Link>
+          </Button>
         </div>
-        <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5 lg:gap-5">
-          {latestProducts.map((product) => (
-            <div key={product.id} className="min-w-[72%] snap-start sm:min-w-0">
-              <ProductCard product={product} />
-            </div>
-          ))}
-        </div>
+        <ProductScrollRail products={latestProducts} />
       </section>
 
       {/* Best Sellers */}
       <section className="container mx-auto px-4 pb-16">
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <h2 className="text-3xl font-bold uppercase leading-none tracking-tight sm:text-4xl lg:text-5xl">
+        <div className="mb-8 flex items-center justify-between gap-4">
+          <h2 className="text-2xl font-bold uppercase leading-none tracking-tight sm:text-3xl lg:text-4xl">
             Best Sellers
           </h2>
-          <Link
-            href="/products"
-            className="inline-flex h-11 shrink-0 items-end gap-2 px-2 pb-1 text-xs font-bold uppercase tracking-wide hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+          <Button
+            size="lg"
+            className="shrink-0 rounded-none border border-black bg-black text-xs font-bold tracking-wide text-white transition hover:border-black hover:bg-transparent hover:text-black"
+            asChild
           >
-            View all <ArrowRight className="h-4 w-4" />
-          </Link>
+            <Link href="/products">SHOP NOW</Link>
+          </Button>
         </div>
-        <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5 lg:gap-5">
-          {bestSellingProducts.map((product) => (
-            <div key={product.id} className="min-w-[72%] snap-start sm:min-w-0">
-              <ProductCard product={product} />
-            </div>
-          ))}
-        </div>
+        <ProductScrollRail products={bestSellingProducts} />
       </section>
 
       {/* Find Your Style */}
@@ -207,3 +198,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+
