@@ -120,7 +120,7 @@ export default function ProductDetailPage({
         {/* Product Images */}
         <div className="mx-auto w-full max-w-md space-y-4 lg:max-w-[26rem] xl:max-w-[28rem]">
           {/* Main Image */}
-          <div className="mx-auto aspect-[4/5] w-full max-h-[70vh] overflow-hidden rounded-lg border bg-muted/20">
+          <div className="mx-auto aspect-[4/5] w-full max-h-[70vh] overflow-hidden rounded-lg border bg-white">
             <Image
               src={
                 product.images[selectedImage]?.imageUrl ||
@@ -129,7 +129,7 @@ export default function ProductDetailPage({
               alt={product.images[selectedImage]?.altText || product.name}
               width={600}
               height={600}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
               unoptimized
             />
           </div>
@@ -172,15 +172,15 @@ export default function ProductDetailPage({
             >
               <span className="flex items-center" aria-hidden="true">
                 {Array.from({ length: 5 }, (_, index) => (
-                  <span key={index} className="relative inline-block h-4 w-4">
-                    <Star className="absolute inset-0 h-4 w-4 text-gray-300" />
+                  <span key={index} className="relative inline-block h-5 w-5">
+                    <Star className="absolute inset-0 h-5 w-5 text-gray-300" />
                     <span
                       className="absolute inset-y-0 left-0 overflow-hidden"
                       style={{
                         width: `${Math.max(0, Math.min(1, rating - index)) * 100}%`,
                       }}
                     >
-                      <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                      <Star className="h-5 w-5 fill-black text-black" />
                     </span>
                   </span>
                 ))}
@@ -523,15 +523,15 @@ export default function ProductDetailPage({
                     aria-label={`${review.rating.toFixed(1)} out of 5 stars`}
                   >
                     {Array.from({ length: 5 }, (_, index) => (
-                      <span key={index} className="relative inline-block h-4 w-4">
-                        <Star className="absolute inset-0 h-4 w-4 text-gray-300" aria-hidden="true" />
+                      <span key={index} className="relative inline-block h-5 w-5">
+                        <Star className="absolute inset-0 h-5 w-5 text-gray-300" aria-hidden="true" />
                         <span
                           className="absolute inset-y-0 left-0 overflow-hidden"
                           style={{
                             width: `${Math.max(0, Math.min(1, review.rating - index)) * 100}%`,
                           }}
                         >
-                          <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
+                          <Star className="h-5 w-5 fill-black text-black" aria-hidden="true" />
                         </span>
                       </span>
                     ))}

@@ -82,7 +82,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
       {/* Product Image */}
       <Link href={`/products/${product.slug}`}>
-        <div className="group relative aspect-[5/6] overflow-hidden">
+        <div className="group relative aspect-[5/6] overflow-hidden bg-white">
           <Image
             src={
               primaryImage?.imageUrl || "/placeholders/placeholder.svg?height=200&width=200"
@@ -90,7 +90,7 @@ export function ProductCard({ product }: ProductCardProps) {
             alt={primaryImage?.altText || product.name}
             width={200}
             height={200}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="h-full w-full object-contain"
             unoptimized
           />
           {/* Quick View Overlay */}
@@ -123,7 +123,7 @@ export function ProductCard({ product }: ProductCardProps) {
                     width: `${Math.max(0, Math.min(1, rating - index)) * 100}%`,
                   }}
                 >
-                  <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                  <Star className="h-3 w-3 fill-black text-black" />
                 </span>
               </span>
             ))}

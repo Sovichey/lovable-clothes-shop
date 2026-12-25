@@ -32,6 +32,7 @@ const regions = [
 ];
 
 const mobileCategories = [
+  { title: "All Products", href: "/products", image: "/category/allproducts-mobile.png" },
   { title: "Womenswear", href: "/products/women", image: "/category/womenswear-mobile.png" },
   { title: "Menswear", href: "/products/men", image: "/category/menswear-mobile.png" },
   { title: "Accessories", href: "/products/accessories", image: "/category/accessories-mobile.png" },
@@ -325,12 +326,9 @@ export function Header() {
                     <span className="absolute inset-y-0 left-4 flex items-center text-base font-semibold tracking-wide text-white">
                       {category.title}
                     </span>
-                    <ChevronRight className="absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white transition-transform group-hover:translate-x-1" />
+                    <ChevronRight className="absolute right-3 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full bg-white/90 p-1.5 text-black shadow-md backdrop-blur-sm transition-transform group-hover:translate-x-1" />
                   </Link>
                 ))}
-                <Link href="/products" onClick={() => closeMobileMenu()} className="flex min-h-12 items-center justify-between border-b border-gray-200 text-sm font-medium uppercase tracking-wide">
-                  All Products <ChevronRight className="h-4 w-4 text-gray-400" />
-                </Link>
               </nav>
               <nav className="flex flex-col divide-y divide-gray-200 border-b border-gray-200">
                 <button

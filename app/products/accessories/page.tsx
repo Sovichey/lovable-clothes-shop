@@ -13,6 +13,9 @@ import {
 } from "@/components/ui/select";
 import { ProductCard } from "@/components/product/product-card";
 import { ProductFilters } from "@/components/product/product-filters";
+import { MobileSortPanel } from "@/components/product/mobile-sort-panel";
+import { ProductResultsSummary } from "@/components/product/product-results-summary";
+import { ProductFilterChips } from "@/components/product/product-filter-chips";
 import type { Product, FilterOptions } from "@/lib/types";
 import { getAccessoriesProducts } from "@/lib/data/products";
 import { useSearchParams } from "next/navigation";
@@ -140,6 +143,7 @@ export default function AccessoriesProductsPage() {
         <p className="font-xs tracking-wide text-black">
           Complete your look with our premium accessories.
         </p>
+        <ProductResultsSummary searchQuery={searchQuery} filters={filters} sortBy={sortBy} />
       </div>
 
       <div className="flex flex-col lg:flex-row gap-8">
@@ -157,7 +161,7 @@ export default function AccessoriesProductsPage() {
         {/* Products Grid */}
         <div className="flex-1">
           {/* Sort and Results Header */}
-          <div className="flex flex-row items-center justify-between gap-2 mb-6">
+          <div className="sticky top-16 z-40 -mx-2 mb-6 flex flex-row items-center justify-between gap-2 bg-white/95 px-2 py-2 backdrop-blur-sm md:static md:mx-0 md:bg-transparent md:px-0 md:py-0">
             <p className="order-2 text-right text-sm text-muted-foreground sm:order-1 sm:text-left">
               <span className="sm:hidden">{products.length} items</span>
               <span className="hidden sm:inline">Showing {products.length} products</span>
@@ -174,20 +178,24 @@ export default function AccessoriesProductsPage() {
                 availableMaterials={availableMaterials as string[]}
               />
               <span className="hidden text-sm font-medium sm:inline">Sort by:</span>
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-[112px] sm:w-48">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="name">Name (A-Z)</SelectItem>
-                  <SelectItem value="price-asc">Price: Low to High</SelectItem>
-                  <SelectItem value="price-desc">Price: High to Low</SelectItem>
-                  <SelectItem value="newest">Newest</SelectItem>
-                  <SelectItem value="rating">Highest Rated</SelectItem>
-                </SelectContent>
-              </Select>
+              <MobileSortPanel sortBy={sortBy} onSortChange={setSortBy} />
+              <div className="hidden md:block">
+                <Select value={sortBy} onValueChange={setSortBy}>
+                  <SelectTrigger className="w-48">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="name">Name (A-Z)</SelectItem>
+                    <SelectItem value="price-asc">Price: Low to High</SelectItem>
+                    <SelectItem value="price-desc">Price: High to Low</SelectItem>
+                    <SelectItem value="newest">Newest</SelectItem>
+                    <SelectItem value="rating">Highest Rated</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </div>
+          <ProductFilterChips filters={filters} onFiltersChange={setFilters} />
 
           {/* Products Grid */}
           {products.length > 0 ? (
