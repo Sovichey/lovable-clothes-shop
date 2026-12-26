@@ -12,6 +12,8 @@ const sortLabels: Record<string, string> = {
   "price-desc": "Price: High to Low",
   newest: "Newest",
   rating: "Highest Rated",
+  featured: "Featured Products",
+  "best-sellers": "Best Sellers",
 };
 
 export function ProductResultsSummary({

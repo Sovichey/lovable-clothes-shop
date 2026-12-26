@@ -68,14 +68,14 @@ export function ProductFilterChips({
       {chips.map((chip) => (
         <div
           key={chip.key}
-          className="inline-flex h-9 items-center gap-2 bg-gray-100 px-2.5 text-xs text-black"
+          className="inline-flex h-9 items-center gap-2 bg-gray-100 px-2.5 text-xs text-[#071F2A]"
         >
           <span>{chip.label}</span>
           <button
             type="button"
             onClick={chip.remove}
             aria-label={"Remove " + chip.label + " filter"}
-            className="inline-flex h-5 w-5 items-center justify-center text-black transition-colors hover:text-gray-500"
+            className="inline-flex h-5 w-5 items-center justify-center text-[#071F2A] transition-colors hover:text-gray-500"
           >
             <X aria-hidden="true" className="h-4 w-4" />
           </button>

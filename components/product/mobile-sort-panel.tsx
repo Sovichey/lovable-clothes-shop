@@ -22,11 +22,13 @@ const sortOptions = [
 interface MobileSortPanelProps {
   sortBy: string;
   onSortChange: (sortBy: string) => void;
+  additionalOptions?: { value: string; label: string }[];
 }
 
 export function MobileSortPanel({
   sortBy,
   onSortChange,
+  additionalOptions = [],
 }: MobileSortPanelProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [draftSort, setDraftSort] = useState(sortBy);
@@ -50,14 +52,14 @@ export function MobileSortPanel({
       </SheetTrigger>
       <SheetContent
         side="right"
-        className="flex w-[85vw] max-w-sm flex-col gap-0 p-0 [&>button]:right-4 [&>button]:top-5 [&>button]:flex [&>button]:h-6 [&>button]:w-6 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-none [&>button]:border [&>button]:border-black [&>button]:opacity-100 [&>button]:text-black"
+        className="flex w-[85vw] max-w-sm flex-col gap-0 p-0 [&>button]:right-4 [&>button]:top-5 [&>button]:flex [&>button]:h-6 [&>button]:w-6 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-none [&>button]:border [&>button]:border-[#071F2A] [&>button]:opacity-100 [&>button]:text-[#071F2A]"
       >
         <SheetHeader className="border-b px-5 py-4 pr-12 text-left">
           <SheetTitle className="text-left text-lg">Sort</SheetTitle>
         </SheetHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
           <div role="radiogroup" aria-label="Sort products">
-            {sortOptions.map((option) => {
+              {[...sortOptions, ...additionalOptions].map((option) => {
               const selected = draftSort === option.value;
               return (
                 <button
@@ -72,10 +74,10 @@ export function MobileSortPanel({
                   <span
                     aria-hidden="true"
                     className={selected
-                      ? "grid h-5 w-5 place-items-center rounded-full border border-black"
+                      ? "grid h-5 w-5 place-items-center rounded-full border border-[#071F2A]"
                       : "grid h-5 w-5 place-items-center rounded-full border border-gray-400"}
                   >
-                    {selected && <span className="h-2.5 w-2.5 rounded-full bg-black" />}
+                    {selected && <span className="h-2.5 w-2.5 rounded-full bg-[#071F2A]" />}
                   </span>
                 </button>
               );
@@ -84,7 +86,7 @@ export function MobileSortPanel({
         </div>
         <div className="border-t bg-background p-4">
           <Button
-            className="w-full rounded-none border border-black font-bold tracking-wide hover:bg-white hover:text-black"
+            className="w-full rounded-none border border-[#071F2A] font-bold tracking-wide hover:bg-white hover:text-[#071F2A]"
             onClick={() => {
               onSortChange(draftSort);
               setIsOpen(false);

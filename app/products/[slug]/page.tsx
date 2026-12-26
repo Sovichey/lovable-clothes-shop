@@ -6,7 +6,7 @@ import { useState } from "react";
 import Image from "next/image";
 import {
   Star,
-  Check,
+  BadgeCheck,
   Heart,
   Share2,
   Truck,
@@ -32,6 +32,7 @@ import Link from "next/link";
 import { useWishlist } from "@/lib/context/wishlist-context";
 import { useCurrency } from "@/lib/context/currency-context";
 import { useRouter } from "next/navigation";
+import { ProductScrollRail } from "@/components/sections/product-scroll-rail";
 
 export default function ProductDetailPage({
   params,
@@ -43,6 +44,7 @@ export default function ProductDetailPage({
   const [selectedSize, setSelectedSize] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [isReviewsOpen, setIsReviewsOpen] = useState(false);
+  const [reportedReviews, setReportedReviews] = useState<string[]>([]);
 
   const { addItem } = useCart();
   const { addToast } = useToast();
@@ -55,6 +57,14 @@ export default function ProductDetailPage({
     return <div className="p-8 text-center text-lg">Product not found</div>;
   }
   const rating = product.averageRating ?? 0;
+  const recommendedProducts = allProducts
+    .filter((candidate) => candidate.id !== product.id && candidate.categoryId === product.categoryId)
+    .sort(
+      (first, second) =>
+        Number(second.featured) - Number(first.featured) ||
+        (second.reviewCount ?? 0) - (first.reviewCount ?? 0),
+    )
+    .slice(0, 5);
 
   const availableColors = [...new Set(product.variants.map((v) => v.color))];
   const availableSizes = product.variants
@@ -137,23 +147,23 @@ export default function ProductDetailPage({
   return (
     <div className="container mx-auto max-w-7xl px-4 py-6 sm:py-8">
       <nav aria-label="Breadcrumb" className="mb-5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
-        <Link href="/" className="shrink-0 hover:text-black">
+        <Link href="/" className="shrink-0 hover:text-[#071F2A]">
           Home
         </Link>
         <span aria-hidden="true">›</span>
-        <Link href={breadcrumbCategory.href} className="shrink-0 hover:text-black">
+        <Link href={breadcrumbCategory.href} className="shrink-0 hover:text-[#071F2A]">
           {breadcrumbCategory.label}
         </Link>
         {breadcrumbSubcategory && (
           <>
             <span aria-hidden="true">›</span>
-            <Link href={breadcrumbSubcategory.href} className="shrink-0 hover:text-black">
+            <Link href={breadcrumbSubcategory.href} className="shrink-0 hover:text-[#071F2A]">
               {breadcrumbSubcategory.label}
             </Link>
           </>
         )}
         <span aria-hidden="true">›</span>
-        <span aria-current="page" className="truncate font-medium text-black">
+        <span aria-current="page" className="truncate font-medium text-[#071F2A]">
           {product.name}
         </span>
       </nav>
@@ -207,21 +217,21 @@ export default function ProductDetailPage({
             </h1>
             <button
               type="button"
-              className="mb-3 flex items-center gap-1.5 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+              className="mb-3 flex items-center gap-1.5 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#071F2A] focus-visible:ring-offset-2"
               aria-label={`Read ${product.reviewCount ?? 0} reviews. Rated ${rating.toFixed(1)} out of 5 stars.`}
               onClick={() => setIsReviewsOpen(true)}
             >
               <span className="flex items-center" aria-hidden="true">
                 {Array.from({ length: 5 }, (_, index) => (
                   <span key={index} className="relative inline-block h-5 w-5">
-                    <Star className="absolute inset-0 h-5 w-5 text-black" />
+                    <Star className="absolute inset-0 h-5 w-5 text-[#071F2A]" />
                     <span
                       className="absolute inset-y-0 left-0 overflow-hidden"
                       style={{
                         width: `${Math.max(0, Math.min(1, rating - index)) * 100}%`,
                       }}
                     >
-                      <Star className="h-5 w-5 fill-black text-black" />
+                      <Star className="h-5 w-5 fill-[#071F2A] text-[#071F2A]" />
                     </span>
                   </span>
                 ))}
@@ -243,6 +253,9 @@ export default function ProductDetailPage({
                   </span>
                   <span className="text-sm font-medium text-muted-foreground line-through">
                     {formatCurrency(product.price)}
+                  </span>
+                  <span className="inline-flex self-center items-center bg-[rgb(208,19,69)] px-2 py-1 text-xs font-bold text-white">
+                    -{Math.round(((product.price - product.salePrice!) / product.price) * 100)}%
                   </span>
                 </>
               ) : (
@@ -317,7 +330,7 @@ export default function ProductDetailPage({
                     setQuantity(1);
                   }}
                   disabled={stock === 0}
-                  className={`min-w-14 whitespace-nowrap rounded-none border border-black px-3 py-2 text-sm transition-colors ${
+                  className={`min-w-14 whitespace-nowrap rounded-none border border-[#071F2A] px-3 py-2 text-sm transition-colors ${
                     selectedSize === size
                       ? "border-primary bg-primary text-primary-foreground"
                       : stock === 0
@@ -376,7 +389,7 @@ export default function ProductDetailPage({
           <div className="space-y-3">
             <Button
               size="lg"
-              className="w-full font-bold rounded-none hover:text-black hover:bg-transparent border-2 border-black hover:bordor-black tracking-wide uppercase"
+              className="w-full font-bold rounded-none hover:text-[#071F2A] hover:bg-transparent border-2 border-[#071F2A] tracking-wide uppercase"
               onClick={handleAddToCart}
               disabled={
                 !selectedSize ||
@@ -391,7 +404,7 @@ export default function ProductDetailPage({
               <Button
                 variant="outline"
                 size="lg"
-                className="w-full min-w-0 bg-white font-bold border-black rounded-none hover:bg-black hover:text-white tracking-wide uppercase"
+                className="w-full min-w-0 bg-white font-bold border-[#071F2A] rounded-none hover:bg-[#071F2A] hover:text-white tracking-wide uppercase"
                 onClick={() => {
                   if (wishlisted) {
                     removeFromWishlist(product.id);
@@ -401,7 +414,7 @@ export default function ProductDetailPage({
                 }}
               >
                 <Heart
-                  className={`h-4 w-4 mr-2 text-black hover:text-white ${
+                  className={`h-4 w-4 mr-2 text-[#071F2A] hover:text-white ${
                     wishlisted
                       ? "fill-red-500 text-red-500"
                       : "text-muted-foreground"
@@ -412,7 +425,7 @@ export default function ProductDetailPage({
               <Button
                 variant="outline"
                 size="lg"
-                className="w-full bg-white font-bold border-black rounded-none hover:bg-black hover:text-white tracking-wide uppercase sm:w-auto"
+                className="w-full bg-white font-bold border-[#071F2A] rounded-none hover:bg-[#071F2A] hover:text-white tracking-wide uppercase sm:w-auto"
                 onClick={handleShare}
               >
                 <Share2 className="h-4 w-4 mr-2" />
@@ -455,16 +468,16 @@ export default function ProductDetailPage({
       {/* Product Details Tabs */}
       <div className="mt-16">
         <Tabs defaultValue="description" className="w-full">
-          <TabsList className="h-auto justify-start gap-2 rounded-none border-b border-gray-200 bg-transparent p-0 text-black">
+          <TabsList className="h-auto justify-start gap-2 rounded-none border-b border-gray-200 bg-transparent p-0 text-[#071F2A]">
             <TabsTrigger
               value="description"
-              className="rounded-none border-b-2 border-transparent px-4 py-3 uppercase data-[state=active]:border-black data-[state=active]:bg-transparent data-[state=active]:text-black data-[state=active]:shadow-none"
+              className="rounded-none border-b-2 border-transparent px-4 py-3 uppercase data-[state=active]:border-[#071F2A] data-[state=active]:bg-transparent data-[state=active]:text-[#071F2A] data-[state=active]:shadow-none"
             >
               Description
             </TabsTrigger>
             <TabsTrigger
               value="details"
-              className="rounded-none border-b-2 border-transparent px-4 py-3 uppercase data-[state=active]:border-black data-[state=active]:bg-transparent data-[state=active]:text-black data-[state=active]:shadow-none"
+              className="rounded-none border-b-2 border-transparent px-4 py-3 uppercase data-[state=active]:border-[#071F2A] data-[state=active]:bg-transparent data-[state=active]:text-[#071F2A] data-[state=active]:shadow-none"
             >
               Details & Care
             </TabsTrigger>
@@ -517,8 +530,29 @@ export default function ProductDetailPage({
         </Tabs>
       </div>
 
+      {recommendedProducts.length > 0 && (
+        <section className="mt-16 border-t border-gray-200 pt-12" aria-labelledby="recommended-products-heading">
+          <div className="mb-8 flex items-center justify-between gap-4">
+            <h2
+              id="recommended-products-heading"
+              className="text-2xl font-bold uppercase leading-none tracking-[1px] sm:text-3xl lg:text-4xl"
+            >
+              You May Also Like
+            </h2>
+            <Button
+              asChild
+              size="lg"
+              className="shrink-0 rounded-none border border-[#071F2A] bg-[#071F2A] text-xs font-bold tracking-wide text-white transition hover:bg-white hover:text-[#071F2A]"
+            >
+              <Link href={breadcrumbCategory.href}>SHOP COLLECTION</Link>
+            </Button>
+          </div>
+          <ProductScrollRail products={recommendedProducts} />
+        </section>
+      )}
+
       <Dialog open={isReviewsOpen} onOpenChange={setIsReviewsOpen}>
-        <DialogContent className="flex max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-3xl flex-col gap-0 overflow-hidden rounded-none border border-gray-200 bg-white p-0 sm:max-h-[85vh]">
+        <DialogContent className="flex h-[100dvh] max-h-[100dvh] w-screen max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 bg-white p-0 sm:h-auto sm:max-h-[85vh] sm:w-[calc(100%-1.5rem)] sm:max-w-3xl sm:border sm:border-gray-200">
           <DialogHeader className="shrink-0 border-b border-gray-200 px-5 py-5 pr-12 text-left sm:px-7 sm:py-6 sm:pr-16">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -540,14 +574,14 @@ export default function ProductDetailPage({
                   >
                     {Array.from({ length: 5 }, (_, index) => (
                       <span key={index} className="relative inline-block h-4 w-4">
-                        <Star className="absolute inset-0 h-4 w-4 text-black" aria-hidden="true" />
+                        <Star className="absolute inset-0 h-4 w-4 text-[#071F2A]" aria-hidden="true" />
                         <span
                           className="absolute inset-y-0 left-0 overflow-hidden"
                           style={{
                             width: `${Math.max(0, Math.min(1, rating - index)) * 100}%`,
                           }}
                         >
-                          <Star className="h-4 w-4 fill-black text-black" aria-hidden="true" />
+                          <Star className="h-4 w-4 fill-[#071F2A] text-[#071F2A]" aria-hidden="true" />
                         </span>
                       </span>
                     ))}
@@ -571,6 +605,7 @@ export default function ProductDetailPage({
                   title: "Lovely quality",
                   comment:
                     "The fabric feels soft and well made, and the piece looks just like the photos.",
+                  id: "maya-r",
                   photos: product.images.slice(0, 2),
                 },
                 {
@@ -582,6 +617,7 @@ export default function ProductDetailPage({
                   title: "A great wardrobe staple",
                   comment:
                     "Comfortable to wear and easy to style. I would happily recommend it.",
+                  id: "amelia-t",
                   photos: [],
                 },
                 {
@@ -593,6 +629,7 @@ export default function ProductDetailPage({
                   title: "Fits beautifully",
                   comment:
                     "The fit is comfortable and the finish feels thoughtful. Very pleased with the look.",
+                  id: "jordan-p",
                   photos: [],
                 },
             ].map((review) => (
@@ -615,14 +652,11 @@ export default function ProductDetailPage({
                           <h4 className="font-semibold">{review.name}</h4>
                           {review.verifiedPurchase && (
                             <span
-                              className="inline-flex items-center"
+                              className="inline-flex items-center text-[#0799e5]"
                               title="Verified account"
                               aria-label="Verified account"
                             >
-                              <span className="relative inline-flex h-4 w-4 items-center justify-center">
-                                <Star className="h-4 w-4 fill-black text-black" aria-hidden="true" />
-                                <Check className="absolute h-2 w-2 stroke-white stroke-[3]" aria-hidden="true" />
-                              </span>
+                              <BadgeCheck className="h-[18px] w-[18px] fill-[#0799e5] text-white" aria-hidden="true" />
                             </span>
                           )}
                         </div>
@@ -643,14 +677,14 @@ export default function ProductDetailPage({
                   >
                     {Array.from({ length: 5 }, (_, index) => (
                       <span key={index} className="relative inline-block h-5 w-5">
-                        <Star className="absolute inset-0 h-5 w-5 text-black" aria-hidden="true" />
+                        <Star className="absolute inset-0 h-5 w-5 text-[#071F2A]" aria-hidden="true" />
                         <span
                           className="absolute inset-y-0 left-0 overflow-hidden"
                           style={{
                             width: `${Math.max(0, Math.min(1, review.rating - index)) * 100}%`,
                           }}
                         >
-                          <Star className="h-5 w-5 fill-black text-black" aria-hidden="true" />
+                          <Star className="h-5 w-5 fill-[#071F2A] text-[#071F2A]" aria-hidden="true" />
                         </span>
                       </span>
                     ))}
@@ -679,6 +713,23 @@ export default function ProductDetailPage({
                       ))}
                     </div>
                   )}
+                  <div className="mt-2 flex justify-end">
+                    <button
+                      type="button"
+                      disabled={reportedReviews.includes(review.id)}
+                      onClick={() => {
+                        setReportedReviews((current) => [...current, review.id]);
+                        addToast({
+                          title: "Review reported",
+                          message: "Thanks for letting us know. We’ll review this comment.",
+                          type: "success",
+                        });
+                      }}
+                      className="text-xs text-muted-foreground underline hover:text-foreground disabled:cursor-default"
+                    >
+                      {reportedReviews.includes(review.id) ? "Reported" : "Report"}
+                    </button>
+                  </div>
                 </article>
             ))}
             </div>

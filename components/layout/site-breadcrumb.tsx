@@ -103,11 +103,11 @@ export function SiteBreadcrumb() {
           <li key={`${item.label}-${index}`} className="flex min-w-0 items-center gap-2">
             {index > 0 && <span aria-hidden="true">›</span>}
             {item.href ? (
-              <Link href={item.href} className="shrink-0 hover:text-black">
+              <Link href={item.href} className="shrink-0 hover:text-[#071F2A]">
                 {item.label}
               </Link>
             ) : (
-              <span aria-current="page" className="min-w-0 truncate font-medium text-black">
+              <span aria-current="page" className="min-w-0 truncate font-medium text-[#071F2A]">
                 {item.label}
               </span>
             )}

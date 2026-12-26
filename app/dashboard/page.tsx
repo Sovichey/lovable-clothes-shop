@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Heart, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -76,6 +78,9 @@ const getStatusColor = (status: string) => {
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState("overview");
+  const [profileAvatar, setProfileAvatar] = useState("/avatars/a1.png");
+  const [avatarError, setAvatarError] = useState("");
+  const profileImageInputRef = useRef<HTMLInputElement>(null);
   const { formatCurrency } = useCurrency();
   const searchParams = useSearchParams();
   const sectionCopy = {
@@ -104,6 +109,42 @@ export default function DashboardPage() {
       setActiveTab(requestedTab!);
     }
   }, [searchParams]);
+
+  useEffect(() => {
+    const savedAvatar = window.localStorage.getItem("fashion-haven-profile-avatar");
+    if (savedAvatar) setProfileAvatar(savedAvatar);
+  }, []);
+
+  const handleProfileImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setAvatarError("Choose an image file.");
+      return;
+    }
+    if (file.size > 1024 * 1024) {
+      setAvatarError("Choose an image smaller than 1 MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== "string") return;
+      window.localStorage.setItem("fashion-haven-profile-avatar", reader.result);
+      setProfileAvatar(reader.result);
+      setAvatarError("");
+      window.dispatchEvent(new Event("profile-avatar-change"));
+    };
+    reader.readAsDataURL(file);
+    event.target.value = "";
+  };
+
+  const resetProfileImage = () => {
+    window.localStorage.removeItem("fashion-haven-profile-avatar");
+    setProfileAvatar("/avatars/a1.png");
+    setAvatarError("");
+    window.dispatchEvent(new Event("profile-avatar-change"));
+  };
 
 
   return (
@@ -283,6 +324,48 @@ export default function DashboardPage() {
                 <CardDescription>Update your account details</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
+                <div className="flex items-center gap-4 border-b border-gray-200 pb-4">
+                  <Image
+                    src={profileAvatar}
+                    alt="Your profile photo"
+                    width={64}
+                    height={64}
+                    unoptimized
+                    className="h-16 w-16 rounded-full border border-gray-200 object-cover object-top"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">Profile photo</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Choose an image up to 1 MB.</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <input
+                        ref={profileImageInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleProfileImageChange}
+                        className="sr-only"
+                        aria-label="Choose a profile photo"
+                      />
+                      <Button
+                        type="button"
+                        size="sm"
+                        className="rounded-none bg-[#071F2A] text-white hover:bg-[#071F2A]/90"
+                        onClick={() => profileImageInputRef.current?.click()}
+                      >
+                        Change photo
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="rounded-none border-[#071F2A] text-[#071F2A]"
+                        onClick={resetProfileImage}
+                      >
+                        Reset
+                      </Button>
+                    </div>
+                    {avatarError && <p className="mt-2 text-xs text-red-600">{avatarError}</p>}
+                  </div>
+                </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium">First Name</label>

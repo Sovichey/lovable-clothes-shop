@@ -54,7 +54,7 @@ export function CategoryShortcuts() {
             aria-hidden={!canScrollLeft}
             disabled={!canScrollLeft}
             onClick={() => shortcutsRef.current?.scrollBy({ left: -220, behavior: "smooth" })}
-            className={`-ml-4 inline-flex h-10 w-7 shrink-0 items-center justify-center text-black transition-all duration-300 ease-out ${
+            className={`-ml-4 inline-flex h-10 w-7 shrink-0 items-center justify-center text-[#071F2A] transition-all duration-300 ease-out ${
               canScrollLeft
                 ? "translate-x-0 opacity-100"
                 : "-translate-x-1 pointer-events-none opacity-0"
@@ -101,7 +101,7 @@ export function CategoryShortcuts() {
                     }`}
                   />
                 </span>
-                <span className="text-sm font-normal uppercase tracking-[1px] text-black group-hover:underline">
+                <span className="text-sm font-normal uppercase tracking-[1px] text-[#071F2A] group-hover:underline">
                   {shortcut.label}
                 </span>
               </Link>
@@ -114,7 +114,7 @@ export function CategoryShortcuts() {
             aria-hidden={!canScrollRight}
             disabled={!canScrollRight}
             onClick={() => shortcutsRef.current?.scrollBy({ left: 220, behavior: "smooth" })}
-            className={`-mr-4 inline-flex h-10 w-7 shrink-0 items-center justify-center text-black transition-all duration-300 ease-out ${
+            className={`-mr-4 inline-flex h-10 w-7 shrink-0 items-center justify-center text-[#071F2A] transition-all duration-300 ease-out ${
               canScrollRight
                 ? "translate-x-0 opacity-100"
                 : "translate-x-1 pointer-events-none opacity-0"

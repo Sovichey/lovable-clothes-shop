@@ -2,7 +2,9 @@
 
 export const dynamic = "force-dynamic";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import Image from "next/image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -11,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ProductCard } from "@/components/product/product-card";
+import { ProductGridPagination } from "@/components/product/product-grid-pagination";
 import { ProductFilters } from "@/components/product/product-filters";
 import { MobileSortPanel } from "@/components/product/mobile-sort-panel";
 import { ProductResultsSummary } from "@/components/product/product-results-summary";
@@ -29,9 +31,22 @@ export default function ProductsPage() {
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get("search") || "";
   const categoryQuery = searchParams.get("category") || "";
+  const requestedSort = searchParams.get("sort") || "name";
   const [products, setProducts] = useState<Product[]>(allProducts);
   const [filters, setFilters] = useState<FilterOptions>({});
-  const [sortBy, setSortBy] = useState<string>("name");
+  const [sortBy, setSortBy] = useState<string>(requestedSort);
+  const categoryRailRef = useRef<HTMLDivElement>(null);
+
+  const scrollCategoryRail = (direction: -1 | 1) => {
+    const rail = categoryRailRef.current;
+    const firstCard = rail?.firstElementChild as HTMLElement | null;
+    if (!rail || !firstCard) return;
+    rail.scrollBy({ left: direction * (firstCard.offsetWidth + 16), behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    setSortBy(requestedSort);
+  }, [requestedSort]);
 
   // Extract unique values for filters
   // These are now top-level categories, sub-categories will be filtered by name/description
@@ -125,6 +140,10 @@ export default function ProductsPage() {
           return (b.salePrice || b.price) - (a.salePrice || a.price);
         case "newest":
           return b.id - a.id;
+        case "featured":
+          return Number(b.featured) - Number(a.featured) || a.name.localeCompare(b.name);
+        case "best-sellers":
+          return (b.reviewCount || 0) - (a.reviewCount || 0);
         case "rating":
           return (b.averageRating || 0) - (a.averageRating || 0);
         default:
@@ -154,7 +173,7 @@ export default function ProductsPage() {
             : "All Products"}
         </h1>
         {!searchQuery && !categoryQuery && (
-          <p className="font-xs tracking-wide text-black">
+          <p className="font-xs tracking-wide text-[#071F2A]">
             Discover our complete collection of premium clothing and accessories.
           </p>
         )}
@@ -193,17 +212,26 @@ export default function ProductsPage() {
                 availableMaterials={availableMaterials as string[]}
               />
               <span className="hidden text-sm font-medium sm:inline">Sort by:</span>
-              <MobileSortPanel sortBy={sortBy} onSortChange={setSortBy} />
+              <MobileSortPanel
+                sortBy={sortBy}
+                onSortChange={setSortBy}
+                additionalOptions={[
+                  { value: "featured", label: "Featured Products" },
+                  { value: "best-sellers", label: "Best Sellers" },
+                ]}
+              />
               <div className="hidden md:block">
                 <Select value={sortBy} onValueChange={setSortBy}>
                   <SelectTrigger className="w-48">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="z-40">
                     <SelectItem value="name">Name (A-Z)</SelectItem>
                     <SelectItem value="price-asc">Price: Low to High</SelectItem>
                     <SelectItem value="price-desc">Price: High to Low</SelectItem>
                     <SelectItem value="newest">Newest</SelectItem>
+                    <SelectItem value="featured">Featured Products</SelectItem>
+                    <SelectItem value="best-sellers">Best Sellers</SelectItem>
                     <SelectItem value="rating">Highest Rated</SelectItem>
                   </SelectContent>
                 </Select>
@@ -214,11 +242,7 @@ export default function ProductsPage() {
 
           {/* Products Grid */}
           {products.length > 0 ? (
-            <div className="-mx-2 grid grid-cols-2 gap-[2px] md:mx-0 md:gap-4 xl:grid-cols-4">
-              {products.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            <ProductGridPagination products={products} />
           ) : (
             <div className="text-center py-12">
               <p className="text-muted-foreground mb-4">
@@ -230,14 +254,14 @@ export default function ProductsPage() {
                 <Button
                   asChild
                   size="lg"
-                  className="shrink-0 rounded-none border border-black bg-black text-xs font-bold tracking-wide text-white transition hover:border-black hover:bg-transparent hover:text-black"
+                  className="shrink-0 rounded-none border border-[#071F2A] bg-[#071F2A] text-xs font-bold tracking-wide text-white transition hover:border-[#071F2A] hover:bg-transparent hover:text-[#071F2A]"
                 >
                   <Link href="/products" onClick={() => setFilters({})}>Clear Search</Link>
                 </Button>
               ) : (
                 <Button
                   size="lg"
-                  className="shrink-0 rounded-none border border-black bg-black text-xs font-bold tracking-wide text-white transition hover:border-black hover:bg-transparent hover:text-black"
+                  className="shrink-0 rounded-none border border-[#071F2A] bg-[#071F2A] text-xs font-bold tracking-wide text-white transition hover:border-[#071F2A] hover:bg-transparent hover:text-[#071F2A]"
                   onClick={() => setFilters({})}
                 >
                   Clear Filters
@@ -247,6 +271,104 @@ export default function ProductsPage() {
           )}
         </div>
       </div>
+
+      <section className="mt-16 border-t border-gray-200 pt-12" aria-labelledby="other-categories-heading">
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <h2
+            id="other-categories-heading"
+            className="text-xl font-bold uppercase tracking-[1px] text-[#071F2A] sm:text-2xl"
+          >
+            Explore More Collections
+          </h2>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              aria-label="Show previous fashion categories"
+              onClick={() => scrollCategoryRail(-1)}
+              className="grid h-9 w-9 place-items-center border border-gray-300 text-[#071F2A] transition hover:border-[#071F2A]"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Show more fashion categories"
+              onClick={() => scrollCategoryRail(1)}
+              className="grid h-9 w-9 place-items-center border border-gray-300 text-[#071F2A] transition hover:border-[#071F2A]"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+        <div
+          ref={categoryRailRef}
+          className="flex gap-4 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {[
+            {
+              title: "Men's Fashion",
+              description: "Explore modern menswear, easy layers, and versatile pieces for work or weekends.",
+              href: "/products/men",
+              image: "/category/hero-shortcuts/mens-fashion.png",
+            },
+            {
+              title: "Women's Fashion",
+              description: "Discover elegant outfits and versatile wardrobe staples for work, weekends, and beyond.",
+              href: "/products/women",
+              image: "/category/hero-shortcuts/womens-fashion.png",
+            },
+            {
+              title: "Clothing Essentials",
+              description: "Browse easy-to-style tops and wardrobe basics made for everyday outfits.",
+              href: "/products?category=tops",
+              image: "/category/hero-shortcuts/clothing-essentials.png",
+            },
+            {
+              title: "Shoes Fashion",
+              description: "Step into comfortable sneakers and polished footwear for every occasion.",
+              href: "/products?category=shoes",
+              image: "/category/hero-shortcuts/shoes-fashion.png",
+            },
+            {
+              title: "Bags & Accessories",
+              description: "Explore practical bags and finishing touches that bring everyday outfits together.",
+              href: "/products/accessories?category=bag",
+              image: "/category/hero-shortcuts/bags-accessories.png",
+            },
+          ].map((category) => (
+            <Link
+              key={category.title}
+              href={category.href}
+              className="group flex h-48 w-[85%] shrink-0 overflow-hidden border border-gray-200 bg-white sm:h-56 sm:w-[calc((100%-1rem)/2)] lg:h-64"
+            >
+              <div className="flex min-w-0 flex-1 flex-col justify-center p-4 sm:p-5">
+                <h3 className="text-sm font-semibold text-[#071F2A] sm:text-base lg:text-lg">
+                  {category.title}
+                </h3>
+                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-gray-600 sm:text-sm">
+                  {category.description}
+                </p>
+                <span className="mt-3 inline-flex h-9 w-fit items-center justify-center border border-[#071F2A] bg-[#071F2A] px-3 text-[10px] font-bold uppercase tracking-[0.6px] text-white transition-colors hover:bg-white hover:text-[#071F2A] sm:h-10 sm:px-4 sm:text-xs">
+                  Explore collection
+                </span>
+              </div>
+              <div className="relative w-[38%] shrink-0 overflow-hidden bg-gray-50">
+                <Image
+                  src={category.image}
+                  alt=""
+                  fill
+                  sizes="(max-width: 768px) 38vw, 15vw"
+                  className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
+                    ["Men's Fashion", "Women's Fashion", "Clothing Essentials"].includes(category.title)
+                      ? "object-top"
+                      : "object-center"
+                  }`}
+                  unoptimized
+                />
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

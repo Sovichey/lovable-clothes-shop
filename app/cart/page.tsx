@@ -37,10 +37,10 @@ export default function CartPage() {
     return (
       <div className="container mx-auto flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center px-4 text-center">
         <div className="space-y-6">
-          <ShoppingBag aria-hidden="true" className="mx-auto h-14 w-14 text-black" strokeWidth={1.5} />
-          <h1 className="text-2xl text-black font-bold tracking-[1px] uppercase">Your Cart is Empty!</h1>
+          <ShoppingBag aria-hidden="true" className="mx-auto h-14 w-14 text-[#071F2A]" strokeWidth={1.5} />
+          <h1 className="text-2xl text-[#071F2A] font-bold tracking-[1px] uppercase">Your Cart is Empty!</h1>
           <p className="text-muted-foreground text-sm mt-3">Looks like you haven't added any items to your cart yet.</p>
-          <Button asChild className="rounded-none font-bold tracking-wide border border-black hover:text-black hover:bg-white">
+          <Button asChild className="rounded-none font-bold tracking-wide border border-[#071F2A] hover:text-[#071F2A] hover:bg-white">
             <Link href="/products">
               <ArrowLeft className="mr-2 h-4 w-4" />
               Continue Shopping
@@ -175,11 +175,11 @@ export default function CartPage() {
               </div>
             )}
 
-            <Button size="lg" className="w-full rounded-none font-bold tracking-wide border border-black hover:text-black hover:bg-white" asChild>
+            <Button size="lg" className="w-full rounded-none font-bold tracking-wide border border-[#071F2A] hover:text-[#071F2A] hover:bg-white" asChild>
               <Link href="/checkout">Proceed to Checkout</Link>
             </Button>
 
-            <Button variant="outline" size="lg" className="w-full bg-white rounded-none font-bold tracking-wide border border-black hover:text-white hover:bg-black" asChild>
+            <Button variant="outline" size="lg" className="w-full bg-white rounded-none font-bold tracking-wide border border-[#071F2A] hover:text-white hover:bg-[#071F2A]" asChild>
               <Link href="/products">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Continue Shopping

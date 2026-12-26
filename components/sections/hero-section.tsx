@@ -75,7 +75,7 @@ export function HeroSection() {
           ))}
         </div>
 
-        <div className="pointer-events-none absolute inset-0 z-[1] bg-black/25 shadow-[inset_0_0_120px_35px_rgba(0,0,0,0.3)]" />
+        <div className="pointer-events-none absolute inset-0 z-[1] bg-[#071F2A]/25 shadow-[inset_0_0_120px_35px_rgba(0,0,0,0.3)]" />
 
         {/* Hero copy */}
         <div className="relative z-10 flex w-full items-center py-24 sm:py-28">
@@ -96,7 +96,7 @@ export function HeroSection() {
               <GetStartedButton className="bg-gray-100 text-gray-900 hover:bg-gray-200 border-0 rounded-none" />
               <Button
                 size="lg"
-                className="text-xs bg-gray-100 text-gray-900 border rounded-none hover:text-white hover:bg-transparent hover:border-black font-bold tracking-wide"
+                className="text-xs bg-gray-100 text-gray-900 border rounded-none hover:text-white hover:bg-transparent hover:border-[#071F2A] font-bold tracking-wide"
                 asChild
               >
                 <Link href="#collections" aria-label="Explore Collections">

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { Search, ShoppingBag, User, Menu, X, Heart, ChevronRight, ChevronDown, Package, Settings } from "lucide-react";
+import { Search, ShoppingBag, User, Menu, X, Heart, ChevronRight, ChevronDown, Percent, Package, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NavLink } from "@/components/layout/nav-link";
 import { useCart } from "@/lib/context/cart-context";
@@ -38,9 +39,190 @@ const mobileCategories = [
   { title: "Accessories", href: "/products/accessories", image: "/category/accessories-mobile.png" },
 ];
 
+function CollectionMenu({
+  title,
+  href,
+  categories,
+  categoryGroups = [],
+  searchCategories = false,
+  extraLinks = [],
+  spotlightName,
+  spotlightImage,
+  spotlightHref,
+}: {
+  title: string;
+  href: string;
+  categories: string[];
+  categoryGroups?: { title: string; categories: string[] }[];
+  searchCategories?: boolean;
+  extraLinks?: { title: string; href: string }[];
+  spotlightName: string;
+  spotlightImage: string;
+  spotlightHref: string;
+}) {
+  const pathname = usePathname();
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <div
+      className="relative"
+      onMouseEnter={() => setIsOpen(true)}
+      onMouseLeave={() => setIsOpen(false)}
+      onFocus={() => setIsOpen(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setIsOpen(false);
+        }
+      }}
+    >
+      <Link
+        href={href}
+        aria-haspopup="true"
+        aria-expanded={isOpen}
+        className={`relative inline-flex items-center gap-1 text-xs font-medium uppercase tracking-[1px] transition-colors hover:text-[#071F2A] ${pathname === href ? "text-[#071F2A]" : ""}`}
+      >
+        {title}
+        <ChevronDown className={`h-3 w-3 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+        <span className={`absolute -bottom-1 left-0 h-0.5 bg-[#071F2A] transition-all duration-300 ${pathname === href || isOpen ? "w-full" : "w-0"}`} />
+      </Link>
+      {isOpen && (
+        <div className="absolute left-0 top-full z-50 w-[620px] pt-3">
+          <div className="grid grid-cols-[minmax(0,1fr)_210px] gap-6 border border-gray-200 bg-white p-5 text-[#071F2A] shadow-xl">
+            <div>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[1px]">
+                {title} categories
+              </p>
+              {categoryGroups.length > 0 ? (
+                <div className="grid grid-cols-2 gap-x-5 gap-y-4">
+                  {categoryGroups.map((group) => (
+                    <div key={group.title}>
+                      <p className="mb-2 text-[10px] font-bold uppercase tracking-[1px] text-gray-500">
+                        {group.title}
+                      </p>
+                      <div className="space-y-2">
+                        {group.categories.map((category) => {
+                          const query = encodeURIComponent(category.toLowerCase());
+                          const categoryHref = searchCategories
+                            ? `${href}?search=${query}`
+                            : `${href}?category=${query}`;
+                          return (
+                            <Link
+                              key={category}
+                              href={categoryHref}
+                              onClick={() => setIsOpen(false)}
+                              className="block text-sm text-gray-700 transition-colors hover:text-[#071F2A] hover:underline hover:underline-offset-4"
+                            >
+                              {category}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-x-5 gap-y-2">
+                  {categories.map((category) => {
+                  const query = encodeURIComponent(category.toLowerCase());
+                  const categoryHref = searchCategories
+                    ? `${href}?search=${query}`
+                    : `${href}?category=${query}`;
+                  return (
+                    <Link
+                      key={category}
+                      href={categoryHref}
+                      onClick={() => setIsOpen(false)}
+                      className="text-sm text-gray-700 transition-colors hover:text-[#071F2A] hover:underline hover:underline-offset-4"
+                    >
+                      {category}
+                    </Link>
+                  );
+                  })}
+                </div>
+              )}
+              {extraLinks.length > 0 && (
+                <div className="mt-4 border-t border-gray-200 pt-3">
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[1px] text-gray-500">
+                    Featured &amp; more
+                  </p>
+                  <div className="grid grid-cols-2 gap-x-5 gap-y-2">
+                    {extraLinks.map((item) => (
+                      <Link
+                        key={item.title}
+                        href={item.href}
+                        onClick={() => setIsOpen(false)}
+                        className="text-sm text-gray-700 transition-colors hover:text-[#071F2A] hover:underline hover:underline-offset-4"
+                      >
+                        {item.title}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <Link
+                href={href}
+                onClick={() => setIsOpen(false)}
+                className="mt-4 inline-block border-t border-gray-200 pt-3 text-xs font-bold uppercase tracking-[1px] text-[#071F2A] underline underline-offset-4"
+              >
+                Shop all {title}
+              </Link>
+            </div>
+            <div className="border-l border-gray-200 pl-5">
+              <Link
+                href={spotlightHref}
+                onClick={() => setIsOpen(false)}
+                className="group block"
+              >
+                <div className="relative h-48 overflow-hidden bg-white">
+                  <Image
+                    src={spotlightImage}
+                    alt={spotlightName}
+                    fill
+                    sizes="210px"
+                    className={`object-contain transition-transform duration-300 group-hover:scale-105 ${spotlightName === "Leather Wallet" ? "p-6" : ""}`}
+                    unoptimized
+                  />
+                </div>
+                <p className="mt-3 text-[10px] font-bold uppercase tracking-[1.5px] text-gray-500">
+                  Spotlight on
+                </p>
+                <p className="mt-1 text-sm font-semibold uppercase tracking-wide">
+                  {spotlightName}
+                </p>
+              </Link>
+              <Button
+                asChild
+                className="mt-3 h-9 w-full rounded-none bg-[#071F2A] text-[10px] font-bold uppercase tracking-[1px] text-white hover:bg-[#071F2A]/90"
+              >
+                <Link href={spotlightHref} onClick={() => setIsOpen(false)}>
+                  Shop now
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ProfileMenu({ className = "" }: { className?: string }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState("/avatars/a1.png");
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const updateAvatar = () => {
+      setAvatarUrl(window.localStorage.getItem("fashion-haven-profile-avatar") || "/avatars/a1.png");
+    };
+    updateAvatar();
+    window.addEventListener("profile-avatar-change", updateAvatar);
+    window.addEventListener("storage", updateAvatar);
+    return () => {
+      window.removeEventListener("profile-avatar-change", updateAvatar);
+      window.removeEventListener("storage", updateAvatar);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -67,15 +249,22 @@ function ProfileMenu({ className = "" }: { className?: string }) {
     >
       <Button
         variant="ghost"
-        size="icon"
-        className="h-11 w-11 p-0"
+        className="h-10 w-auto gap-2 rounded-none px-2"
         aria-label="Open profile menu"
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen(true)}
         onFocus={() => setIsOpen(true)}
       >
-        <User className="h-7 w-7" />
+        <Image
+          src={avatarUrl}
+          alt=""
+          width={40}
+          height={40}
+          className="h-10 w-10 rounded-full border border-gray-200 object-cover object-top"
+          unoptimized
+        />
+        <ChevronDown className={`h-4 w-4 text-[#071F2A] transition-transform ${isOpen ? "rotate-180" : ""}`} />
       </Button>
       {isOpen && (
         <div className="absolute right-0 top-full z-[70] w-64 pt-2">
@@ -125,30 +314,59 @@ export function Header() {
         <div className="flex h-16 items-center justify-between relative">
           {/* Left: Nav Links (desktop only) */}
           <nav className="hidden min-[1200px]:flex items-center space-x-4 min-[1200px]:space-x-8">
-            <NavLink
+            <CollectionMenu
+              title="All Products"
               href="/products"
-              className="text-xs font-medium uppercase tracking-[1px]"
-            >
-              All Products
-            </NavLink>
-            <NavLink
+              categories={["Men", "Women", "Accessories", "Dresses", "Tops", "Shoes", "Bags"]}
+              spotlightName="Women's Trench Coat"
+              spotlightImage="/products/women/Women's-Trench-Coat.jpg"
+              spotlightHref="/products/womens-trench-coat"
+              extraLinks={[
+                { title: "Featured Products", href: "/products?sort=featured" },
+                { title: "Latest Drops", href: "/products?sort=newest" },
+                { title: "Best Sellers", href: "/products?sort=best-sellers" },
+                { title: "Special Discounts", href: "/discounts" },
+              ]}
+            />
+            <CollectionMenu
+              title="Men"
               href="/products/men"
-              className="text-xs font-medium uppercase tracking-[1px]"
-            >
-              Men
-            </NavLink>
-            <NavLink
+              categories={[]}
+              categoryGroups={[
+                { title: "Tops", categories: ["T-Shirt", "Hoodie", "Polo Shirt", "Dress Shirt", "Wool Sweater"] },
+                { title: "Bottoms & Outerwear", categories: ["Pants", "Sweatpants", "Denim Jacket"] },
+                { title: "Shoes", categories: ["Sneakers", "Leather Boots"] },
+              ]}
+              searchCategories
+              spotlightName="Men's Denim Jacket"
+              spotlightImage="/products/men/mens-denim-jacket.png"
+              spotlightHref="/products/mens-denim-jacket"
+            />
+            <CollectionMenu
+              title="Women"
               href="/products/women"
-              className="text-xs font-medium uppercase tracking-[1px]"
-            >
-              Women
-            </NavLink>
-            <NavLink
+              categories={[]}
+              categoryGroups={[
+                { title: "Dresses & Tops", categories: ["Dress", "Blouse", "Wrap Top"] },
+                { title: "Clothing", categories: ["Skirt", "Blazer", "Jeans", "Trench Coat"] },
+                { title: "Shoes & Accessories", categories: ["Boots", "Cashmere Scarf"] },
+              ]}
+              spotlightName="Women's Blazer"
+              spotlightImage="/products/women/Women's-Blazer.jpg"
+              spotlightHref="/products/womens-blazer"
+            />
+            <CollectionMenu
+              title="Accessories"
               href="/products/accessories"
-              className="text-xs font-medium uppercase tracking-[1px]"
-            >
-              Accessories
-            </NavLink>
+              categories={[]}
+              categoryGroups={[
+                { title: "Bags", categories: ["Bag", "Backpack", "Wallet"] },
+                { title: "Accessories", categories: ["Cap", "Belt", "Sunglasses", "Scarf", "Watch", "Tie", "Phone Case"] },
+              ]}
+              spotlightName="Leather Wallet"
+              spotlightImage="/products/accessories/leather-wallet.png"
+              spotlightHref="/products/leather-wallet"
+            />
           </nav>
           {/* Center: Logo (desktop only) */}
           <div className="hidden min-[1200px]:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center">
@@ -213,9 +431,9 @@ export function Header() {
               aria-label="Open product search"
               onClick={() => setIsDesktopSearchOpen(true)}
             >
-              <Search className="h-5 w-5 text-black" />
+              <Search className="h-5 w-5 text-[#071F2A]" />
             </Button>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-3">
               <Link href="/wishlist">
                 <Button
                   variant="ghost"
@@ -223,25 +441,31 @@ export function Header() {
                   aria-label="Wishlist"
                   className="relative"
                 >
-                  <Heart className="h-6 w-6 text-black" />
+                  <Heart className="h-6 w-6 text-[#071F2A]" />
                   {wishlistItems.length > 0 && (
-                    <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-black text-white text-[10px] flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-[#071F2A] text-white text-[10px] flex items-center justify-center">
                       {wishlistItems.length}
                     </span>
                   )}
                 </Button>
               </Link>
-              <ProfileMenu className="hidden min-[1200px]:block" />
-              <Link href="/cart">
-                <Button variant="ghost" size="icon" className="relative">
-                  <ShoppingBag className="h-6 w-6" />
+              <Button
+                asChild
+                variant="outline"
+                className="relative h-10 rounded-none border border-[#071F2A] bg-white px-3 text-xs font-semibold uppercase tracking-[0.6px] text-[#071F2A] hover:bg-gray-50"
+              >
+                <Link href="/cart" aria-label={`My Cart, ${itemCount} items`}>
+                  <span>My Cart</span>
+                  <ShoppingBag className="h-5 w-5 fill-none stroke-[#071F2A]" strokeWidth={1.7} />
                   {itemCount > 0 && (
-                    <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center">
+                    <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#071F2A] px-1 text-[10px] text-white">
                       {itemCount}
                     </span>
                   )}
-                </Button>
-              </Link>
+                </Link>
+              </Button>
+              <span aria-hidden="true" className="mx-1 h-6 w-px bg-gray-300" />
+              <ProfileMenu className="hidden min-[1200px]:block min-[1200px]:translate-y-1" />
             </div>
           </div>
           {/* Mobile and tablet header */}
@@ -271,14 +495,13 @@ export function Header() {
                 <Search className="h-6 w-6" />
               </Button>
             </div>
-            <Link href="/" className="whitespace-nowrap text-center text-lg font-bold uppercase tracking-[2.16px] max-[360px]:text-sm">
-              <span className="max-[360px]:hidden">Fashion Haven</span>
-              <span className="hidden max-[360px]:inline">F</span>
+            <Link href="/" className="whitespace-nowrap text-center text-lg font-bold uppercase tracking-[2.16px] max-[360px]:text-[15px]">
+              Fashion Haven
             </Link>
             <div className="flex items-center justify-end space-x-1 max-[320px]:space-x-0">
               <Link href="/wishlist">
                 <Button variant="ghost" size="icon" aria-label="Wishlist" className="h-11 w-11 p-0">
-                  <Heart className="h-6 w-6 text-black" />
+                  <Heart className="h-6 w-6 text-[#071F2A]" />
                 </Button>
               </Link>
               <Link href="/cart">
@@ -301,16 +524,16 @@ export function Header() {
     </header>
     <SheetContent
       side="left"
-      className="flex h-[100dvh] w-screen max-w-none flex-col gap-0 overflow-hidden border-0 p-0 sm:max-w-none min-[1200px]:hidden [&>button]:right-4 [&>button]:top-5 [&>button]:flex [&>button]:h-6 [&>button]:w-6 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-none [&>button]:border [&>button]:border-black [&>button]:opacity-100 [&>button]:text-black"
+      className="flex h-[100dvh] w-screen max-w-none flex-col gap-0 overflow-hidden border-0 p-0 sm:max-w-none min-[1200px]:hidden [&>button]:right-4 [&>button]:top-5 [&>button]:flex [&>button]:h-6 [&>button]:w-6 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-none [&>button]:border [&>button]:border-[#071F2A] [&>button]:opacity-100 [&>button]:text-[#071F2A]"
     >
           <SheetTitle className="sr-only">Navigation menu</SheetTitle>
           <div id="mobile-navigation" className="flex h-full flex-col">
             <div className="flex h-16 shrink-0 items-center border-b border-gray-200 px-4 pr-14 md:px-[5%]">
-              <Link href="/" onClick={() => closeMobileMenu()} className="text-base font-bold uppercase tracking-[2.16px] text-black">
+              <Link href="/" onClick={() => closeMobileMenu()} className="text-base font-bold uppercase tracking-[2.16px] text-[#071F2A]">
                 Fashion Haven
               </Link>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4 pt-4 md:px-[5%]">
+            <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-y-contain px-2 pb-4 pt-4 [webkit-overflow-scrolling:touch] md:px-[5%]">
             <div className="flex flex-col">
               <nav aria-label="Shop categories" className="space-y-2">
                 {mobileCategories.map((category) => (
@@ -321,15 +544,28 @@ export function Header() {
                     className="group relative block h-24 overflow-hidden bg-gray-200"
                   >
                     <Image src={category.image} alt="" fill sizes="100vw" className="object-cover object-top" />
-                    <span className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-transparent" />
+                    <span className="absolute inset-0 bg-gradient-to-r from-[#071F2A]/55 via-[#071F2A]/20 to-transparent" />
                     <span className="absolute inset-y-0 left-4 flex items-center text-base font-semibold uppercase tracking-wide text-white">
                       {category.title}
                     </span>
-                    <ChevronRight className="absolute right-3 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full bg-white/90 p-1.5 text-black shadow-md backdrop-blur-sm transition-transform group-hover:translate-x-1" />
+                    <ChevronRight className="absolute right-3 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full bg-white/90 p-1.5 text-[#071F2A] shadow-md backdrop-blur-sm transition-transform group-hover:translate-x-1" />
                   </Link>
                 ))}
               </nav>
-              <nav className="flex flex-col divide-y divide-gray-200 border-b border-gray-200">
+              <Button
+                asChild
+                className="mt-3 h-12 w-full justify-between rounded-none bg-[#841b2a] px-4 text-sm font-semibold uppercase tracking-[1px] text-white transition-opacity hover:opacity-90"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(ellipse at 25% 18%, rgba(205, 91, 77, 0.58), transparent 44%), radial-gradient(ellipse at 82% 86%, rgba(59, 9, 24, 0.2), transparent 56%), linear-gradient(135deg, #9c2936 0%, #8a2030 54%, #7b1d2c 100%)",
+                }}
+              >
+                <Link href="/discounts" onClick={() => closeMobileMenu()}>
+                  Special Discounts
+                  <Percent className="h-5 w-5" />
+                </Link>
+              </Button>
+              <nav className="mt-4 flex flex-col border border-gray-200 px-3">
                 <button
                   type="button"
                   onClick={() => setIsAccountExpanded((expanded) => !expanded)}
@@ -349,28 +585,33 @@ export function Header() {
                   </div>
                 )}
               </nav>
-              <div className="pt-4">
-                <h2 className="mb-2 text-sm font-medium uppercase tracking-[1px] text-black">Language and region</h2>
-                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <div className="mt-4 border border-gray-200 px-3">
+                <h2 className="py-3 text-sm font-medium uppercase tracking-[1px] text-[#071F2A]">Language &amp; Region</h2>
+                <div className="border-t border-gray-100">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="ghost"
-                      className="h-auto justify-start gap-2 px-0 py-1 text-sm font-normal"
+                      className="h-14 w-full justify-between rounded-none border-0 border-b border-gray-100 bg-white px-0 text-[#071F2A] hover:bg-gray-50"
                       aria-label={`Country and language: ${currentRegion.name}, ${currentRegion.language}`}
                     >
-                      <Image
-                        src={selectedRegion === "kh" ? "/flags/khmer-flag.png" : "/flags/uk-flag.png"}
-                        alt=""
-                        width={18}
-                        height={18}
-                        className="h-[18px] w-[18px] rounded-full object-cover"
-                      />
-                      {currentRegion.name} ({currentRegion.language})
-                      <ChevronRight className="h-3 w-3 rotate-90" />
+                      <span className="flex min-w-0 items-center gap-3">
+                        <Image
+                          src={selectedRegion === "kh" ? "/flags/khmer-flag.png" : "/flags/uk-flag.png"}
+                          alt=""
+                          width={24}
+                          height={24}
+                          className="h-6 w-6 shrink-0 rounded-full object-cover"
+                        />
+                        <span className="min-w-0 text-left">
+                          <span className="block text-[10px] font-semibold uppercase tracking-[1px] text-gray-500">Country / Language</span>
+                          <span className="block truncate text-sm font-medium">{currentRegion.name} · {currentRegion.language}</span>
+                        </span>
+                      </span>
+                      <ChevronDown className="h-4 w-4 shrink-0" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="w-56">
+                  <DropdownMenuContent align="start" className="w-[calc(100vw-2rem)] max-w-sm">
                     <DropdownMenuLabel>Country / Language</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuRadioGroup
@@ -393,14 +634,20 @@ export function Header() {
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="ghost"
-                      className="h-auto justify-start px-0 py-1 text-sm font-normal text-black"
+                      className="h-14 w-full justify-between rounded-none border-0 bg-white px-0 text-[#071F2A] hover:bg-gray-50"
                       aria-label={`Currency: ${currency === "USD" ? "USD ($)" : "KHR (\u17db)"}`}
                     >
-                      {currency === "USD" ? "USD ($)" : "KHR (\u17db)"}
-                      <ChevronRight className="ml-1 h-3 w-3 rotate-90" />
+                      <span className="flex min-w-0 items-center gap-3">
+                        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-gray-300 text-[10px] font-bold">{currency === "USD" ? "$" : "\u17db"}</span>
+                        <span className="min-w-0 text-left">
+                          <span className="block text-[10px] font-semibold uppercase tracking-[1px] text-gray-500">Currency</span>
+                          <span className="block text-sm font-medium">{currency === "USD" ? "USD ($)" : "KHR (\u17db)"}</span>
+                        </span>
+                      </span>
+                      <ChevronDown className="h-4 w-4 shrink-0" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-40">
+                  <DropdownMenuContent align="start" className="w-[calc(100vw-2rem)] max-w-sm">
                     <DropdownMenuLabel>Currency</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuRadioGroup

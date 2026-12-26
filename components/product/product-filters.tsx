@@ -41,18 +41,44 @@ export function ProductFilters({
   availableColors,
   availableMaterials,
 }: ProductFiltersProps) {
-  const { currency, formatCurrency } = useCurrency();
+  const { currency } = useCurrency();
   const [isOpen, setIsOpen] = useState(false);
   const [draftFilters, setDraftFilters] = useState<FilterOptions>(filters);
   const [priceRange, setPriceRange] = useState<[number, number]>(
-    filters.priceRange || [0, 200]
+    filters.priceRange || [0, 1000]
   );
+  const [priceInputValues, setPriceInputValues] = useState<[string, string]>([
+    String(filters.priceRange?.[0] ?? 0),
+    String(filters.priceRange?.[1] ?? 1000),
+  ]);
   const [openSections, setOpenSections] = useState<string[]>([]);
   const activeFilters = display === "mobile" ? draftFilters : filters;
   const hasActiveFilters = Object.values(activeFilters).some((value) =>
     Array.isArray(value) ? value.length > 0 : value !== undefined
   );
   const handleAccordionChange = (value: string[]) => setOpenSections(value);
+  const displayedPrice = (price: number) =>
+    String(currency === "USD" ? price : Math.round(price * 4000));
+  const syncPriceInputs = (range: [number, number]) =>
+    setPriceInputValues([displayedPrice(range[0]), displayedPrice(range[1])]);
+  const commitPriceInput = (index: 0 | 1) => {
+    const parsed = Number(priceInputValues[index]);
+    if (!priceInputValues[index].trim() || !Number.isFinite(parsed)) {
+      syncPriceInputs(priceRange);
+      return;
+    }
+
+    const amount = currency === "USD" ? parsed : parsed / 4000;
+    const nextRange: [number, number] = [...priceRange];
+    if (index === 0) {
+      nextRange[0] = Math.max(0, Math.min(amount, priceRange[1]));
+    } else {
+      nextRange[1] = Math.max(priceRange[0], amount);
+    }
+    setPriceRange(nextRange);
+    syncPriceInputs(nextRange);
+    handleFilterChange("priceRange", nextRange);
+  };
 
   const handleFilterChange = (key: keyof FilterOptions, value: any) => {
     const nextFilters = { ...activeFilters, [key]: value };
@@ -61,6 +87,28 @@ export function ProductFilters({
     } else {
       onFiltersChange(nextFilters);
     }
+  };
+
+  const handlePriceInputChange = (index: 0 | 1, value: string) => {
+    setPriceInputValues((current) => {
+      const next: [string, string] = [...current];
+      next[index] = value;
+      return next;
+    });
+
+    if (!value.trim()) return;
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed)) return;
+
+    const amount = currency === "USD" ? parsed : parsed / 4000;
+    const nextRange: [number, number] = [...priceRange];
+    if (index === 0) {
+      nextRange[0] = Math.max(0, Math.min(amount, priceRange[1]));
+    } else {
+      nextRange[1] = Math.max(priceRange[0], amount);
+    }
+    setPriceRange(nextRange);
+    handleFilterChange("priceRange", nextRange);
   };
 
   const handleArrayFilterChange = (
@@ -82,17 +130,20 @@ export function ProductFilters({
     } else {
       onFiltersChange({});
     }
-    setPriceRange([0, 200]);
+    setPriceRange([0, 1000]);
+    syncPriceInputs([0, 1000]);
   };
 
   useEffect(() => {
     if (isOpen) {
       setDraftFilters(filters);
-      setPriceRange(filters.priceRange || [0, 200]);
+      const nextPriceRange = filters.priceRange || [0, 1000];
+      setPriceRange(nextPriceRange);
+      syncPriceInputs(nextPriceRange);
     }
   }, [isOpen, filters]);
 
-  const FilterContent = () => (
+  const filterContent = (
     <div className="space-y-6">
       {display !== "mobile" && (
         <div className="flex items-center justify-between">
@@ -239,16 +290,55 @@ export function ProductFilters({
                     ? value
                     : value.map((amount) => amount / 4000)) as [number, number];
                   setPriceRange(usdRange);
+                  syncPriceInputs(usdRange);
                   handleFilterChange("priceRange", usdRange);
                 }}
-                max={currency === "USD" ? 200 : 800000}
+                max={currency === "USD" ? Math.max(1000, priceRange[1]) : Math.round(Math.max(1000, priceRange[1]) * 4000)}
                 min={0}
                 step={currency === "USD" ? 5 : 5000}
                 className="w-full"
               />
-              <div className="flex items-center justify-between text-sm text-muted-foreground">
-                <span>{formatCurrency(priceRange[0])}</span>
-                <span>{formatCurrency(priceRange[1])}</span>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="space-y-1.5 text-xs text-muted-foreground">
+                  <span>From</span>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                      {currency === "USD" ? "$" : "\u17db"}
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={priceInputValues[0]}
+                      onChange={(event) => handlePriceInputChange(0, event.target.value)}
+                      onBlur={() => commitPriceInput(0)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") event.currentTarget.blur();
+                      }}
+                      className="h-10 w-full rounded-none border border-gray-200 bg-background pl-7 pr-3 text-sm text-foreground outline-none focus:border-[#071F2A]"
+                      aria-label="Minimum price"
+                    />
+                  </div>
+                </label>
+                <label className="space-y-1.5 text-xs text-muted-foreground">
+                  <span>To</span>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                      {currency === "USD" ? "$" : "\u17db"}
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={priceInputValues[1]}
+                      onChange={(event) => handlePriceInputChange(1, event.target.value)}
+                      onBlur={() => commitPriceInput(1)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") event.currentTarget.blur();
+                      }}
+                      className="h-10 w-full rounded-none border border-gray-200 bg-background pl-7 pr-3 text-sm text-foreground outline-none focus:border-[#071F2A]"
+                      aria-label="Maximum price"
+                    />
+                  </div>
+                </label>
               </div>
             </div>
           </AccordionContent>
@@ -261,7 +351,7 @@ export function ProductFilters({
     <>
       {/* Desktop Filters */}
       <div className={`relative z-20 hidden w-64 space-y-6 ${display === "mobile" ? "" : "lg:block"}`}>
-        <FilterContent />
+        {filterContent}
       </div>
 
       {/* Mobile Filters */}
@@ -274,7 +364,7 @@ export function ProductFilters({
         </SheetTrigger>
         <SheetContent
           side="left"
-          className="flex w-[85vw] max-w-sm flex-col gap-0 p-0 [&>button]:right-4 [&>button]:top-5 [&>button]:flex [&>button]:h-6 [&>button]:w-6 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-none [&>button]:border [&>button]:border-black [&>button]:opacity-100 [&>button]:text-black"
+          className="flex w-[85vw] max-w-sm flex-col gap-0 p-0 [&>button]:right-4 [&>button]:top-5 [&>button]:flex [&>button]:h-6 [&>button]:w-6 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-none [&>button]:border [&>button]:border-[#071F2A] [&>button]:opacity-100 [&>button]:text-[#071F2A]"
         >
           <SheetHeader className="border-b px-5 py-4 pr-12 text-left">
             <SheetTitle className="text-left text-lg">Filters</SheetTitle>
@@ -283,19 +373,19 @@ export function ProductFilters({
             className="min-h-0 flex-1 overflow-y-auto px-5 py-4 scrollbar-none"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
-            <FilterContent />
+            {filterContent}
           </div>
           <div className="flex gap-3 border-t bg-background p-4">
             <Button
               variant="outline"
-              className="flex-1 rounded-none border border-black bg-white font-bold tracking-wide text-black hover:bg-black hover:text-white"
+              className="flex-1 rounded-none border border-[#071F2A] bg-white font-bold tracking-wide text-[#071F2A] hover:bg-[#071F2A] hover:text-white"
               onClick={clearFilters}
               disabled={!hasActiveFilters}
             >
               Clear All
             </Button>
             <Button
-              className="flex-1 rounded-none border border-black font-bold tracking-wide hover:bg-white hover:text-black"
+              className="flex-1 rounded-none border border-[#071F2A] font-bold tracking-wide hover:bg-white hover:text-[#071F2A]"
               onClick={() => {
                 onFiltersChange(draftFilters);
                 setIsOpen(false);

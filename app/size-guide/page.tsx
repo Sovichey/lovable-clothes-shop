@@ -41,7 +41,7 @@ export default function SizeGuidePage() {
         {/* Sidebar Navigation (desktop only) */}
         <nav className="sticky top-16 z-30 hidden w-full flex-shrink-0 self-start lg:top-24 lg:block lg:w-64">
           <div className="border border-gray-200 bg-white p-3 sm:p-4 lg:p-6">
-            <h2 className="mb-2 text-xs font-bold uppercase tracking-[1px] text-black sm:mb-3 lg:mb-4">On this page</h2>
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-[1px] text-[#071F2A] sm:mb-3 lg:mb-4">On this page</h2>
             <ul className="-mx-1 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:block lg:space-y-2 lg:overflow-visible">
               {sections.map((section) => (
                 <li key={section.id} className="shrink-0 lg:shrink">
@@ -51,10 +51,10 @@ export default function SizeGuidePage() {
                     className={`block whitespace-nowrap border-b-2 border-transparent px-3 py-2 transition-colors lg:border-b-0 lg:border-l-2
                       ${
                         activeId === section.id
-                          ? "border-black bg-gray-50 text-black font-bold lg:border-l-black"
+                          ? "border-[#071F2A] bg-gray-50 text-[#071F2A] font-bold lg:border-l-[#071F2A]"
                           : "border-transparent text-gray-500 lg:border-l-transparent"
                       }
-                      hover:text-black hover:font-bold`}
+                      hover:text-[#071F2A] hover:font-bold`}
                   >
                     {section.label}
                   </a>
@@ -66,7 +66,7 @@ export default function SizeGuidePage() {
 
         {/* Main Content */}
         <div className="flex-1 w-full">
-          <h1 className="mb-4 text-3xl font-bold uppercase tracking-[1px] text-black sm:text-4xl">
+          <h1 className="mb-4 text-3xl font-bold uppercase tracking-[1px] text-[#071F2A] sm:text-4xl">
             Size Guide
           </h1>
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl">
@@ -78,7 +78,7 @@ export default function SizeGuidePage() {
 
           {/* How to Measure */}
           <section id="how-to-measure" className="mb-12">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-[#071F2A] sm:text-2xl">
               How to Measure Yourself
             </h2>
             <div className="grid md:grid-cols-2 gap-8">
@@ -94,7 +94,7 @@ export default function SizeGuidePage() {
                   <li>Ask someone to help for the most accurate results.</li>
                 </ul>
                 <div className="mt-6 border border-gray-200 bg-gray-50 p-4">
-                  <span className="font-semibold text-black">Tip:</span> For
+                  <span className="font-semibold text-[#071F2A]">Tip:</span> For
                   best results, measure yourself in front of a mirror and
                   double-check each measurement.
                 </div>
@@ -150,7 +150,7 @@ export default function SizeGuidePage() {
 
           {/* Women's Size Chart */}
           <section id="women" className="mb-12">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Women's Size Chart</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-[#071F2A] sm:text-2xl">Women's Size Chart</h2>
             <div className="mb-6">
               <h3 className="font-semibold mb-2 uppercase">Tops, Dresses, Jackets</h3>
               <div className="overflow-x-auto rounded-none border border-gray-200 bg-white">
@@ -299,7 +299,7 @@ export default function SizeGuidePage() {
 
           {/* Men's Size Chart */}
           <section id="men" className="mb-12">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Men's Size Chart</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-[#071F2A] sm:text-2xl">Men's Size Chart</h2>
             <div className="mb-6">
               <h3 className="font-semibold mb-2 uppercase">Tops, Jackets, Coats</h3>
               <div className="overflow-x-auto rounded-none border border-gray-200 bg-white">
@@ -409,7 +409,7 @@ export default function SizeGuidePage() {
 
           {/* Accessories Size Guide */}
           <section id="accessories" className="mb-12">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-[#071F2A] sm:text-2xl">
               Accessories Size Guide
             </h2>
             <div className="mb-6">
@@ -527,11 +527,11 @@ export default function SizeGuidePage() {
 
           {/* Fit Information & Special Notes */}
           <section id="fit-info" className="mb-12">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-[#071F2A] sm:text-2xl">
               Fit Information & Special Notes
             </h2>
             <div className="mb-6 border border-gray-200 bg-gray-50 p-4">
-              <span className="font-semibold text-black">Note:</span> All
+              <span className="font-semibold text-[#071F2A]">Note:</span> All
               size charts above refer to <strong>body measurements</strong>, not
               garment dimensions. For the best fit, measure your body and
               compare to the charts.
@@ -557,7 +557,7 @@ export default function SizeGuidePage() {
 
           {/* Help Section */}
           <section id="help" className="mb-12">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Still Unsure?</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-[#071F2A] sm:text-2xl">Still Unsure?</h2>
             <div className="mb-4 border border-gray-200 bg-gray-50 p-4">
               <p className="mb-2 font-medium">
                 If you have any questions or need personalized sizing advice,
@@ -566,7 +566,7 @@ export default function SizeGuidePage() {
               <ul className="space-y-1">
                 <li>
                   <span className="font-semibold">Live Chat:</span>{" "}
-                  <Link href="#" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
+                  <Link href="#" className="font-medium text-[#071F2A] underline underline-offset-4 hover:text-gray-600">
                     Start a chat
                   </Link>
                 </li>
@@ -574,14 +574,14 @@ export default function SizeGuidePage() {
                   <span className="font-semibold">Email:</span>{" "}
                   <Link
                     href="mailto:support@yourstore.com"
-                    className="font-medium text-black underline underline-offset-4 hover:text-gray-600"
+                    className="font-medium text-[#071F2A] underline underline-offset-4 hover:text-gray-600"
                   >
                     support@yourstore.com
                   </Link>
                 </li>
                 <li>
                   <span className="font-semibold">Phone:</span>{" "}
-                  <Link href="tel:1-800-123-4567" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
+                  <Link href="tel:1-800-123-4567" className="font-medium text-[#071F2A] underline underline-offset-4 hover:text-gray-600">
                     1-800-123-4567
                   </Link>
                 </li>

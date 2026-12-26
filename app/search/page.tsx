@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 const RECENT_SEARCHES_KEY = "fashion-haven-recent-searches";
 const discountedProducts = allProducts
   .filter((product) => product.salePrice && product.salePrice < product.price)
-  .slice(0, 4);
+  .slice(0, 9);
 
 export default function SearchPage() {
   const router = useRouter();
@@ -70,7 +70,7 @@ export default function SearchPage() {
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search products, styles, and accessories"
           aria-label="Search products, styles, and accessories"
-          className="h-12 rounded-none border-black pl-12 pr-24 text-base"
+          className="h-12 rounded-none border-[#071F2A] pl-12 pr-24 text-base"
         />
         <Button
           type="submit"
@@ -90,7 +90,7 @@ export default function SearchPage() {
             <button
               type="button"
               onClick={clearRecentSearches}
-              className="text-xs text-gray-600 underline underline-offset-4 hover:text-black"
+              className="text-xs text-gray-600 underline underline-offset-4 hover:text-[#071F2A]"
             >
               Clear
             </button>
@@ -103,7 +103,7 @@ export default function SearchPage() {
                 key={item}
                 type="button"
                 onClick={() => searchFor(item)}
-                className="inline-flex items-center gap-2 border border-gray-300 px-3 py-2 text-sm hover:border-black"
+                className="inline-flex items-center gap-2 border border-gray-300 px-3 py-2 text-sm hover:border-[#071F2A]"
               >
                 <Search className="h-3.5 w-3.5 text-gray-500" />
                 {item}
@@ -124,18 +124,18 @@ export default function SearchPage() {
             Shop all <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
           {discountedProducts.map((product) => {
             const image = product.images.find((item) => item.isPrimary) || product.images[0];
             return (
               <Link key={product.id} href={`/products/${product.slug}`} className="group min-w-0">
-                <div className="relative aspect-[4/5] overflow-hidden bg-gray-100">
+                <div className="relative aspect-[3/4] overflow-hidden bg-white">
                   <Image
                     src={image?.imageUrl || "/placeholders/placeholder.svg"}
                     alt={image?.altText || product.name}
                     fill
                     sizes="(max-width: 640px) 50vw, 25vw"
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="object-contain transition-transform duration-300 group-hover:scale-105"
                     unoptimized
                   />
                 </div>

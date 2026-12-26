@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ProductCard } from "@/components/product/product-card";
+import { ProductGridPagination } from "@/components/product/product-grid-pagination";
 import { ProductFilters } from "@/components/product/product-filters";
 import { MobileSortPanel } from "@/components/product/mobile-sort-panel";
 import { ProductResultsSummary } from "@/components/product/product-results-summary";
@@ -186,7 +186,7 @@ export default function WomenProductsPage() {
                   <SelectTrigger className="w-48">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="z-40">
                     <SelectItem value="name">Name (A-Z)</SelectItem>
                     <SelectItem value="price-asc">Price: Low to High</SelectItem>
                     <SelectItem value="price-desc">Price: High to Low</SelectItem>
@@ -201,11 +201,7 @@ export default function WomenProductsPage() {
 
           {/* Products Grid */}
           {products.length > 0 ? (
-            <div className="-mx-2 grid grid-cols-2 gap-[2px] md:mx-0 md:gap-4 xl:grid-cols-4">
-              {products.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            <ProductGridPagination products={products} />
           ) : (
             <div className="text-center py-12">
               <p className="text-muted-foreground mb-4">
@@ -213,7 +209,7 @@ export default function WomenProductsPage() {
               </p>
               <Button
                 size="lg"
-                className="shrink-0 rounded-none border border-black bg-black text-xs font-bold tracking-wide text-white transition hover:border-black hover:bg-transparent hover:text-black"
+                className="shrink-0 rounded-none border border-[#071F2A] bg-[#071F2A] text-xs font-bold tracking-wide text-white transition hover:border-[#071F2A] hover:bg-transparent hover:text-[#071F2A]"
                 onClick={() => setFilters({})}
               >
                 Clear Filters

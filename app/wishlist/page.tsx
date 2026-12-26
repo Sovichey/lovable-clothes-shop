@@ -13,11 +13,11 @@ export default function WishlistPage() {
       {items.length === 0 ? (
         <>
           <div className="mb-8">
-            <Heart aria-hidden="true" className="h-14 w-14 text-black" strokeWidth={1.5} />
+            <Heart aria-hidden="true" className="h-14 w-14 text-[#071F2A]" strokeWidth={1.5} />
           </div>
           <div className="mb-8">
             <p className="text-lg font-semibold text-gray-700">
-              <span className="text-black font-bold tracking-[1px] uppercase">
+              <span className="text-[#071F2A] font-bold tracking-[1px] uppercase">
                 Your wishlist is empty!
               </span>
             </p>
@@ -28,7 +28,7 @@ export default function WishlistPage() {
           <Button
             asChild
             size="lg"
-            className="rounded-none font-bold tracking-wide border border-black hover:text-black hover:bg-white"
+            className="rounded-none font-bold tracking-wide border border-[#071F2A] hover:text-[#071F2A] hover:bg-white"
           >
             <Link href="/products">Browse Products</Link>
           </Button>

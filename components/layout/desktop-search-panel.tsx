@@ -11,7 +11,7 @@ import { useCurrency } from "@/lib/context/currency-context";
 const RECENT_SEARCHES_KEY = "fashion-haven-recent-searches";
 const discountedProducts = allProducts
   .filter((product) => product.salePrice && product.salePrice < product.price)
-  .slice(0, 12);
+  .slice(0, 9);
 
 export function DesktopSearchPanel({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState("");
@@ -95,7 +95,7 @@ export function DesktopSearchPanel({ onClose }: { onClose: () => void }) {
         type="button"
         aria-label="Close search"
         onClick={closePanel}
-        className="absolute inset-0 bg-black/35 backdrop-blur-sm"
+        className="absolute inset-0 bg-[#071F2A]/35 backdrop-blur-sm"
       />
     <div
       role="dialog"
@@ -104,7 +104,7 @@ export function DesktopSearchPanel({ onClose }: { onClose: () => void }) {
       className={`relative z-10 max-h-[calc(100dvh-4rem)] w-full overflow-y-auto overscroll-contain bg-white pb-4 shadow-xl ${isClosing ? "animate-out fade-out-0 slide-out-to-top-4 duration-200 ease-in" : "animate-in fade-in-0 slide-in-from-top-4 duration-500 ease-out"}`}
     >
       <div className="mx-auto flex max-w-[1440px] items-center justify-end gap-6 border-b border-gray-200 px-8 py-5 lg:px-12">
-        <form onSubmit={submitSearch} className="relative flex w-full max-w-xl items-center border-b-2 border-black">
+        <form onSubmit={submitSearch} className="relative flex w-full max-w-xl items-center border-b-2 border-[#071F2A]">
           <Search className="mr-3 h-5 w-5 shrink-0 text-gray-500" />
           <input
             ref={inputRef}
@@ -115,7 +115,7 @@ export function DesktopSearchPanel({ onClose }: { onClose: () => void }) {
             className="h-10 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-gray-500"
           />
           {query && (
-            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="px-2 py-1 text-xs text-gray-600 underline underline-offset-4 hover:text-black">
+            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="px-2 py-1 text-xs text-gray-600 underline underline-offset-4 hover:text-[#071F2A]">
               Clear
             </button>
           )}
@@ -124,7 +124,7 @@ export function DesktopSearchPanel({ onClose }: { onClose: () => void }) {
           type="button"
           onClick={closePanel}
           aria-label="Close search"
-          className="shrink-0 p-2 text-gray-700 hover:text-black"
+          className="shrink-0 p-2 text-gray-700 hover:text-[#071F2A]"
         >
           <X className="h-6 w-6" />
         </button>
@@ -137,7 +137,7 @@ export function DesktopSearchPanel({ onClose }: { onClose: () => void }) {
               Recent searches
             </h2>
             {recentSearches.length > 0 && (
-              <button type="button" onClick={clearRecentSearches} className="text-xs text-gray-600 underline underline-offset-4 hover:text-black">
+              <button type="button" onClick={clearRecentSearches} className="text-xs text-gray-600 underline underline-offset-4 hover:text-[#071F2A]">
                 Clear
               </button>
             )}
@@ -145,7 +145,7 @@ export function DesktopSearchPanel({ onClose }: { onClose: () => void }) {
           {recentSearches.length > 0 ? (
             <div className="flex gap-2 overflow-x-auto whitespace-nowrap pb-1">
               {recentSearches.map((item) => (
-                <button key={item} type="button" onClick={() => searchFor(item)} className="inline-flex shrink-0 items-center gap-2 border border-gray-300 px-3 py-2 text-sm hover:border-black">
+                <button key={item} type="button" onClick={() => searchFor(item)} className="inline-flex shrink-0 items-center gap-2 border border-gray-300 px-3 py-2 text-sm hover:border-[#071F2A]">
                   <Search className="h-3.5 w-3.5 text-gray-500" />
                   {item}
                 </button>
@@ -166,7 +166,7 @@ export function DesktopSearchPanel({ onClose }: { onClose: () => void }) {
                 type="button"
                 aria-label="Show previous discounts"
                 onClick={() => scrollDiscounts(-1)}
-                className="grid h-8 w-8 place-items-center border border-gray-300 hover:border-black"
+                className="grid h-8 w-8 place-items-center border border-gray-300 hover:border-[#071F2A]"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -174,7 +174,7 @@ export function DesktopSearchPanel({ onClose }: { onClose: () => void }) {
                 type="button"
                 aria-label="Show more discounts"
                 onClick={() => scrollDiscounts(1)}
-                className="grid h-8 w-8 place-items-center border border-gray-300 hover:border-black"
+                className="grid h-8 w-8 place-items-center border border-gray-300 hover:border-[#071F2A]"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -182,19 +182,19 @@ export function DesktopSearchPanel({ onClose }: { onClose: () => void }) {
           </div>
           <div
             ref={discountsRef}
-            className="grid grid-flow-col auto-cols-[calc((100%-1rem)/2)] gap-4 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:auto-cols-[calc((100%-2rem)/3)] lg:auto-cols-[calc((100%-4rem)/5)]"
+            className="grid grid-flow-col auto-cols-[calc((100%-1rem)/2)] gap-4 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:auto-cols-[calc((100%-2rem)/3)] lg:auto-cols-[calc((100%-5rem)/6)]"
           >
             {discountedProducts.map((product) => {
               const image = product.images.find((item) => item.isPrimary) || product.images[0];
               return (
                 <Link key={product.id} href={`/products/${product.slug}`} onClick={closePanel} className="group min-w-0">
-                  <div className="search-discount-image relative aspect-square overflow-hidden bg-gray-50">
+                  <div className="search-discount-image relative aspect-[3/4] overflow-hidden bg-white">
                     <Image
                       src={image?.imageUrl || "/placeholders/placeholder.svg"}
                       alt={image?.altText || product.name}
                       fill
                       sizes="(max-width: 1024px) 50vw, 25vw"
-                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      className="object-contain transition-transform duration-300 group-hover:scale-105"
                       unoptimized
                     />
                   </div>

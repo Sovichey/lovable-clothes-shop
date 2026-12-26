@@ -9,18 +9,27 @@ export function ScrollToTopButton() {
   useEffect(() => {
     const onScroll = () => {
       setVisible(window.scrollY > 200);
-      // Calculate distance from bottom
+      let nextBottomOffset = 24;
       const footer = document.querySelector("footer");
       if (footer) {
         const footerRect = footer.getBoundingClientRect();
         const windowHeight = window.innerHeight;
         if (footerRect.top < windowHeight) {
-          // Footer is visible, adjust button up
-          setBottomOffset(windowHeight - footerRect.top + 24);
-        } else {
-          setBottomOffset(24);
+          nextBottomOffset = windowHeight - footerRect.top + 24;
         }
       }
+
+      if (window.matchMedia("(max-width: 639px)").matches) {
+        const pagination = document.querySelector('[aria-label="Product pages"]');
+        const paginationTop = pagination?.getBoundingClientRect().top;
+        if (paginationTop !== undefined && paginationTop > 72 && paginationTop < window.innerHeight) {
+          nextBottomOffset = Math.max(
+            nextBottomOffset,
+            window.innerHeight - paginationTop + 12,
+          );
+        }
+      }
+      setBottomOffset(nextBottomOffset);
     };
     window.addEventListener("scroll", onScroll);
     window.addEventListener("resize", onScroll);
@@ -55,7 +64,7 @@ export function ScrollToTopButton() {
         borderTop: "1px solid #fff",
         borderLeft: "1px solid #fff",
         background:
-          "linear-gradient(0deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.10) 100%), linear-gradient(0deg, #1d1d1d 0%, #1d1d1d 100%), rgba(29, 29, 29, 0.10)",
+          "linear-gradient(0deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.10) 100%), linear-gradient(0deg, #071F2A 0%, #071F2A 100%), rgba(7, 31, 42, 0.10)",
         backgroundBlendMode: "normal, plus-lighter, color-burn",
         boxShadow:
           "-4.5px -4.5px 1.5px -5.25px rgba(255, 255, 255, 0.50) inset, 4.5px 4.5px 1.5px -5.25px rgba(255, 255, 255, 0.50) inset, 3px 4.5px 1.5px -3px rgba(179, 179, 179, 0.20) inset, -3px -4.5px 1.5px -3px #b3b3b3 inset, 0 0 33px 0 rgba(242, 242, 242, 0.50) inset",

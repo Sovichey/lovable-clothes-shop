@@ -19,6 +19,15 @@ const featuredProducts = featuredProductSlugs
   .map((slug) => allProducts.find((product) => product.slug === slug))
   .filter((product): product is (typeof allProducts)[number] => Boolean(product));
 const latestProducts = [...allProducts].sort((a, b) => b.id - a.id).slice(0, 5);
+const discountProducts = allProducts
+  .filter((product) => product.salePrice && product.salePrice < product.price)
+  .slice(0, 5);
+const highestDiscount = Math.max(
+  0,
+  ...discountProducts.map((product) =>
+    Math.round(((product.price - product.salePrice!) / product.price) * 100),
+  ),
+);
 const bestSellingProducts = [...allProducts]
   .sort((a, b) => (b.reviewCount || 0) - (a.reviewCount || 0))
   .slice(0, 5);
@@ -33,11 +42,11 @@ export default function HomePage() {
       <CategoryShortcuts />
 
       {/* Featured Products */}
-      <section className="container mx-auto px-4 py-16">
+      <section id="featured-products" className="container mx-auto scroll-mt-24 px-4 py-16">
         <h2 className="text-center font-bold uppercase tracking-[1px] text-lg mb-2">
           Featured Products
         </h2>
-        <p className="text-center text-black max-w-2xl mx-auto mb-2 text-sm tracking-[0.6px]">
+        <p className="text-center text-[#071F2A] max-w-2xl mx-auto mb-2 text-sm tracking-[0.6px]">
           Discover our handpicked selection of premium clothing items that
           define modern style and comfort.
         </p>
@@ -56,7 +65,7 @@ export default function HomePage() {
               <ProductCard product={product} />
               <a
                 href="/products"
-                className="mt-6 mb-3 text-sm text-black hover:underline text-center font-bold tracking-[0.6px] normal-case"
+                className="mt-6 mb-3 text-sm text-[#071F2A] hover:underline text-center font-bold tracking-[0.6px] normal-case"
               >
                 SHOP NOW
               </a>
@@ -67,7 +76,7 @@ export default function HomePage() {
         <div className="text-center">
           <Button
             size="lg"
-            className="text-xs bg-black text-white border border-black rounded-none hover:text-black hover:bg-transparent hover:border-black font-bold tracking-wide uppercase transition"
+            className="text-xs bg-[#071F2A] text-white border border-[#071F2A] rounded-none hover:text-[#071F2A] hover:bg-transparent hover:border-[#071F2A] font-bold tracking-wide uppercase transition"
             asChild
           >
             <Link href="/products">View All Products</Link>
@@ -75,15 +84,47 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Discount picks */}
+      <section id="sale-edit" className="container mx-auto scroll-mt-24 px-4 py-10 sm:py-16">
+        <div className="relative left-1/2 w-screen -translate-x-1/2 bg-[#d01345] px-4 py-7 text-white sm:static sm:w-auto sm:translate-x-0 sm:px-7 sm:py-9 lg:px-9">
+          <div className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-[2px] text-white/80">
+                The sale edit
+              </p>
+              <h2 className="text-3xl font-bold uppercase leading-[0.95] tracking-[1px] sm:text-5xl lg:text-6xl">
+                Up to {highestDiscount}% off
+              </h2>
+              <p className="mt-3 text-xs font-medium uppercase tracking-[1.5px] text-white/90 sm:text-sm">
+                Special prices on selected styles
+              </p>
+            </div>
+            <Button
+              size="lg"
+              className="w-fit shrink-0 rounded-none border border-white bg-white text-xs font-bold tracking-wide text-[#d01345] transition hover:bg-transparent hover:text-white"
+              asChild
+            >
+              <Link href="/discounts">SHOP ALL DISCOUNTS</Link>
+            </Button>
+          </div>
+          <ProductScrollRail
+            products={discountProducts}
+            lightProgress
+            insetMobile
+            equalCardHeight
+          />
+        </div>
+      </section>
+
       {/* Latest Drops */}
-      <section className="container mx-auto px-4 py-16">
+      <section id="latest-drops" className="container mx-auto scroll-mt-24 px-4 py-16">
         <div className="mb-8 flex items-center justify-between gap-4">
           <h2 className="text-2xl font-bold uppercase leading-none tracking-[1px] sm:text-3xl lg:text-4xl">
             Latest Drops
           </h2>
           <Button
             size="lg"
-            className="shrink-0 rounded-none border border-black bg-black text-xs font-bold tracking-wide text-white transition hover:border-black hover:bg-transparent hover:text-black"
+            className="shrink-0 rounded-none border border-[#071F2A] bg-[#071F2A] text-xs font-bold tracking-wide text-white transition hover:border-[#071F2A] hover:bg-transparent hover:text-[#071F2A]"
             asChild
           >
             <Link href="/products">SHOP NOW</Link>
@@ -93,14 +134,14 @@ export default function HomePage() {
       </section>
 
       {/* Best Sellers */}
-      <section className="container mx-auto px-4 pb-16">
+      <section id="best-sellers" className="container mx-auto scroll-mt-24 px-4 pb-16">
         <div className="mb-8 flex items-center justify-between gap-4">
           <h2 className="text-2xl font-bold uppercase leading-none tracking-[1px] sm:text-3xl lg:text-4xl">
             Best Sellers
           </h2>
           <Button
             size="lg"
-            className="shrink-0 rounded-none border border-black bg-black text-xs font-bold tracking-wide text-white transition hover:border-black hover:bg-transparent hover:text-black"
+            className="shrink-0 rounded-none border border-[#071F2A] bg-[#071F2A] text-xs font-bold tracking-wide text-white transition hover:border-[#071F2A] hover:bg-transparent hover:text-[#071F2A]"
             asChild
           >
             <Link href="/products">SHOP NOW</Link>
@@ -119,7 +160,7 @@ export default function HomePage() {
             <h2 className="text-center font-bold uppercase tracking-[1px] text-lg mb-2">
               Step Up Your Style Game
             </h2>
-            <p className="text-center text-black max-w-2xl mx-auto mb-5 text-sm tracking-[0.6px]">
+            <p className="text-center text-[#071F2A] max-w-2xl mx-auto mb-5 text-sm tracking-[0.6px]">
               Sign up for exclusive updates on new arrivals, seasonal
               collections, and special offers delivered straight to your inbox.
             </p>
@@ -128,12 +169,12 @@ export default function HomePage() {
                 <input
                   type="email"
                   placeholder="Enter your e-mail."
-                  className="flex-1 border border-black border-r-0 text-sm px-4 font-normal focus:outline-none focus:ring-0 rounded-none bg-[#f7f7f7] h-10"
+                  className="flex-1 border border-[#071F2A] border-r-0 text-sm px-4 font-normal focus:outline-none focus:ring-0 rounded-none bg-[#f7f7f7] h-10"
                 />
                 <button
                   type="submit"
                   aria-label="Submit email address"
-                  className="group flex h-10 w-10 items-center justify-center rounded-none border border-black bg-black text-white transition-colors duration-200 hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+                  className="group flex h-10 w-10 items-center justify-center rounded-none border border-[#071F2A] bg-[#071F2A] text-white transition-colors duration-200 hover:bg-white hover:text-[#071F2A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#071F2A] focus-visible:ring-offset-2"
                 >
                   <span className="sr-only">Submit</span>
                   <svg
@@ -185,7 +226,7 @@ export default function HomePage() {
               <Button
                 asChild
                 variant="outline"
-                className="mt-6 h-10 rounded-none border-white bg-transparent px-5 text-xs font-bold uppercase tracking-[1px] text-white hover:bg-white hover:text-black"
+                className="mt-6 h-10 rounded-none border-white bg-transparent px-5 text-xs font-bold uppercase tracking-[1px] text-white hover:bg-white hover:text-[#071F2A]"
               >
                 <Link href="/about">
                   Learn more <ArrowRight className="ml-2 h-4 w-4" />

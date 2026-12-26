@@ -6,9 +6,17 @@ import type { Product } from "@/lib/types";
 
 interface ProductScrollRailProps {
   products: Product[];
+  lightProgress?: boolean;
+  insetMobile?: boolean;
+  equalCardHeight?: boolean;
 }
 
-export function ProductScrollRail({ products }: ProductScrollRailProps) {
+export function ProductScrollRail({
+  products,
+  lightProgress = false,
+  insetMobile = false,
+  equalCardHeight = false,
+}: ProductScrollRailProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -56,11 +64,11 @@ export function ProductScrollRail({ products }: ProductScrollRailProps) {
     <>
       <div
         ref={scrollerRef}
-        className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5 lg:gap-5"
+        className={`${insetMobile ? "mx-0 px-0" : "-mx-4 px-4"} flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5 lg:gap-5`}
       >
         {products.map((product) => (
           <div key={product.id} className="min-w-[72%] snap-start sm:min-w-0">
-            <ProductCard product={product} />
+          <ProductCard product={product} equalHeight={equalCardHeight} />
           </div>
         ))}
       </div>
@@ -81,11 +89,16 @@ export function ProductScrollRail({ products }: ProductScrollRailProps) {
               className="grid h-5 w-5 shrink-0 place-items-center"
             >
               <span
-                className={`h-2 w-2 rounded-full transition-transform duration-200 ${
-                  activeIndex === index
-                    ? "scale-[2] bg-black"
-                    : "scale-100 bg-gray-400"
-                }`}
+                className={`h-2 w-2 rounded-full transition-transform duration-200 ${activeIndex === index ? "scale-[2]" : "scale-100"}`}
+                style={{
+                  backgroundColor: lightProgress
+                    ? activeIndex === index
+                      ? "#ffffff"
+                      : "rgba(255, 255, 255, 0.5)"
+                    : activeIndex === index
+                      ? "#071F2A"
+                      : "#9ca3af",
+                }}
               />
             </button>
           ))}

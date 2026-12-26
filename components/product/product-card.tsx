@@ -16,9 +16,10 @@ import { useCurrency } from "@/lib/context/currency-context";
 
 interface ProductCardProps {
   product: Product;
+  equalHeight?: boolean;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, equalHeight = false }: ProductCardProps) {
   const { addItem } = useCart();
   const { addToast } = useToast();
   const { addToWishlist, removeFromWishlist, isWishlisted } = useWishlist();
@@ -48,12 +49,12 @@ export function ProductCard({ product }: ProductCardProps) {
   };
 
   return (
-    <div className="group relative bg-card border overflow-hidden hover:shadow-lg transition-shadow">
+    <div className={`group relative bg-card border overflow-hidden hover:shadow-lg transition-shadow ${equalHeight ? "flex h-full flex-col text-[#071F2A]" : ""}`}>
       {/* Wishlist Button */}
       <Button
         variant="ghost"
         size="icon"
-          className="absolute right-2 top-2 z-10 h-10 w-10 rounded-full border border-white/40 bg-white/25 p-0 text-black shadow-lg backdrop-blur-md transition-colors hover:bg-white/40"
+          className="absolute right-2 top-2 z-10 h-10 w-10 rounded-full border border-white/40 bg-white/25 p-0 text-[#071F2A] shadow-lg backdrop-blur-md transition-colors hover:bg-white/40"
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -66,8 +67,8 @@ export function ProductCard({ product }: ProductCardProps) {
         aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
       >
         <Heart
-          className={`!h-5 !w-5 text-black transition-colors ${
-            wishlisted ? "fill-black" : "fill-none"
+          className={`!h-5 !w-5 text-[#071F2A] transition-colors ${
+            wishlisted ? "fill-[#071F2A]" : "fill-none"
           }`}
           strokeWidth={1.25}
         />
@@ -95,7 +96,7 @@ export function ProductCard({ product }: ProductCardProps) {
           />
           {/* Quick View Overlay */}
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer pointer-events-none">
-            <span className="rounded-none border border-black bg-white/80 px-4 py-1 text-xs font-bold tracking-wide text-black pointer-events-auto hover:underline">
+            <span className="rounded-none border border-[#071F2A] bg-white/80 px-4 py-1 text-xs font-bold tracking-wide text-[#071F2A] pointer-events-auto hover:underline">
               QUICK VIEW
             </span>
           </div>
@@ -103,38 +104,40 @@ export function ProductCard({ product }: ProductCardProps) {
       </Link>
 
       {/* Product Info */}
-      <div className="pt-2 pb-4 space-y-2 text-center">
+      <div className={`${equalHeight ? "h-[152px]" : ""} space-y-2 pt-2 pb-4 text-center`}>
         <Link href={`/products/${product.slug}`}>
-          <h3 className="font-bold tracking-wide text-sm hover:text-primary transition-colors line-clamp-2">
+          <h3 className={`font-bold tracking-wide text-sm hover:text-primary transition-colors ${equalHeight ? "line-clamp-1" : "line-clamp-2"}`}>
             {product.name}
           </h3>
         </Link>
         <div
-          className="flex items-center justify-center gap-1"
+          className={`flex items-center justify-center gap-1 ${equalHeight ? "h-4" : ""}`}
           aria-label={`Rated ${rating.toFixed(1)} out of 5`}
         >
           <span className="flex items-center" aria-hidden="true">
             {Array.from({ length: 5 }, (_, index) => (
               <span key={index} className="relative inline-block h-3 w-3">
-                <Star className="absolute inset-0 h-3 w-3 text-black" />
+                <Star className="absolute inset-0 h-3 w-3 text-[#071F2A]" />
                 <span
                   className="absolute inset-y-0 left-0 overflow-hidden"
                   style={{
                     width: `${Math.max(0, Math.min(1, rating - index)) * 100}%`,
                   }}
                 >
-                  <Star className="h-3 w-3 fill-black text-black" />
+                  <Star className="h-3 w-3 fill-[#071F2A] text-[#071F2A]" />
                 </span>
               </span>
             ))}
           </span>
           <span className="text-xs font-medium">{rating.toFixed(1)}</span>
         </div>
-        {product.brand && (
-          <p className="text-xs text-muted-foreground">{product.brand}</p>
+        {equalHeight ? (
+          <p className="h-4 text-xs text-muted-foreground">{product.brand || "\u00a0"}</p>
+        ) : (
+          product.brand && <p className="text-xs text-muted-foreground">{product.brand}</p>
         )}
         {/* Price */}
-        <div className="flex items-center justify-center space-x-2">
+        <div className={`flex items-center justify-center space-x-2 ${equalHeight ? "h-6 whitespace-nowrap" : ""}`}>
           <span className={`text-base font-semibold ${hasDiscount ? "text-[rgb(208,19,69)]" : ""}`}>
             {formatCurrency(product.salePrice || product.price)}
           </span>
@@ -145,8 +148,8 @@ export function ProductCard({ product }: ProductCardProps) {
           )}
         </div>
         {/* Available Colors */}
-        {product.variants && product.variants.length > 0 && (
-          <div className="flex justify-center space-x-1">
+        {product.variants && product.variants.length > 0 ? (
+          <div className={`flex justify-center space-x-1 ${equalHeight ? "h-5 items-center" : ""}`}>
             {[...new Set(product.variants.map((v) => v.colorHex))]
               .slice(0, 4)
               .map((colorHex, index) => (
@@ -165,7 +168,9 @@ export function ProductCard({ product }: ProductCardProps) {
               </span>
             )}
           </div>
-        )}
+        ) : equalHeight ? (
+          <div className="h-5" aria-hidden="true" />
+        ) : null}
       </div>
     </div>
   );

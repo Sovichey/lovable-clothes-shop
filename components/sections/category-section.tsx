@@ -33,7 +33,7 @@ export function CategorySection() {
           <h2 className="text-left text-2xl font-bold uppercase leading-none tracking-[1px] sm:text-3xl lg:text-4xl">
             Find Your Style
           </h2>
-          <p className="mx-auto max-w-sm text-center text-xs leading-relaxed tracking-wide text-black sm:mx-0 sm:text-right">
+          <p className="mx-auto max-w-sm text-center text-xs leading-relaxed tracking-wide text-[#071F2A] sm:mx-0 sm:text-right">
             Explore thoughtfully selected clothing and accessories for every
             occasion. Find versatile pieces, fresh seasonal looks, and the
             details that make your style your own.
@@ -57,7 +57,7 @@ export function CategorySection() {
                 href={category.href}
                 className="group relative block h-80 overflow-hidden border border-gray-300"
               >
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent z-10" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#071F2A]/35 via-[#071F2A]/10 to-transparent z-10" />
                 <Image
                   src={category.image || "/placeholders/placeholder.svg"}
                   alt={category.title}
@@ -66,7 +66,7 @@ export function CategorySection() {
                     category.title === "Accessories"
                       ? "md:object-contain md:p-0 group-hover:scale-100"
                       : category.title === "Women's Collection"
-                      ? "object-[center_-12px] scale-[1.2] md:object-top md:scale-100 lg:object-[center_-44px] group-hover:scale-105"
+                      ? "object-[center_-12px] scale-[1.35] md:object-top md:scale-[1.15] lg:object-[center_-44px] group-hover:scale-[1.4]"
                       : "object-top group-hover:scale-105"
                   }`}
                   unoptimized

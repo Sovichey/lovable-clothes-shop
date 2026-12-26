@@ -3,7 +3,7 @@ import { Facebook, Instagram, Twitter, Mail } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="site-footer border-t border-gray-200 bg-white text-black">
+    <footer className="site-footer border-t border-gray-200 bg-white text-[#071F2A]">
       <div className="mx-[5%] w-[90%] py-12 text-left">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Navigation Sections (span 3 columns on md+) */}
@@ -11,7 +11,7 @@ export function Footer() {
             {/* Shop */}
             <div className="space-y-4">
               <h3
-                className="font-semibold text-black uppercase text-sm"
+                className="font-semibold text-[#071F2A] uppercase text-sm"
                 style={{ letterSpacing: "1px" }}
               >
                 Shop
@@ -20,7 +20,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/products"
-                    className="text-gray-600 hover:text-black hover:underline"
+                    className="text-gray-600 hover:text-[#071F2A] hover:underline"
                   >
                     All Products
                   </Link>
@@ -28,7 +28,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/products?category=men"
-                    className="text-gray-600 hover:text-black hover:underline"
+                    className="text-gray-600 hover:text-[#071F2A] hover:underline"
                   >
                     Men
                   </Link>
@@ -36,7 +36,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/products?category=women"
-                    className="text-gray-600 hover:text-black hover:underline"
+                    className="text-gray-600 hover:text-[#071F2A] hover:underline"
                   >
                     Women
                   </Link>
@@ -44,7 +44,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/products?category=accessories"
-                    className="text-gray-600 hover:text-black hover:underline"
+                    className="text-gray-600 hover:text-[#071F2A] hover:underline"
                   >
                     Accessories
                   </Link>
@@ -52,7 +52,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/products?featured=true"
-                    className="text-gray-600 hover:text-black hover:underline"
+                    className="text-gray-600 hover:text-[#071F2A] hover:underline"
                   >
                     Featured
                   </Link>
@@ -61,7 +61,7 @@ export function Footer() {
               {/* Connect Section below Shop */}
               <div className="mt-14">
                 <h3
-                  className="font-semibold text-black uppercase text-sm"
+                  className="font-semibold text-[#071F2A] uppercase text-sm"
                   style={{ letterSpacing: "1px" }}
                 >
                   Connect
@@ -69,25 +69,25 @@ export function Footer() {
                 <div className="mt-2 flex justify-start space-x-4">
                   <Link
                     href="#"
-                    className="rounded-full border-2 border-gray-300 bg-transparent p-1 text-gray-700 transition hover:border-black hover:bg-black hover:text-white"
+                    className="rounded-full border-2 border-gray-300 bg-transparent p-1 text-gray-700 transition hover:border-[#071F2A] hover:bg-[#071F2A] hover:text-white"
                   >
                     <Facebook className="h-5 w-5" />
                   </Link>
                   <Link
                     href="#"
-                    className="rounded-full border-2 border-gray-300 bg-transparent p-1 text-gray-700 transition hover:border-black hover:bg-black hover:text-white"
+                    className="rounded-full border-2 border-gray-300 bg-transparent p-1 text-gray-700 transition hover:border-[#071F2A] hover:bg-[#071F2A] hover:text-white"
                   >
                     <Instagram className="h-5 w-5" />
                   </Link>
                   <Link
                     href="#"
-                    className="rounded-full border-2 border-gray-300 bg-transparent p-1 text-gray-700 transition hover:border-black hover:bg-black hover:text-white"
+                    className="rounded-full border-2 border-gray-300 bg-transparent p-1 text-gray-700 transition hover:border-[#071F2A] hover:bg-[#071F2A] hover:text-white"
                   >
                     <Twitter className="h-5 w-5" />
                   </Link>
                   <Link
                     href="#"
-                    className="rounded-full border-2 border-gray-300 bg-transparent p-1 text-gray-700 transition hover:border-black hover:bg-black hover:text-white"
+                    className="rounded-full border-2 border-gray-300 bg-transparent p-1 text-gray-700 transition hover:border-[#071F2A] hover:bg-[#071F2A] hover:text-white"
                   >
                     <Mail className="h-5 w-5" />
                   </Link>
@@ -97,7 +97,7 @@ export function Footer() {
             {/* Customer Service */}
             <div className="space-y-4">
               <h3
-                className="font-semibold text-black uppercase text-sm"
+                className="font-semibold text-[#071F2A] uppercase text-sm"
                 style={{ letterSpacing: "1px" }}
               >
                 Customer Service
@@ -106,7 +106,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/contact"
-                    className="text-gray-600 hover:text-black hover:underline"
+                    className="text-gray-600 hover:text-[#071F2A] hover:underline"
                   >
                     Contact Us
                   </Link>
@@ -114,7 +114,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/shipping"
-                    className="text-gray-600 hover:text-black hover:underline"
+                    className="text-gray-600 hover:text-[#071F2A] hover:underline"
                   >
                     Shipping Info
                   </Link>
@@ -122,7 +122,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/returns"
-                    className="text-gray-600 hover:text-black hover:underline"
+                    className="text-gray-600 hover:text-[#071F2A] hover:underline"
                   >
                     Returns
                   </Link>
@@ -130,7 +130,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/size-guide"
-                    className="text-gray-600 hover:text-black hover:underline"
+                    className="text-gray-600 hover:text-[#071F2A] hover:underline"
                   >
                     Size Guide
                   </Link>
@@ -138,7 +138,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/faq"
-                    className="text-gray-600 hover:text-black hover:underline"
+                    className="text-gray-600 hover:text-[#071F2A] hover:underline"
                   >
                     FAQ
                   </Link>
@@ -146,7 +146,7 @@ export function Footer() {
               </ul>
               <div className="mt-10">
                 <h3
-                  className="font-semibold text-black uppercase text-sm mb-2"
+                  className="font-semibold text-[#071F2A] uppercase text-sm mb-2"
                   style={{ letterSpacing: "1px" }}
                 >
                   We Accept
@@ -163,7 +163,7 @@ export function Footer() {
             {/* Company */}
             <div className="space-y-4">
               <h3
-                className="font-semibold text-black uppercase text-sm"
+                className="font-semibold text-[#071F2A] uppercase text-sm"
                 style={{ letterSpacing: "1px" }}
               >
                 Company
@@ -172,7 +172,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/about"
-                    className="text-gray-600 hover:text-black hover:underline"
+                    className="text-gray-600 hover:text-[#071F2A] hover:underline"
                   >
                     About Us
                   </Link>
@@ -180,7 +180,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/careers"
-                    className="text-gray-600 hover:text-black hover:underline"
+                    className="text-gray-600 hover:text-[#071F2A] hover:underline"
                   >
                     Careers
                   </Link>
@@ -188,7 +188,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/privacy"
-                    className="text-gray-600 hover:text-black hover:underline"
+                    className="text-gray-600 hover:text-[#071F2A] hover:underline"
                   >
                     Privacy Policy
                   </Link>
@@ -196,7 +196,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/terms"
-                    className="text-gray-600 hover:text-black hover:underline"
+                    className="text-gray-600 hover:text-[#071F2A] hover:underline"
                   >
                     Terms of Service
                   </Link>
@@ -208,7 +208,7 @@ export function Footer() {
           <div className="space-y-4 flex flex-col justify-between text-center">
             <div>
               <h3
-                className="font-semibold text-black uppercase text-sm mb-2"
+                className="font-semibold text-[#071F2A] uppercase text-sm mb-2"
                 style={{ letterSpacing: "1px" }}
               >
                 SHOP SMARTER, ANYTIME
@@ -221,7 +221,7 @@ export function Footer() {
                 <img
                   src="/footer/ios.png"
                   alt="Download on the App Store"
-                  className="h-10 w-auto rounded-2xl border border-black mx-auto"
+                  className="h-10 w-auto rounded-2xl border border-[#071F2A] mx-auto"
                 />
               </div>
             </div>
