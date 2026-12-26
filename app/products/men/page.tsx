@@ -18,6 +18,7 @@ import { ProductResultsSummary } from "@/components/product/product-results-summ
 import { ProductFilterChips } from "@/components/product/product-filter-chips";
 import type { Product, FilterOptions } from "@/lib/types";
 import { getMensProducts } from "@/lib/data/products";
+import { matchesProductSearch } from "@/lib/utils/product-search";
 import { useSearchParams } from "next/navigation";
 
 export default function MenProductsPage() {
@@ -58,13 +59,7 @@ export default function MenProductsPage() {
     // Apply search filter
     if (searchQuery) {
       filteredProducts = filteredProducts.filter(
-        (product) =>
-          product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          product.description
-            .toLowerCase()
-            .includes(searchQuery.toLowerCase()) ||
-          product.brand?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          product.material?.toLowerCase().includes(searchQuery.toLowerCase())
+        (product) => matchesProductSearch(product, searchQuery)
       );
     }
 
@@ -133,7 +128,7 @@ export default function MenProductsPage() {
   return (
     <div className="container mx-auto -mx-4 px-2 py-8 md:mx-auto md:px-4">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold tracking-wide mb-4">
+        <h1 className="text-2xl font-bold tracking-[1px] uppercase mb-4">
           Men's Collection
         </h1>
         <p className="font-xs tracking-wide text-black">
@@ -205,7 +200,13 @@ export default function MenProductsPage() {
               <p className="text-muted-foreground mb-4">
                 No products found matching your criteria.
               </p>
-              <Button onClick={() => setFilters({})}>Clear Filters</Button>
+              <Button
+                size="lg"
+                className="shrink-0 rounded-none border border-black bg-black text-xs font-bold tracking-wide text-white transition hover:border-black hover:bg-transparent hover:text-black"
+                onClick={() => setFilters({})}
+              >
+                Clear Filters
+              </Button>
             </div>
           )}
         </div>

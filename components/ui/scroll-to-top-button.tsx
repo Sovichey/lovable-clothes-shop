@@ -39,10 +39,32 @@ export function ScrollToTopButton() {
     <button
       onClick={scrollToTop}
       aria-label="Scroll to top"
-      style={{ bottom: bottomOffset, right: 24, position: "fixed", zIndex: 40 }}
-      className="rounded-full border border-white/40 bg-white/25 p-3 text-black shadow-lg backdrop-blur-md transition-colors hover:bg-white/40"
+      style={{
+        bottom: bottomOffset,
+        right: 24,
+        position: "fixed",
+        zIndex: 40,
+        display: "flex",
+        width: 48,
+        height: 48,
+        padding: 0,
+        justifyContent: "center",
+        alignItems: "center",
+        gap: 8,
+        borderRadius: 48,
+        borderTop: "1px solid #fff",
+        borderLeft: "1px solid #fff",
+        background:
+          "linear-gradient(0deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.10) 100%), linear-gradient(0deg, #1d1d1d 0%, #1d1d1d 100%), rgba(29, 29, 29, 0.10)",
+        backgroundBlendMode: "normal, plus-lighter, color-burn",
+        boxShadow:
+          "-4.5px -4.5px 1.5px -5.25px rgba(255, 255, 255, 0.50) inset, 4.5px 4.5px 1.5px -5.25px rgba(255, 255, 255, 0.50) inset, 3px 4.5px 1.5px -3px rgba(179, 179, 179, 0.20) inset, -3px -4.5px 1.5px -3px #b3b3b3 inset, 0 0 33px 0 rgba(242, 242, 242, 0.50) inset",
+        backdropFilter: "blur(18px)",
+        WebkitBackdropFilter: "blur(18px)",
+      }}
+      className="text-white transition-opacity hover:opacity-90"
     >
-      <ArrowUp className="h-6 w-6 text-black" />
+      <ArrowUp className="h-6 w-6 text-white" />
     </button>
   ) : null;
 }

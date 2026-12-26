@@ -81,7 +81,7 @@ export default function CheckoutPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Checkout</h1>
+        <h1 className="text-3xl font-bold mb-2 uppercase tracking-[1px]">Checkout</h1>
         <p className="text-muted-foreground">Complete your purchase</p>
       </div>
 
@@ -91,7 +91,7 @@ export default function CheckoutPage() {
           <div className="space-y-8">
             {/* Contact Information */}
             <div className="space-y-4">
-              <h2 className="text-xl font-semibold">Contact Information</h2>
+              <h2 className="text-xl font-semibold uppercase">Contact Information</h2>
               <div>
                 <Label htmlFor="email">Email Address</Label>
                 <Input
@@ -106,7 +106,7 @@ export default function CheckoutPage() {
 
             {/* Shipping Address */}
             <div className="space-y-4">
-              <h2 className="text-xl font-semibold">Shipping Address</h2>
+              <h2 className="text-xl font-semibold uppercase">Shipping Address</h2>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="firstName">First Name</Label>
@@ -194,7 +194,7 @@ export default function CheckoutPage() {
 
             {/* Payment Information */}
             <div className="space-y-4">
-              <h2 className="text-xl font-semibold flex items-center">
+              <h2 className="text-xl font-semibold flex items-center uppercase">
                 <Lock className="h-5 w-5 mr-2" />
                 Payment Information
               </h2>
@@ -293,13 +293,16 @@ export default function CheckoutPage() {
           {/* Order Summary */}
           <div className="lg:sticky lg:top-4 lg:h-fit">
             <div className="border rounded-lg p-6 space-y-6">
-              <h2 className="text-xl font-semibold">Order Summary</h2>
+              <h2 className="text-xl font-semibold uppercase">Order Summary</h2>
 
               {/* Order Items */}
               <div className="space-y-4 max-h-64 overflow-y-auto">
                 {items.map((item) => {
                   const currentPrice =
                     item.product.salePrice || item.product.price;
+                  const hasDiscount =
+                    item.product.salePrice &&
+                    item.product.salePrice < item.product.price;
                   const primaryImage =
                     item.product.images.find((img) => img.isPrimary) ||
                     item.product.images[0];
@@ -326,7 +329,7 @@ export default function CheckoutPage() {
                         <p className="text-xs text-muted-foreground">
                           {item.variant.size} / {item.variant.color}
                         </p>
-                        <p className="text-sm font-medium">
+                        <p className={`text-base font-medium ${hasDiscount ? "text-[rgb(208,19,69)]" : ""}`}>
                           {formatCurrency(currentPrice * item.quantity)}
                         </p>
                       </div>

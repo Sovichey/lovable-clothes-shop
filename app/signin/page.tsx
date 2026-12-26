@@ -45,7 +45,7 @@ export default function SignInPage() {
     <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4">
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
-          <h1 className="text-3xl font-bold">Welcome back</h1>
+          <h1 className="text-3xl font-bold uppercase tracking-[1px]">Welcome back</h1>
           <p className="text-muted-foreground mt-2">
             Sign in to your account to continue shopping
           </p>

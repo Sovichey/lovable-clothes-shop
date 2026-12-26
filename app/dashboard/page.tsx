@@ -62,11 +62,11 @@ const mockOrders = [
 const getStatusColor = (status: string) => {
   switch (status) {
     case "delivered":
-      return "bg-green-100 text-green-800";
+      return "bg-green-100 text-green-800 hover:bg-green-100";
     case "shipped":
-      return "bg-blue-100 text-blue-800";
+      return "bg-blue-100 text-blue-800 hover:bg-blue-100";
     case "processing":
-      return "bg-yellow-100 text-yellow-800";
+      return "bg-yellow-100 text-yellow-800 hover:bg-yellow-100";
     case "cancelled":
       return "bg-red-100 text-red-800";
     default:
@@ -109,7 +109,7 @@ export default function DashboardPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">{currentSection.title}</h1>
+        <h1 className="text-3xl font-bold mb-2 uppercase tracking-[1px]">{currentSection.title}</h1>
         <p className="text-muted-foreground">{currentSection.description}</p>
       </div>
 
@@ -265,7 +265,7 @@ export default function DashboardPage() {
             <CardContent>
               <div className="text-center py-12">
                 <Heart className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                <h3 className="font-semibold mb-2">Your wishlist is empty</h3>
+                <h3 className="font-semibold mb-2 uppercase">Your wishlist is empty</h3>
                 <p className="text-muted-foreground mb-4">
                   Save items you love to your wishlist and shop them later.
                 </p>

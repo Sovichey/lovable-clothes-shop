@@ -42,7 +42,7 @@ export default function AboutPage() {
         {/* Sidebar Navigation (desktop only) */}
         <nav className="sticky top-16 z-30 hidden w-full flex-shrink-0 self-start lg:top-24 lg:block lg:w-64">
           <div className="border border-gray-200 bg-white p-3 sm:p-4 lg:p-6">
-            <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-black sm:mb-3 lg:mb-4">On this page</h2>
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-[1px] text-black sm:mb-3 lg:mb-4">On this page</h2>
             <ul className="-mx-1 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:block lg:space-y-2 lg:overflow-visible">
               {sections.map((section) => (
                 <li key={section.id} className="shrink-0 lg:shrink">
@@ -69,7 +69,7 @@ export default function AboutPage() {
         <div className="flex-1 w-full space-y-12">
           {/* Our Story */}
           <section id="story">
-            <h1 className="mb-4 text-3xl font-bold uppercase tracking-wide text-black sm:text-4xl">
+            <h1 className="mb-4 text-3xl font-bold uppercase tracking-[1px] text-black sm:text-4xl">
               About Fashion Haven
             </h1>
             <p className="text-lg text-muted-foreground mb-6 max-w-2xl">
@@ -85,7 +85,7 @@ export default function AboutPage() {
 
           {/* Mission & Values */}
           <section id="mission">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Mission & Values</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Mission & Values</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>
                 Deliver exceptional products that inspire confidence and joy.
@@ -97,7 +97,7 @@ export default function AboutPage() {
 
           {/* Sustainability */}
           <section id="sustainability">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Sustainability</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Sustainability</h2>
             <div className="mb-4 border border-gray-200 bg-gray-50 p-4">
               <span className="font-semibold text-black">
                 Eco-Friendly:
@@ -114,7 +114,7 @@ export default function AboutPage() {
 
           {/* Our Team */}
           <section id="team">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Our Team</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Our Team</h2>
             <p>
               Meet the passionate people behind Fashion Haven. Our diverse team
               brings together expertise in design, technology, and customer
@@ -124,7 +124,7 @@ export default function AboutPage() {
 
           {/* Careers */}
           <section id="careers">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Careers</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Careers</h2>
             <p>
               Interested in joining us? See our{" "}
               <Link href="/careers" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
@@ -136,7 +136,7 @@ export default function AboutPage() {
 
           {/* Contact Us */}
           <section id="contact">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Contact Us</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Contact Us</h2>
             <div className="mb-4 border border-gray-200 bg-gray-50 p-4 text-left">
               <p className="mb-2 font-medium">
                 Have questions or feedback? Our team is here to help.

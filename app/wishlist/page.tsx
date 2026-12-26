@@ -17,7 +17,7 @@ export default function WishlistPage() {
           </div>
           <div className="mb-8">
             <p className="text-lg font-semibold text-gray-700">
-              <span className="text-black font-bold tracking-wide uppercase">
+              <span className="text-black font-bold tracking-[1px] uppercase">
                 Your wishlist is empty!
               </span>
             </p>

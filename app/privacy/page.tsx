@@ -42,7 +42,7 @@ export default function PrivacyPage() {
         {/* Sidebar Navigation (desktop only) */}
         <nav className="sticky top-16 z-30 hidden w-full flex-shrink-0 self-start lg:top-24 lg:block lg:w-64">
           <div className="border border-gray-200 bg-white p-3 sm:p-4 lg:p-6">
-            <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-black sm:mb-3 lg:mb-4">On this page</h2>
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-[1px] text-black sm:mb-3 lg:mb-4">On this page</h2>
             <ul className="-mx-1 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:block lg:space-y-2 lg:overflow-visible">
               {sections.map((section) => (
                 <li key={section.id} className="shrink-0 lg:shrink">
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
         <div className="flex-1 w-full space-y-12">
           {/* Overview */}
           <section id="overview">
-            <h1 className="mb-4 text-3xl font-bold uppercase tracking-wide text-black sm:text-4xl">
+            <h1 className="mb-4 text-3xl font-bold uppercase tracking-[1px] text-black sm:text-4xl">
               Privacy Policy
             </h1>
             <p className="text-lg text-muted-foreground mb-6 max-w-2xl">
@@ -84,7 +84,7 @@ export default function PrivacyPage() {
 
           {/* Data Collection */}
           <section id="collection">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Data Collection</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Data Collection</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>
                 We collect information you provide when you create an account,
@@ -99,7 +99,7 @@ export default function PrivacyPage() {
 
           {/* Use of Information */}
           <section id="use">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Use of Information</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Use of Information</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>To process orders and provide customer service</li>
               <li>To improve our website and personalize your experience</li>
@@ -112,7 +112,7 @@ export default function PrivacyPage() {
 
           {/* Cookies */}
           <section id="cookies">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Cookies</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Cookies</h2>
             <div className="border border-gray-200 bg-gray-50 p-4 mb-4">
               <span className="font-semibold text-black">Cookies:</span> We
               use cookies to enhance your browsing experience and analyze site
@@ -130,7 +130,7 @@ export default function PrivacyPage() {
 
           {/* Your Rights */}
           <section id="rights">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Your Rights</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Your Rights</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>
                 Access, update, or delete your personal information at any time
@@ -147,7 +147,7 @@ export default function PrivacyPage() {
 
           {/* Contact Us */}
           <section id="contact">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Contact Us</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Contact Us</h2>
             <div className="mb-4 border border-gray-200 bg-gray-50 p-4 text-left">
               <p className="mb-2 font-medium">
                 Have privacy questions or requests? Our team is here to help.

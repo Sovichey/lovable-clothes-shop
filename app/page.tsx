@@ -34,17 +34,17 @@ export default function HomePage() {
 
       {/* Featured Products */}
       <section className="container mx-auto px-4 py-16">
-        <h2 className="text-center font-bold uppercase tracking-[0.1em] text-lg mb-2">
+        <h2 className="text-center font-bold uppercase tracking-[1px] text-lg mb-2">
           Featured Products
         </h2>
-        <p className="text-center text-black max-w-2xl mx-auto mb-2 text-sm tracking-[0.1em]">
+        <p className="text-center text-black max-w-2xl mx-auto mb-2 text-sm tracking-[0.6px]">
           Discover our handpicked selection of premium clothing items that
           define modern style and comfort.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-12 mt-9">
           {featuredProducts.map((product, idx) => (
             <div key={product.id} className="flex flex-col items-center">
-              <div className="text-center font-bold uppercase tracking-[0.1em] text-lg mb-4">
+              <div className="text-center font-bold uppercase tracking-[1px] text-lg mb-4">
                 {
                   [
                     "NEW JETSET STYLE",
@@ -56,7 +56,7 @@ export default function HomePage() {
               <ProductCard product={product} />
               <a
                 href="/products"
-                className="mt-6 mb-3 text-sm text-black hover:underline text-center font-bold tracking-[0.1em] normal-case"
+                className="mt-6 mb-3 text-sm text-black hover:underline text-center font-bold tracking-[0.6px] normal-case"
               >
                 SHOP NOW
               </a>
@@ -67,7 +67,7 @@ export default function HomePage() {
         <div className="text-center">
           <Button
             size="lg"
-            className="text-xs bg-black text-white border border-black rounded-none hover:text-black hover:bg-transparent hover:border-black font-bold tracking-wide transition"
+            className="text-xs bg-black text-white border border-black rounded-none hover:text-black hover:bg-transparent hover:border-black font-bold tracking-wide uppercase transition"
             asChild
           >
             <Link href="/products">View All Products</Link>
@@ -78,7 +78,7 @@ export default function HomePage() {
       {/* Latest Drops */}
       <section className="container mx-auto px-4 py-16">
         <div className="mb-8 flex items-center justify-between gap-4">
-          <h2 className="text-2xl font-bold uppercase leading-none tracking-tight sm:text-3xl lg:text-4xl">
+          <h2 className="text-2xl font-bold uppercase leading-none tracking-[1px] sm:text-3xl lg:text-4xl">
             Latest Drops
           </h2>
           <Button
@@ -95,7 +95,7 @@ export default function HomePage() {
       {/* Best Sellers */}
       <section className="container mx-auto px-4 pb-16">
         <div className="mb-8 flex items-center justify-between gap-4">
-          <h2 className="text-2xl font-bold uppercase leading-none tracking-tight sm:text-3xl lg:text-4xl">
+          <h2 className="text-2xl font-bold uppercase leading-none tracking-[1px] sm:text-3xl lg:text-4xl">
             Best Sellers
           </h2>
           <Button
@@ -116,10 +116,10 @@ export default function HomePage() {
       <section className="bg-white">
         <div className="container mx-auto px-4 py-16">
           <div className="max-w-2xl mx-auto text-center mb-2">
-            <h2 className="text-center font-bold uppercase tracking-[0.1em] text-lg mb-2">
+            <h2 className="text-center font-bold uppercase tracking-[1px] text-lg mb-2">
               Step Up Your Style Game
             </h2>
-            <p className="text-center text-black max-w-2xl mx-auto mb-5 text-sm tracking-[0.1em]">
+            <p className="text-center text-black max-w-2xl mx-auto mb-5 text-sm tracking-[0.6px]">
               Sign up for exclusive updates on new arrivals, seasonal
               collections, and special offers delivered straight to your inbox.
             </p>
@@ -172,10 +172,10 @@ export default function HomePage() {
           </div>
           <div className="flex items-center px-7 py-12 sm:px-12 md:px-14 lg:px-16">
             <div className="max-w-lg">
-              <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.24em] text-white/70">
+              <p className="mb-3 text-[10px] font-bold uppercase tracking-[1px] text-white/70">
                 The Fashion Haven story
               </p>
-              <h2 className="text-3xl font-bold leading-tight sm:text-4xl">
+              <h2 className="text-3xl font-bold leading-tight uppercase tracking-[1px] sm:text-4xl">
                 More Than Just Clothes
               </h2>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75">
@@ -185,7 +185,7 @@ export default function HomePage() {
               <Button
                 asChild
                 variant="outline"
-                className="mt-6 h-10 rounded-none border-white bg-transparent px-5 text-xs font-bold uppercase tracking-wide text-white hover:bg-white hover:text-black"
+                className="mt-6 h-10 rounded-none border-white bg-transparent px-5 text-xs font-bold uppercase tracking-[1px] text-white hover:bg-white hover:text-black"
               >
                 <Link href="/about">
                   Learn more <ArrowRight className="ml-2 h-4 w-4" />

@@ -42,7 +42,7 @@ export default function ReturnsPage() {
         {/* Sidebar Navigation (desktop only) */}
         <nav className="sticky top-16 z-30 hidden w-full flex-shrink-0 self-start lg:top-24 lg:block lg:w-64">
           <div className="border border-gray-200 bg-white p-3 sm:p-4 lg:p-6">
-            <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-black sm:mb-3 lg:mb-4">On this page</h2>
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-[1px] text-black sm:mb-3 lg:mb-4">On this page</h2>
             <ul className="-mx-1 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:block lg:space-y-2 lg:overflow-visible">
               {sections.map((section) => (
                 <li key={section.id} className="shrink-0 lg:shrink">
@@ -69,7 +69,7 @@ export default function ReturnsPage() {
         <div className="flex-1 w-full space-y-12">
           {/* Overview */}
           <section id="overview">
-            <h1 className="mb-4 text-3xl font-bold uppercase tracking-wide text-black sm:text-4xl">
+            <h1 className="mb-4 text-3xl font-bold uppercase tracking-[1px] text-black sm:text-4xl">
               Returns & Exchanges
             </h1>
             <p className="text-lg text-muted-foreground mb-6 max-w-2xl">
@@ -94,7 +94,7 @@ export default function ReturnsPage() {
 
           {/* How to Return */}
           <section id="how-to-return">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">
               How to Return an Item
             </h2>
             <ol className="list-decimal pl-6 space-y-2 text-base">
@@ -131,7 +131,7 @@ export default function ReturnsPage() {
 
           {/* Refunds */}
           <section id="refunds">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Refunds</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Refunds</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>
                 Refunds are issued to your original payment method within 5-7
@@ -150,7 +150,7 @@ export default function ReturnsPage() {
 
           {/* Exchanges */}
           <section id="exchanges">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Exchanges</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Exchanges</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>
                 Need a different size or color? Start an exchange from your{" "}
@@ -172,10 +172,10 @@ export default function ReturnsPage() {
 
           {/* Returns FAQ */}
           <section id="faq">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Returns FAQ</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Returns FAQ</h2>
             <div className="space-y-4">
               <div className="border border-gray-200 bg-gray-50 p-4 text-left">
-                <h3 className="font-semibold mb-1">
+                <h3 className="font-semibold mb-1 uppercase">
                   How long does it take to process a return?
                 </h3>
                 <p>
@@ -184,14 +184,14 @@ export default function ReturnsPage() {
                 </p>
               </div>
               <div className="border border-gray-200 bg-gray-50 p-4 text-left">
-                <h3 className="font-semibold mb-1">Can I return a gift?</h3>
+                <h3 className="font-semibold mb-1 uppercase">Can I return a gift?</h3>
                 <p>
                   Yes! Gift returns are eligible for store credit. Please
                   contact our support team for assistance.
                 </p>
               </div>
               <div className="border border-gray-200 bg-gray-50 p-4 text-left">
-                <h3 className="font-semibold mb-1">
+                <h3 className="font-semibold mb-1 uppercase">
                   What if my item is damaged or incorrect?
                 </h3>
                 <p>
@@ -204,7 +204,7 @@ export default function ReturnsPage() {
 
           {/* Contact Us */}
           <section id="contact">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Need Help?</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Need Help?</h2>
             <div className="mb-4 border border-gray-200 bg-gray-50 p-4 text-left">
               <p className="mb-2 font-medium">
                 Our customer support team is here to help with any questions or

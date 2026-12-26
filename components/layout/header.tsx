@@ -81,20 +81,20 @@ function ProfileMenu({ className = "" }: { className?: string }) {
         <div className="absolute right-0 top-full z-[70] w-64 pt-2">
         <div role="menu" aria-label="Account navigation" className="animate-in fade-in-0 slide-in-from-top-2 duration-200 border border-gray-200 bg-white py-2 text-left shadow-xl">
           <p className="px-4 pb-2 pt-1 text-sm font-semibold">My Account</p>
-          <Link href="/dashboard?tab=overview" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50">
+          <Link href="/dashboard?tab=overview" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 px-4 py-3 text-sm uppercase tracking-[0.6px] text-gray-700 hover:bg-gray-50">
             <User className="h-4 w-4" /> Overview
           </Link>
           <div className="my-1 border-t border-gray-200" />
           <p className="px-4 pb-1 pt-2 text-sm font-semibold">My Shop</p>
-          <Link href="/dashboard?tab=orders" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50">
+          <Link href="/dashboard?tab=orders" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 px-4 py-3 text-sm uppercase tracking-[0.6px] text-gray-700 hover:bg-gray-50">
             <Package className="h-4 w-4" /> Order history
           </Link>
-          <Link href="/dashboard?tab=wishlist" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50">
+          <Link href="/dashboard?tab=wishlist" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 px-4 py-3 text-sm uppercase tracking-[0.6px] text-gray-700 hover:bg-gray-50">
             <Heart className="h-4 w-4" /> Wishlist
           </Link>
           <div className="my-1 border-t border-gray-200" />
           <p className="px-4 pb-1 pt-2 text-sm font-semibold">Settings</p>
-          <Link href="/dashboard?tab=settings" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50">
+          <Link href="/dashboard?tab=settings" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 px-4 py-3 text-sm uppercase tracking-[0.6px] text-gray-700 hover:bg-gray-50">
             <Settings className="h-4 w-4" /> Settings
           </Link>
         </div>
@@ -127,25 +127,25 @@ export function Header() {
           <nav className="hidden min-[1200px]:flex items-center space-x-4 min-[1200px]:space-x-8">
             <NavLink
               href="/products"
-              className="text-xs font-medium uppercase tracking-[0.1em]"
+              className="text-xs font-medium uppercase tracking-[1px]"
             >
               All Products
             </NavLink>
             <NavLink
               href="/products/men"
-              className="text-xs font-medium uppercase tracking-[0.1em]"
+              className="text-xs font-medium uppercase tracking-[1px]"
             >
               Men
             </NavLink>
             <NavLink
               href="/products/women"
-              className="text-xs font-medium uppercase tracking-[0.1em]"
+              className="text-xs font-medium uppercase tracking-[1px]"
             >
               Women
             </NavLink>
             <NavLink
               href="/products/accessories"
-              className="text-xs font-medium uppercase tracking-[0.1em]"
+              className="text-xs font-medium uppercase tracking-[1px]"
             >
               Accessories
             </NavLink>
@@ -154,8 +154,7 @@ export function Header() {
           <div className="hidden min-[1200px]:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center">
             <Link
               href="/"
-              className="font-bold text-2xl tracking-[0.1em] uppercase"
-              style={{ letterSpacing: "0.1em" }}
+              className="font-bold text-2xl tracking-[2.16px] uppercase"
             >
               Fashion Haven
             </Link>
@@ -272,7 +271,7 @@ export function Header() {
                 <Search className="h-6 w-6" />
               </Button>
             </div>
-            <Link href="/" className="whitespace-nowrap text-center text-lg font-bold uppercase tracking-[0.12em] max-[360px]:text-sm">
+            <Link href="/" className="whitespace-nowrap text-center text-lg font-bold uppercase tracking-[2.16px] max-[360px]:text-sm">
               <span className="max-[360px]:hidden">Fashion Haven</span>
               <span className="hidden max-[360px]:inline">F</span>
             </Link>
@@ -307,7 +306,7 @@ export function Header() {
           <SheetTitle className="sr-only">Navigation menu</SheetTitle>
           <div id="mobile-navigation" className="flex h-full flex-col">
             <div className="flex h-16 shrink-0 items-center border-b border-gray-200 px-4 pr-14 md:px-[5%]">
-              <Link href="/" onClick={() => closeMobileMenu()} className="text-base font-bold uppercase tracking-[0.12em] text-black">
+              <Link href="/" onClick={() => closeMobileMenu()} className="text-base font-bold uppercase tracking-[2.16px] text-black">
                 Fashion Haven
               </Link>
             </div>
@@ -323,7 +322,7 @@ export function Header() {
                   >
                     <Image src={category.image} alt="" fill sizes="100vw" className="object-cover object-top" />
                     <span className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-transparent" />
-                    <span className="absolute inset-y-0 left-4 flex items-center text-base font-semibold tracking-wide text-white">
+                    <span className="absolute inset-y-0 left-4 flex items-center text-base font-semibold uppercase tracking-wide text-white">
                       {category.title}
                     </span>
                     <ChevronRight className="absolute right-3 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full bg-white/90 p-1.5 text-black shadow-md backdrop-blur-sm transition-transform group-hover:translate-x-1" />
@@ -336,22 +335,22 @@ export function Header() {
                   onClick={() => setIsAccountExpanded((expanded) => !expanded)}
                   aria-expanded={isAccountExpanded}
                   aria-controls="mobile-account-links"
-                  className="flex min-h-12 w-full items-center justify-between text-left text-sm font-medium uppercase tracking-wide hover:text-primary"
+                  className="flex min-h-12 w-full items-center justify-between text-left text-sm font-medium uppercase tracking-[1px] hover:text-primary"
                 >
                   My Account
                   <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isAccountExpanded ? "rotate-180" : ""}`} />
                 </button>
                 {isAccountExpanded && (
                   <div id="mobile-account-links" className="flex flex-col border-t border-gray-100 bg-gray-50 px-3">
-                    <Link href="/dashboard?tab=overview" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-sm text-gray-700 hover:text-primary">Overview</Link>
-                    <Link href="/dashboard?tab=orders" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-sm text-gray-700 hover:text-primary">Order history</Link>
-                    <Link href="/dashboard?tab=wishlist" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-sm text-gray-700 hover:text-primary">Wishlist</Link>
-                    <Link href="/dashboard?tab=settings" onClick={() => closeMobileMenu()} className="py-3 text-sm text-gray-700 hover:text-primary">Settings</Link>
+                    <Link href="/dashboard?tab=overview" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-sm uppercase tracking-[0.6px] text-gray-700 hover:text-primary">Overview</Link>
+                    <Link href="/dashboard?tab=orders" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-sm uppercase tracking-[0.6px] text-gray-700 hover:text-primary">Order history</Link>
+                    <Link href="/dashboard?tab=wishlist" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-sm uppercase tracking-[0.6px] text-gray-700 hover:text-primary">Wishlist</Link>
+                    <Link href="/dashboard?tab=settings" onClick={() => closeMobileMenu()} className="py-3 text-sm uppercase tracking-[0.6px] text-gray-700 hover:text-primary">Settings</Link>
                   </div>
                 )}
               </nav>
               <div className="pt-4">
-                <h2 className="mb-2 text-sm font-medium uppercase tracking-wide text-black">Language and region</h2>
+                <h2 className="mb-2 text-sm font-medium uppercase tracking-[1px] text-black">Language and region</h2>
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>

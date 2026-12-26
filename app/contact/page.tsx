@@ -42,7 +42,7 @@ export default function ContactPage() {
         {/* Sidebar Navigation (desktop only) */}
         <nav className="sticky top-16 z-30 hidden w-full flex-shrink-0 self-start lg:top-24 lg:block lg:w-64">
           <div className="border border-gray-200 bg-white p-3 sm:p-4 lg:p-6">
-            <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-black sm:mb-3 lg:mb-4">On this page</h2>
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-[1px] text-black sm:mb-3 lg:mb-4">On this page</h2>
             <ul className="-mx-1 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:block lg:space-y-2 lg:overflow-visible">
               {sections.map((section) => (
                 <li key={section.id} className="shrink-0 lg:shrink">
@@ -69,7 +69,7 @@ export default function ContactPage() {
         <div className="flex-1 w-full space-y-12">
           {/* Overview */}
           <section id="overview">
-            <h1 className="mb-4 text-3xl font-bold uppercase tracking-wide text-black sm:text-4xl">Contact Us</h1>
+            <h1 className="mb-4 text-3xl font-bold uppercase tracking-[1px] text-black sm:text-4xl">Contact Us</h1>
             <p className="text-lg text-muted-foreground mb-6 max-w-2xl">
               We're here to help! Reach out to us for any questions, feedback,
               or support needs.
@@ -84,7 +84,7 @@ export default function ContactPage() {
 
           {/* Customer Support */}
           <section id="support">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Customer Support</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Customer Support</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>
                 Email:{" "}
@@ -109,7 +109,7 @@ export default function ContactPage() {
 
           {/* Business Inquiries */}
           <section id="business">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Business Inquiries</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Business Inquiries</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>
                 Wholesale:{" "}
@@ -134,7 +134,7 @@ export default function ContactPage() {
 
           {/* Visit Us */}
           <section id="visit">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Visit Us</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Visit Us</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>Address: 123 Fashion Ave, Style City, ST 98765</li>
               <li>Store Hours: Mon-Sat 10am-8pm, Sun 12pm-6pm</li>
@@ -144,16 +144,16 @@ export default function ContactPage() {
 
           {/* Contact FAQ */}
           <section id="faq">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Contact FAQ</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Contact FAQ</h2>
             <div className="space-y-4">
               <div className="border border-gray-200 bg-gray-50 p-4 text-left">
-                <h3 className="font-semibold mb-1">
+                <h3 className="font-semibold mb-1 uppercase">
                   How quickly do you respond to emails?
                 </h3>
                 <p>We aim to respond to all emails within 24 hours.</p>
               </div>
               <div className="border border-gray-200 bg-gray-50 p-4 text-left">
-                <h3 className="font-semibold mb-1">
+                <h3 className="font-semibold mb-1 uppercase">
                   Can I visit your store in person?
                 </h3>
                 <p>
@@ -162,7 +162,7 @@ export default function ContactPage() {
                 </p>
               </div>
               <div className="border border-gray-200 bg-gray-50 p-4 text-left">
-                <h3 className="font-semibold mb-1">
+                <h3 className="font-semibold mb-1 uppercase">
                   Do you offer support in other languages?
                 </h3>
                 <p>
@@ -175,7 +175,7 @@ export default function ContactPage() {
 
           {/* Get in Touch */}
           <section id="get-in-touch">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Get in Touch</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Get in Touch</h2>
             <div className="mb-4 border border-gray-200 bg-gray-50 p-4 text-left">
               <p className="mb-2 font-medium">
                 Still have questions? Our team is ready to help.

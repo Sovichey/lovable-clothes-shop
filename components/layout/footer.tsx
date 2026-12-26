@@ -12,7 +12,7 @@ export function Footer() {
             <div className="space-y-4">
               <h3
                 className="font-semibold text-black uppercase text-sm"
-                style={{ letterSpacing: "0.1em" }}
+                style={{ letterSpacing: "1px" }}
               >
                 Shop
               </h3>
@@ -62,7 +62,7 @@ export function Footer() {
               <div className="mt-14">
                 <h3
                   className="font-semibold text-black uppercase text-sm"
-                  style={{ letterSpacing: "0.1em" }}
+                  style={{ letterSpacing: "1px" }}
                 >
                   Connect
                 </h3>
@@ -98,7 +98,7 @@ export function Footer() {
             <div className="space-y-4">
               <h3
                 className="font-semibold text-black uppercase text-sm"
-                style={{ letterSpacing: "0.1em" }}
+                style={{ letterSpacing: "1px" }}
               >
                 Customer Service
               </h3>
@@ -147,7 +147,7 @@ export function Footer() {
               <div className="mt-10">
                 <h3
                   className="font-semibold text-black uppercase text-sm mb-2"
-                  style={{ letterSpacing: "0.1em" }}
+                  style={{ letterSpacing: "1px" }}
                 >
                   We Accept
                 </h3>
@@ -164,7 +164,7 @@ export function Footer() {
             <div className="space-y-4">
               <h3
                 className="font-semibold text-black uppercase text-sm"
-                style={{ letterSpacing: "0.1em" }}
+                style={{ letterSpacing: "1px" }}
               >
                 Company
               </h3>
@@ -209,7 +209,7 @@ export function Footer() {
             <div>
               <h3
                 className="font-semibold text-black uppercase text-sm mb-2"
-                style={{ letterSpacing: "0.1em" }}
+                style={{ letterSpacing: "1px" }}
               >
                 SHOP SMARTER, ANYTIME
               </h3>

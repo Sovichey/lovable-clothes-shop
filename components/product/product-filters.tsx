@@ -96,7 +96,7 @@ export function ProductFilters({
     <div className="space-y-6">
       {display !== "mobile" && (
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold">Filters</h3>
+          <h3 className="font-semibold uppercase tracking-[1px]">Filters</h3>
           <Button
             variant="ghost"
             size="sm"

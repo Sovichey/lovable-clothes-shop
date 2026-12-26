@@ -23,8 +23,13 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Futura PT", "FuturaStd", "Helvetica", "Arial", "sans-serif"],
+        sans: ["var(--font-jost)", "sans-serif"],
         didot: ["Didot", "serif"],
+      },
+      letterSpacing: {
+        wide: "0.6px",
+        wider: "1px",
+        widest: "1px",
       },
       borderRadius: {
         lg: "var(--radius)",

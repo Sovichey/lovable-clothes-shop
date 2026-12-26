@@ -42,7 +42,7 @@ export default function CareersPage() {
         {/* Sidebar Navigation (desktop only) */}
         <nav className="sticky top-16 z-30 hidden w-full flex-shrink-0 self-start lg:top-24 lg:block lg:w-64">
           <div className="border border-gray-200 bg-white p-3 sm:p-4 lg:p-6">
-            <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-black sm:mb-3 lg:mb-4">On this page</h2>
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-[1px] text-black sm:mb-3 lg:mb-4">On this page</h2>
             <ul className="-mx-1 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:block lg:space-y-2 lg:overflow-visible">
               {sections.map((section) => (
                 <li key={section.id} className="shrink-0 lg:shrink">
@@ -69,7 +69,7 @@ export default function CareersPage() {
         <div className="flex-1 w-full space-y-12">
           {/* Overview */}
           <section id="overview">
-            <h1 className="mb-4 text-3xl font-bold uppercase tracking-wide text-black sm:text-4xl">
+            <h1 className="mb-4 text-3xl font-bold uppercase tracking-[1px] text-black sm:text-4xl">
               Careers at Fashion Haven
             </h1>
             <p className="text-lg text-muted-foreground mb-6 max-w-2xl">
@@ -84,7 +84,7 @@ export default function CareersPage() {
 
           {/* Why Join Us */}
           <section id="why">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Why Join Us</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Why Join Us</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>Collaborative, creative, and inclusive work environment</li>
               <li>Opportunities for growth and professional development</li>
@@ -95,7 +95,7 @@ export default function CareersPage() {
 
           {/* Open Positions */}
           <section id="positions">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Open Positions</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Open Positions</h2>
             <div className="mb-4 border border-gray-200 bg-gray-50 p-4">
               <span className="font-semibold text-black">
                 We're always looking for talent!
@@ -112,7 +112,7 @@ export default function CareersPage() {
 
           {/* Life at LuvC7 */}
           <section id="life">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">
               Life at Fashion Haven
             </h2>
             <p>
@@ -124,7 +124,7 @@ export default function CareersPage() {
 
           {/* How to Apply */}
           <section id="apply">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">How to Apply</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">How to Apply</h2>
             <ul className="list-disc pl-6 space-y-2 text-base">
               <li>
                 Email your resume and cover letter to{" "}
@@ -145,7 +145,7 @@ export default function CareersPage() {
 
           {/* Contact Us */}
           <section id="contact">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Contact Us</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Contact Us</h2>
             <div className="mb-4 border border-gray-200 bg-gray-50 p-4 text-left">
               <p className="mb-2 font-medium">
                 Have questions about careers at Fashion Haven? Our team is here

@@ -38,7 +38,7 @@ export default function CartPage() {
       <div className="container mx-auto flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center px-4 text-center">
         <div className="space-y-6">
           <ShoppingBag aria-hidden="true" className="mx-auto h-14 w-14 text-black" strokeWidth={1.5} />
-          <h1 className="text-2xl text-black font-bold tracking-wide uppercase">Your Cart is Empty!</h1>
+          <h1 className="text-2xl text-black font-bold tracking-[1px] uppercase">Your Cart is Empty!</h1>
           <p className="text-muted-foreground text-sm mt-3">Looks like you haven't added any items to your cart yet.</p>
           <Button asChild className="rounded-none font-bold tracking-wide border border-black hover:text-black hover:bg-white">
             <Link href="/products">
@@ -54,7 +54,7 @@ export default function CartPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold mb-2 tracking-wide">Shopping Cart</h1>
+        <h1 className="text-2xl font-bold mb-2 tracking-[1px] uppercase">Shopping Cart</h1>
         <p className="text-muted-foreground">
           {itemCount} {itemCount === 1 ? "item" : "items"} in your cart
         </p>
@@ -64,6 +64,7 @@ export default function CartPage() {
         {/* Cart Items */}
         <div className="lg:col-span-2 space-y-4">
           {items.map((item) => {
+            const hasDiscount = item.product.salePrice && item.product.salePrice < item.product.price
             const currentPrice = item.product.salePrice || item.product.price
             const primaryImage = item.product.images.find((img) => img.isPrimary) || item.product.images[0]
 
@@ -85,7 +86,7 @@ export default function CartPage() {
                 <div className="flex-1 space-y-2">
                   <div className="flex justify-between items-start">
                     <div>
-                      <h3 className="font-medium">
+                      <h3 className="text-sm font-medium">
                         <Link href={`/products/${item.product.slug}`} className="hover:text-primary transition-colors">
                           {item.product.name}
                         </Link>
@@ -132,8 +133,8 @@ export default function CartPage() {
 
                     {/* Price */}
                     <div className="text-right">
-                      <p className="font-medium">{formatCurrency(currentPrice * item.quantity)}</p>
-                      <p className="text-sm text-muted-foreground">{formatCurrency(currentPrice)} each</p>
+                      <p className={`text-base font-medium ${hasDiscount ? "text-[rgb(208,19,69)]" : ""}`}>{formatCurrency(currentPrice * item.quantity)}</p>
+                      <p className="text-base text-muted-foreground">{formatCurrency(currentPrice)} each</p>
                     </div>
                   </div>
                 </div>
@@ -145,7 +146,7 @@ export default function CartPage() {
         {/* Order Summary */}
         <div className="lg:col-span-1">
           <div className="border rounded-lg p-6 space-y-4 sticky top-4">
-            <h2 className="text-xl font-semibold">Order Summary</h2>
+            <h2 className="text-xl font-semibold uppercase">Order Summary</h2>
 
             <div className="space-y-2">
               <div className="flex justify-between">

@@ -43,7 +43,7 @@ export default function FAQPage() {
         {/* Sidebar Navigation (desktop only) */}
         <nav className="sticky top-16 z-30 hidden w-full flex-shrink-0 self-start lg:top-24 lg:block lg:w-64">
           <div className="border border-gray-200 bg-white p-3 sm:p-4 lg:p-6">
-            <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-black sm:mb-3 lg:mb-4">On this page</h2>
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-[1px] text-black sm:mb-3 lg:mb-4">On this page</h2>
             <ul className="-mx-1 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:block lg:space-y-2 lg:overflow-visible">
               {sections.map((section) => (
                 <li key={section.id} className="shrink-0 lg:shrink">
@@ -70,7 +70,7 @@ export default function FAQPage() {
         <div className="flex-1 w-full space-y-12">
           {/* Overview */}
           <section id="overview">
-            <h1 className="mb-4 text-3xl font-bold uppercase tracking-wide text-black sm:text-4xl">
+            <h1 className="mb-4 text-3xl font-bold uppercase tracking-[1px] text-black sm:text-4xl">
               Frequently Asked Questions
             </h1>
             <p className="text-lg text-muted-foreground mb-6 max-w-2xl">
@@ -81,17 +81,17 @@ export default function FAQPage() {
 
           {/* Ordering */}
           <section id="ordering">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Ordering</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Ordering</h2>
             <div className="space-y-4">
               <div className="border border-gray-200 bg-gray-50 p-4 text-left">
-                <h3 className="font-semibold mb-1">How do I place an order?</h3>
+                <h3 className="font-semibold mb-1 uppercase">How do I place an order?</h3>
                 <p>
                   Browse our products, add items to your cart, and proceed to
                   checkout. Follow the prompts to complete your purchase.
                 </p>
               </div>
               <div className="border border-gray-200 bg-gray-50 p-4 text-left">
-                <h3 className="font-semibold mb-1">
+                <h3 className="font-semibold mb-1 uppercase">
                   Can I change or cancel my order?
                 </h3>
                 <p>
@@ -104,10 +104,10 @@ export default function FAQPage() {
 
           {/* Shipping */}
           <section id="shipping">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Shipping</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Shipping</h2>
             <div className="space-y-4">
               <div className="border border-gray-200 bg-gray-50 p-4 text-left">
-                <h3 className="font-semibold mb-1">
+                <h3 className="font-semibold mb-1 uppercase">
                   How much does shipping cost?
                 </h3>
                 <p>
@@ -116,7 +116,7 @@ export default function FAQPage() {
                 </p>
               </div>
               <div className="border border-gray-200 bg-gray-50 p-4 text-left">
-                <h3 className="font-semibold mb-1">
+                <h3 className="font-semibold mb-1 uppercase">
                   How can I track my order?
                 </h3>
                 <p>
@@ -133,10 +133,10 @@ export default function FAQPage() {
 
           {/* Returns */}
           <section id="returns">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Returns</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Returns</h2>
             <div className="space-y-4">
               <div className="border border-gray-200 bg-gray-50 p-4 text-left">
-                <h3 className="font-semibold mb-1">
+                <h3 className="font-semibold mb-1 uppercase">
                   What is your return policy?
                 </h3>
                 <p>
@@ -149,7 +149,7 @@ export default function FAQPage() {
                 </p>
               </div>
               <div className="border border-gray-200 bg-gray-50 p-4 text-left">
-                <h3 className="font-semibold mb-1">How do I start a return?</h3>
+                <h3 className="font-semibold mb-1 uppercase">How do I start a return?</h3>
                 <p>
                   Log in to your{" "}
                   <Link href="/dashboard" className="font-medium text-black underline underline-offset-4 hover:text-gray-600">
@@ -163,10 +163,10 @@ export default function FAQPage() {
 
           {/* Account */}
           <section id="account">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Account</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Account</h2>
             <div className="space-y-4">
               <div className="border border-gray-200 bg-gray-50 p-4 text-left">
-                <h3 className="font-semibold mb-1">
+                <h3 className="font-semibold mb-1 uppercase">
                   Do I need an account to order?
                 </h3>
                 <p>
@@ -175,7 +175,7 @@ export default function FAQPage() {
                 </p>
               </div>
               <div className="border border-gray-200 bg-gray-50 p-4 text-left">
-                <h3 className="font-semibold mb-1">
+                <h3 className="font-semibold mb-1 uppercase">
                   How do I reset my password?
                 </h3>
                 <p>
@@ -191,10 +191,10 @@ export default function FAQPage() {
 
           {/* Other Questions */}
           <section id="other">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Other Questions</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Other Questions</h2>
             <div className="space-y-4">
               <div className="border border-gray-200 bg-gray-50 p-4 text-left">
-                <h3 className="font-semibold mb-1">
+                <h3 className="font-semibold mb-1 uppercase">
                   How do I contact customer service?
                 </h3>
                 <p>
@@ -206,7 +206,7 @@ export default function FAQPage() {
                 </p>
               </div>
               <div className="border border-gray-200 bg-gray-50 p-4 text-left">
-                <h3 className="font-semibold mb-1">Do you offer gift cards?</h3>
+                <h3 className="font-semibold mb-1 uppercase">Do you offer gift cards?</h3>
                 <p>
                   Yes! Gift cards are available for purchase on our website.
                 </p>
@@ -216,7 +216,7 @@ export default function FAQPage() {
 
           {/* Contact Us */}
           <section id="contact">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Contact Us</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Contact Us</h2>
             <div className="mb-4 border border-gray-200 bg-gray-50 p-4 text-left">
               <p className="mb-2 font-medium">
                 Still have questions? Our team is ready to help.

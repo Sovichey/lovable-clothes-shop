@@ -75,7 +75,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
       {/* Sale Badge */}
       {hasDiscount && (
-        <Badge className="absolute left-0 top-0 z-10 rounded-none border border-red-600 bg-red-600 px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-white hover:bg-red-700">
+        <Badge className="absolute left-0 top-0 z-10 rounded-none border border-red-600 bg-red-600 px-4 py-1 text-[10px] font-bold uppercase tracking-[1px] text-white hover:bg-red-700">
           -{discountPercentage}%
         </Badge>
       )}
@@ -105,7 +105,7 @@ export function ProductCard({ product }: ProductCardProps) {
       {/* Product Info */}
       <div className="pt-2 pb-4 space-y-2 text-center">
         <Link href={`/products/${product.slug}`}>
-          <h3 className="font-bold tracking-wide text-xs hover:text-primary transition-colors line-clamp-2">
+          <h3 className="font-bold tracking-wide text-sm hover:text-primary transition-colors line-clamp-2">
             {product.name}
           </h3>
         </Link>
@@ -116,7 +116,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <span className="flex items-center" aria-hidden="true">
             {Array.from({ length: 5 }, (_, index) => (
               <span key={index} className="relative inline-block h-3 w-3">
-                <Star className="absolute inset-0 h-3 w-3 text-gray-300" />
+                <Star className="absolute inset-0 h-3 w-3 text-black" />
                 <span
                   className="absolute inset-y-0 left-0 overflow-hidden"
                   style={{
@@ -135,11 +135,11 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
         {/* Price */}
         <div className="flex items-center justify-center space-x-2">
-          <span className="font-semibold text-sm">
+          <span className={`text-base font-semibold ${hasDiscount ? "text-[rgb(208,19,69)]" : ""}`}>
             {formatCurrency(product.salePrice || product.price)}
           </span>
           {hasDiscount && (
-            <span className="text-xs text-muted-foreground line-through">
+            <span className="text-sm text-muted-foreground line-through">
               {formatCurrency(product.price)}
             </span>
           )}

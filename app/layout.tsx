@@ -1,6 +1,8 @@
 import type React from "react";
+import { Suspense } from "react";
 export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
+import { Jost } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/lib/context/cart-context";
 import { ToastProvider } from "@/components/ui/toast";
@@ -13,6 +15,14 @@ import { CurrencyProvider } from "@/lib/context/currency-context";
 import { ScrollToTopButton } from "@/components/ui/scroll-to-top-button";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { PageTitle } from "@/components/layout/page-title";
+import { SiteBreadcrumb } from "@/components/layout/site-breadcrumb";
+
+const jost = Jost({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jost",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -42,7 +52,7 @@ export default function RootLayout({
         <link rel="icon" type="image/png" href="/brand/fashion-haven-logo-2.png" />
         <link rel="apple-touch-icon" href="/brand/fashion-haven-logo-2.png" />
       </head>
-      <body className="min-h-screen bg-white text-foreground antialiased">
+      <body className={`${jost.variable} min-h-screen bg-white text-foreground antialiased`}>
         <PageTitle />
         <CartProvider>
           <WishlistProvider>
@@ -52,6 +62,9 @@ export default function RootLayout({
                 <div className="relative z-10 flex min-h-screen w-full min-w-0 flex-col">
                   <AnnouncementBar />
                   <Header />
+                  <Suspense fallback={null}>
+                    <SiteBreadcrumb />
+                  </Suspense>
                   <main className="w-full min-w-0 flex-1 min-h-[calc(100vh-4rem)]">
                     <div className="box-border w-full min-w-0 px-4 md:mx-[5%] md:w-[90%]">
                       <PageTransition>{children}</PageTransition>

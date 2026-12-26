@@ -6,6 +6,7 @@ import { useState } from "react";
 import Image from "next/image";
 import {
   Star,
+  Check,
   Heart,
   Share2,
   Truck,
@@ -113,14 +114,54 @@ export default function ProductDetailPage({
 
   const hasDiscount = product.salePrice && product.salePrice < product.price;
   const wishlisted = isWishlisted(product.id);
+  const breadcrumbCategory =
+    product.categoryId === 1
+      ? { label: "Men", href: "/products/men" }
+      : product.categoryId === 2
+      ? { label: "Women", href: "/products/women" }
+      : { label: "Accessories", href: "/products/accessories" };
+  const normalizedProductName = product.name.toLowerCase();
+  const breadcrumbSubcategory =
+    product.categoryId === 2 && normalizedProductName.includes("dress")
+      ? { label: "Dresses", href: "/products/women?category=dress" }
+      : /shoe|sneaker|boot/.test(normalizedProductName)
+      ? { label: "Shoes", href: "/products?category=shoes" }
+      : /bag|backpack|tote|purse/.test(normalizedProductName)
+      ? { label: "Bags", href: "/products/accessories?category=bag" }
+      : /shirt|tee|hoodie|sweater|cardigan|blouse|polo|top/.test(
+          normalizedProductName
+        )
+      ? { label: "Tops", href: "/products?category=tops" }
+      : null;
 
   return (
     <div className="container mx-auto max-w-7xl px-4 py-6 sm:py-8">
+      <nav aria-label="Breadcrumb" className="mb-5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
+        <Link href="/" className="shrink-0 hover:text-black">
+          Home
+        </Link>
+        <span aria-hidden="true">›</span>
+        <Link href={breadcrumbCategory.href} className="shrink-0 hover:text-black">
+          {breadcrumbCategory.label}
+        </Link>
+        {breadcrumbSubcategory && (
+          <>
+            <span aria-hidden="true">›</span>
+            <Link href={breadcrumbSubcategory.href} className="shrink-0 hover:text-black">
+              {breadcrumbSubcategory.label}
+            </Link>
+          </>
+        )}
+        <span aria-hidden="true">›</span>
+        <span aria-current="page" className="truncate font-medium text-black">
+          {product.name}
+        </span>
+      </nav>
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-12">
         {/* Product Images */}
         <div className="mx-auto w-full max-w-md space-y-4 lg:max-w-[26rem] xl:max-w-[28rem]">
           {/* Main Image */}
-          <div className="mx-auto aspect-[4/5] w-full max-h-[70vh] overflow-hidden rounded-lg border bg-white">
+          <div className="mx-auto aspect-[4/5] w-full max-h-[70vh] overflow-hidden rounded-none border bg-white">
             <Image
               src={
                 product.images[selectedImage]?.imageUrl ||
@@ -140,7 +181,7 @@ export default function ProductDetailPage({
               <button
                 key={image.id}
                 onClick={() => setSelectedImage(index)}
-                className={`flex-shrink-0 w-20 h-20 rounded-md overflow-hidden border-2 ${
+                className={`flex-shrink-0 w-20 h-20 rounded-none overflow-hidden border-2 ${
                   selectedImage === index ? "border-primary" : "border-muted"
                 }`}
               >
@@ -161,7 +202,7 @@ export default function ProductDetailPage({
         <div className="min-w-0 space-y-6">
           {/* Header */}
           <div>
-            <h1 className="mb-2 text-2xl font-bold tracking-wide uppercase">
+            <h1 className="mb-2 text-2xl font-bold tracking-[1px] uppercase">
               {product.name}
             </h1>
             <button
@@ -173,7 +214,7 @@ export default function ProductDetailPage({
               <span className="flex items-center" aria-hidden="true">
                 {Array.from({ length: 5 }, (_, index) => (
                   <span key={index} className="relative inline-block h-5 w-5">
-                    <Star className="absolute inset-0 h-5 w-5 text-gray-300" />
+                    <Star className="absolute inset-0 h-5 w-5 text-black" />
                     <span
                       className="absolute inset-y-0 left-0 overflow-hidden"
                       style={{
@@ -191,13 +232,32 @@ export default function ProductDetailPage({
               </span>
             </button>
             <p className="text-sm text-muted-foreground mb-4">Fashion Haven</p>
+            <p className="mb-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              {hasDiscount ? (
+                <>
+                  <span className="text-2xl font-bold uppercase tracking-[0.6px] text-[rgb(208,19,69)]">
+                    Now
+                  </span>
+                  <span className="text-2xl font-bold text-[rgb(208,19,69)]">
+                    {formatCurrency(product.salePrice!)}
+                  </span>
+                  <span className="text-sm font-medium text-muted-foreground line-through">
+                    {formatCurrency(product.price)}
+                  </span>
+                </>
+              ) : (
+                <span className="text-2xl font-bold">
+                  {formatCurrency(product.price)}
+                </span>
+              )}
+            </p>
             {/* ...rest of header... */}
           </div>
 
           {/* Color Selection */}
           <div className="space-y-3">
-            <h3 className="font-bold tracking-wide mb-2">Available Colors</h3>
-            <div className="grid w-full max-w-sm grid-cols-2 gap-3">
+            <h3 className="font-bold tracking-wide mb-2 uppercase">Available Colors</h3>
+            <div className="flex flex-wrap gap-2">
               {availableColors.map((color) => {
                 const colorVariant = product.variants.find(
                   (v) => v.color === color
@@ -210,7 +270,7 @@ export default function ProductDetailPage({
                       setSelectedSize("");
                       setQuantity(1);
                     }}
-                    className={`flex min-w-0 flex-col items-center justify-center rounded-none border bg-background p-4 shadow-sm transition-all
+                    className={`flex h-20 w-20 shrink-0 flex-col items-center justify-center gap-2 rounded-none border bg-background p-2 shadow-sm transition-all
                       ${
                         selectedColor === color
                           ? "border-primary"
@@ -220,7 +280,7 @@ export default function ProductDetailPage({
                     title={color}
                   >
                     <span
-                      className="w-8 h-8 rounded-full border border-gray-300 mb-2"
+                      className="h-8 w-8 rounded-full border border-gray-300"
                       style={{
                         backgroundColor: colorVariant?.colorHex || "#ccc",
                       }}
@@ -243,7 +303,7 @@ export default function ProductDetailPage({
           {/* Size Selection */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold tracking-wide">Size</h3>
+              <h3 className="font-bold tracking-wide uppercase">Size</h3>
               <Button asChild variant="link" className="p-0 h-auto">
                 <Link href="/size-guide">Size Guide</Link>
               </Button>
@@ -273,7 +333,7 @@ export default function ProductDetailPage({
 
           {/* Quantity */}
           <div className="space-y-3">
-            <h3 className="font-bold tracking-wide">Quantity</h3>
+            <h3 className="font-bold tracking-wide uppercase">Quantity</h3>
             <div className="flex items-center space-x-3">
               <Button
                 variant="outline"
@@ -316,7 +376,7 @@ export default function ProductDetailPage({
           <div className="space-y-3">
             <Button
               size="lg"
-              className="w-full font-bold rounded-none hover:text-black hover:bg-transparent border-2 border-black hover:bordor-black tracking-wide"
+              className="w-full font-bold rounded-none hover:text-black hover:bg-transparent border-2 border-black hover:bordor-black tracking-wide uppercase"
               onClick={handleAddToCart}
               disabled={
                 !selectedSize ||
@@ -324,14 +384,14 @@ export default function ProductDetailPage({
                 selectedVariant.stockQuantity === 0
               }
             >
-              Add to Cart - {formatCurrency((product.salePrice || product.price) * quantity)}
+              Add to Cart
             </Button>
 
             <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
               <Button
                 variant="outline"
                 size="lg"
-                className="w-full min-w-0 bg-white font-bold border-black rounded-none hover:bg-black hover:text-white tracking-wide"
+                className="w-full min-w-0 bg-white font-bold border-black rounded-none hover:bg-black hover:text-white tracking-wide uppercase"
                 onClick={() => {
                   if (wishlisted) {
                     removeFromWishlist(product.id);
@@ -352,7 +412,7 @@ export default function ProductDetailPage({
               <Button
                 variant="outline"
                 size="lg"
-                className="w-full bg-white font-bold border-black rounded-none hover:bg-black hover:text-white tracking-wide sm:w-auto"
+                className="w-full bg-white font-bold border-black rounded-none hover:bg-black hover:text-white tracking-wide uppercase sm:w-auto"
                 onClick={handleShare}
               >
                 <Share2 className="h-4 w-4 mr-2" />
@@ -398,13 +458,13 @@ export default function ProductDetailPage({
           <TabsList className="h-auto justify-start gap-2 rounded-none border-b border-gray-200 bg-transparent p-0 text-black">
             <TabsTrigger
               value="description"
-              className="rounded-none border-b-2 border-transparent px-4 py-3 data-[state=active]:border-black data-[state=active]:bg-transparent data-[state=active]:text-black data-[state=active]:shadow-none"
+              className="rounded-none border-b-2 border-transparent px-4 py-3 uppercase data-[state=active]:border-black data-[state=active]:bg-transparent data-[state=active]:text-black data-[state=active]:shadow-none"
             >
               Description
             </TabsTrigger>
             <TabsTrigger
               value="details"
-              className="rounded-none border-b-2 border-transparent px-4 py-3 data-[state=active]:border-black data-[state=active]:bg-transparent data-[state=active]:text-black data-[state=active]:shadow-none"
+              className="rounded-none border-b-2 border-transparent px-4 py-3 uppercase data-[state=active]:border-black data-[state=active]:bg-transparent data-[state=active]:text-black data-[state=active]:shadow-none"
             >
               Details & Care
             </TabsTrigger>
@@ -421,7 +481,7 @@ export default function ProductDetailPage({
           <TabsContent value="details" className="mt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div>
-                <h3 className="font-semibold mb-4">Product Details</h3>
+                <h3 className="font-semibold mb-4 uppercase">Product Details</h3>
                 <dl className="space-y-2">
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Material:</dt>
@@ -439,7 +499,7 @@ export default function ProductDetailPage({
               </div>
 
               <div>
-                <h3 className="font-semibold mb-4">Care Instructions</h3>
+                <h3 className="font-semibold mb-4 uppercase">Care Instructions</h3>
                 <ul className="space-y-2 text-muted-foreground">
                   {(product.careInstructions || "Follow the care label for this item.")
                     .split("\n")
@@ -458,60 +518,119 @@ export default function ProductDetailPage({
       </div>
 
       <Dialog open={isReviewsOpen} onOpenChange={setIsReviewsOpen}>
-        <DialogContent className="flex h-[100dvh] max-h-[100dvh] w-screen max-w-none flex-col items-stretch justify-start gap-4 overflow-y-auto rounded-none border-0 p-4 sm:h-auto sm:max-h-[85vh] sm:w-full sm:max-w-2xl sm:border sm:p-6">
-          <DialogHeader>
-            <DialogTitle className="pr-8 text-left font-bold uppercase tracking-wide">
-              Customer reviews
-            </DialogTitle>
-            <p className="text-left text-xs text-muted-foreground">
-              Demo content only. Replace these examples with verified customer feedback.
-            </p>
+        <DialogContent className="flex max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-3xl flex-col gap-0 overflow-hidden rounded-none border border-gray-200 bg-white p-0 sm:max-h-[85vh]">
+          <DialogHeader className="shrink-0 border-b border-gray-200 px-5 py-5 pr-12 text-left sm:px-7 sm:py-6 sm:pr-16">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <DialogTitle className="text-left text-xl font-bold uppercase tracking-[1px] sm:text-2xl">
+                  Customer Reviews
+                </DialogTitle>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Feedback for {product.name}
+                </p>
+              </div>
+              <div className="flex items-center gap-3 self-start sm:self-auto">
+                <span className="text-3xl font-bold leading-none">
+                  {rating.toFixed(1)}
+                </span>
+                <div>
+                  <div
+                    className="flex items-center gap-0.5"
+                    aria-label={`${rating.toFixed(1)} out of 5 stars`}
+                  >
+                    {Array.from({ length: 5 }, (_, index) => (
+                      <span key={index} className="relative inline-block h-4 w-4">
+                        <Star className="absolute inset-0 h-4 w-4 text-black" aria-hidden="true" />
+                        <span
+                          className="absolute inset-y-0 left-0 overflow-hidden"
+                          style={{
+                            width: `${Math.max(0, Math.min(1, rating - index)) * 100}%`,
+                          }}
+                        >
+                          <Star className="h-4 w-4 fill-black text-black" aria-hidden="true" />
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {product.reviewCount ?? 0} reviews
+                  </p>
+                </div>
+              </div>
+            </div>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 sm:px-7">
+            <div className="divide-y divide-gray-200">
             {[
                 {
                   name: "Maya R.",
+                  avatar: "/avatars/a2.png",
+                  verifiedPurchase: true,
                   date: "June 12, 2025",
                   rating: 4.8,
                   title: "Lovely quality",
                   comment:
                     "The fabric feels soft and well made, and the piece looks just like the photos.",
+                  photos: product.images.slice(0, 2),
                 },
                 {
                   name: "Amelia T.",
+                  avatar: "/avatars/a3.png",
+                  verifiedPurchase: true,
                   date: "May 28, 2025",
                   rating: 4.5,
                   title: "A great wardrobe staple",
                   comment:
                     "Comfortable to wear and easy to style. I would happily recommend it.",
+                  photos: [],
                 },
                 {
                   name: "Jordan P.",
+                  avatar: "/avatars/a1.png",
+                  verifiedPurchase: false,
                   date: "May 9, 2025",
                   rating: 4.2,
                   title: "Fits beautifully",
                   comment:
                     "The fit is comfortable and the finish feels thoughtful. Very pleased with the look.",
+                  photos: [],
                 },
             ].map((review) => (
                 <article
                   key={review.name}
-                  className="border border-gray-200 p-4 sm:p-5"
+                  className="py-5 first:pt-5 last:pb-6"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-3">
                       <Image
-                        src="/placeholders/placeholder-user.jpg"
-                        alt={`${review.name} profile`}
+                        src={review.avatar}
+                        alt={`${review.name} profile photo`}
                         width={40}
                         height={40}
-                        className="h-10 w-10 rounded-full border border-gray-200 object-cover"
+                        className="h-10 w-10 shrink-0 rounded-full border border-gray-200 object-cover object-top"
+                        unoptimized
                       />
                       <div>
-                      <h4 className="font-semibold">{review.title}</h4>
-                      <p className="text-sm text-muted-foreground">
-                        {review.name}
-                      </p>
+                        <div className="flex items-center gap-1.5">
+                          <h4 className="font-semibold">{review.name}</h4>
+                          {review.verifiedPurchase && (
+                            <span
+                              className="inline-flex items-center"
+                              title="Verified account"
+                              aria-label="Verified account"
+                            >
+                              <span className="relative inline-flex h-4 w-4 items-center justify-center">
+                                <Star className="h-4 w-4 fill-black text-black" aria-hidden="true" />
+                                <Check className="absolute h-2 w-2 stroke-white stroke-[3]" aria-hidden="true" />
+                              </span>
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          {review.verifiedPurchase
+                            ? "Verified Purchaser"
+                            : "Customer review"}
+                        </p>
                       </div>
                     </div>
                     <time className="text-xs text-muted-foreground">
@@ -519,12 +638,12 @@ export default function ProductDetailPage({
                     </time>
                   </div>
                   <div
-                    className="mt-3 flex items-center gap-1"
+                    className="mt-4 flex items-center gap-1"
                     aria-label={`${review.rating.toFixed(1)} out of 5 stars`}
                   >
                     {Array.from({ length: 5 }, (_, index) => (
                       <span key={index} className="relative inline-block h-5 w-5">
-                        <Star className="absolute inset-0 h-5 w-5 text-gray-300" aria-hidden="true" />
+                        <Star className="absolute inset-0 h-5 w-5 text-black" aria-hidden="true" />
                         <span
                           className="absolute inset-y-0 left-0 overflow-hidden"
                           style={{
@@ -535,15 +654,34 @@ export default function ProductDetailPage({
                         </span>
                       </span>
                     ))}
-                    <span className="ml-1 text-sm font-medium">
+                    <span className="ml-1 text-xs font-medium">
                       {review.rating.toFixed(1)}
                     </span>
                   </div>
+                  <h4 className="mt-3 font-semibold uppercase tracking-[0.6px]">
+                    {review.title}
+                  </h4>
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                     {review.comment}
                   </p>
+                  {review.photos.length > 0 && (
+                    <div className="mt-4 flex gap-3" aria-label="Review photos">
+                      {review.photos.map((photo) => (
+                        <Image
+                          key={photo.id}
+                          src={photo.imageUrl}
+                          alt={photo.altText || `${product.name} review photo`}
+                          width={96}
+                          height={96}
+                          className="h-20 w-20 border border-gray-200 object-cover sm:h-24 sm:w-24"
+                          unoptimized
+                        />
+                      ))}
+                    </div>
+                  )}
                 </article>
             ))}
+            </div>
           </div>
         </DialogContent>
       </Dialog>

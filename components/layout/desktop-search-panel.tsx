@@ -133,7 +133,7 @@ export function DesktopSearchPanel({ onClose }: { onClose: () => void }) {
       <div className="mx-auto max-w-[1440px] px-8 lg:px-12">
         <section className="border-b border-gray-200 py-4" aria-labelledby="recent-searches-heading">
           <div className="mb-3 flex items-center justify-between">
-            <h2 id="recent-searches-heading" className="text-sm font-semibold uppercase tracking-wider">
+            <h2 id="recent-searches-heading" className="text-sm font-semibold uppercase tracking-[1px]">
               Recent searches
             </h2>
             {recentSearches.length > 0 && (
@@ -158,7 +158,7 @@ export function DesktopSearchPanel({ onClose }: { onClose: () => void }) {
 
         <section className="pb-4 pt-4" aria-labelledby="discounts-heading">
           <div className="mb-4 flex items-center justify-between">
-            <h2 id="discounts-heading" className="text-sm font-semibold uppercase tracking-wider">
+            <h2 id="discounts-heading" className="text-sm font-semibold uppercase tracking-[1px]">
               Featured discounts
             </h2>
             <div className="flex items-center gap-3">
@@ -200,7 +200,7 @@ export function DesktopSearchPanel({ onClose }: { onClose: () => void }) {
                   </div>
                   <p className="mt-2 truncate text-sm font-medium">{product.name}</p>
                   <p className="mt-1 text-sm">
-                    <span className="font-semibold text-red-700">{formatCurrency(product.salePrice || product.price)}</span>{" "}
+                    <span className="text-base font-semibold text-[rgb(208,19,69)]">{formatCurrency(product.salePrice || product.price)}</span>{" "}
                     <span className="text-gray-500 line-through">{formatCurrency(product.price)}</span>
                   </p>
                 </Link>

@@ -41,7 +41,7 @@ export default function SizeGuidePage() {
         {/* Sidebar Navigation (desktop only) */}
         <nav className="sticky top-16 z-30 hidden w-full flex-shrink-0 self-start lg:top-24 lg:block lg:w-64">
           <div className="border border-gray-200 bg-white p-3 sm:p-4 lg:p-6">
-            <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-black sm:mb-3 lg:mb-4">On this page</h2>
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-[1px] text-black sm:mb-3 lg:mb-4">On this page</h2>
             <ul className="-mx-1 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:block lg:space-y-2 lg:overflow-visible">
               {sections.map((section) => (
                 <li key={section.id} className="shrink-0 lg:shrink">
@@ -66,7 +66,7 @@ export default function SizeGuidePage() {
 
         {/* Main Content */}
         <div className="flex-1 w-full">
-          <h1 className="mb-4 text-3xl font-bold uppercase tracking-wide text-black sm:text-4xl">
+          <h1 className="mb-4 text-3xl font-bold uppercase tracking-[1px] text-black sm:text-4xl">
             Size Guide
           </h1>
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl">
@@ -78,7 +78,7 @@ export default function SizeGuidePage() {
 
           {/* How to Measure */}
           <section id="how-to-measure" className="mb-12">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">
               How to Measure Yourself
             </h2>
             <div className="grid md:grid-cols-2 gap-8">
@@ -101,7 +101,7 @@ export default function SizeGuidePage() {
               </div>
               <div className="space-y-4">
                 <div>
-                  <h3 className="font-semibold">Bust/Chest</h3>
+                  <h3 className="font-semibold uppercase">Bust/Chest</h3>
                   <p className="text-sm">
                     The fullest part of your bust/chest, keeping the tape
                     parallel to the floor.
@@ -110,7 +110,7 @@ export default function SizeGuidePage() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="font-semibold">Waist</h3>
+                  <h3 className="font-semibold uppercase">Waist</h3>
                   <p className="text-sm">
                     The narrowest part of your waist, usually just above your
                     belly button.
@@ -119,7 +119,7 @@ export default function SizeGuidePage() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="font-semibold">Hips</h3>
+                  <h3 className="font-semibold uppercase">Hips</h3>
                   <p className="text-sm">
                     The fullest part of your hips, around the seat.
                     <br />
@@ -127,7 +127,7 @@ export default function SizeGuidePage() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="font-semibold">Inseam</h3>
+                  <h3 className="font-semibold uppercase">Inseam</h3>
                   <p className="text-sm">
                     From the top of your inner thigh down to the bottom of your
                     ankle.
@@ -136,7 +136,7 @@ export default function SizeGuidePage() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="font-semibold">Sleeve Length</h3>
+                  <h3 className="font-semibold uppercase">Sleeve Length</h3>
                   <p className="text-sm">
                     From the center back of your neck, across your shoulder, and
                     down to your wrist.
@@ -150,12 +150,12 @@ export default function SizeGuidePage() {
 
           {/* Women's Size Chart */}
           <section id="women" className="mb-12">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Women's Size Chart</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Women's Size Chart</h2>
             <div className="mb-6">
-              <h3 className="font-semibold mb-2">Tops, Dresses, Jackets</h3>
+              <h3 className="font-semibold mb-2 uppercase">Tops, Dresses, Jackets</h3>
               <div className="overflow-x-auto rounded-none border border-gray-200 bg-white">
                 <table className="min-w-full text-sm text-left">
-                  <thead className="bg-muted/50">
+                  <thead className="bg-muted/50 uppercase tracking-[0.6px]">
                     <tr>
                       <th className="px-4 py-2">Size</th>
                       <th className="px-4 py-2">US</th>
@@ -223,12 +223,12 @@ export default function SizeGuidePage() {
               </div>
             </div>
             <div className="mb-4">
-              <h3 className="font-semibold mb-2">
+              <h3 className="font-semibold mb-2 uppercase">
                 Bottoms (Pants, Skirts, Shorts)
               </h3>
               <div className="overflow-x-auto rounded-none border border-gray-200 bg-white">
                 <table className="min-w-full text-sm text-left">
-                  <thead className="bg-muted/50">
+                  <thead className="bg-muted/50 uppercase tracking-[0.6px]">
                     <tr>
                       <th className="px-4 py-2">Size</th>
                       <th className="px-4 py-2">US</th>
@@ -299,12 +299,12 @@ export default function SizeGuidePage() {
 
           {/* Men's Size Chart */}
           <section id="men" className="mb-12">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Men's Size Chart</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Men's Size Chart</h2>
             <div className="mb-6">
-              <h3 className="font-semibold mb-2">Tops, Jackets, Coats</h3>
+              <h3 className="font-semibold mb-2 uppercase">Tops, Jackets, Coats</h3>
               <div className="overflow-x-auto rounded-none border border-gray-200 bg-white">
                 <table className="min-w-full text-sm text-left">
-                  <thead className="bg-muted/50">
+                  <thead className="bg-muted/50 uppercase tracking-[0.6px]">
                     <tr>
                       <th className="px-4 py-2">Size</th>
                       <th className="px-4 py-2">US Chest (in/cm)</th>
@@ -347,12 +347,12 @@ export default function SizeGuidePage() {
               </div>
             </div>
             <div className="mb-4">
-              <h3 className="font-semibold mb-2">
+              <h3 className="font-semibold mb-2 uppercase">
                 Bottoms (Pants, Jeans, Shorts)
               </h3>
               <div className="overflow-x-auto rounded-none border border-gray-200 bg-white">
                 <table className="min-w-full text-sm text-left">
-                  <thead className="bg-muted/50">
+                  <thead className="bg-muted/50 uppercase tracking-[0.6px]">
                     <tr>
                       <th className="px-4 py-2">Size</th>
                       <th className="px-4 py-2">Waist (in/cm)</th>
@@ -409,14 +409,14 @@ export default function SizeGuidePage() {
 
           {/* Accessories Size Guide */}
           <section id="accessories" className="mb-12">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">
               Accessories Size Guide
             </h2>
             <div className="mb-6">
-              <h3 className="font-semibold mb-2">Hats</h3>
+              <h3 className="font-semibold mb-2 uppercase">Hats</h3>
               <div className="overflow-x-auto rounded-none border border-gray-200 bg-white mb-2">
                 <table className="min-w-full text-sm text-left">
-                  <thead className="bg-muted/50">
+                  <thead className="bg-muted/50 uppercase tracking-[0.6px]">
                     <tr>
                       <th className="px-4 py-2">Size</th>
                       <th className="px-4 py-2">Head Circumference (in/cm)</th>
@@ -449,10 +449,10 @@ export default function SizeGuidePage() {
               </div>
             </div>
             <div className="mb-6">
-              <h3 className="font-semibold mb-2">Belts</h3>
+              <h3 className="font-semibold mb-2 uppercase">Belts</h3>
               <div className="overflow-x-auto rounded-none border border-gray-200 bg-white mb-2">
                 <table className="min-w-full text-sm text-left">
-                  <thead className="bg-muted/50">
+                  <thead className="bg-muted/50 uppercase tracking-[0.6px]">
                     <tr>
                       <th className="px-4 py-2">Pant Size (in/cm)</th>
                       <th className="px-4 py-2">Belt Length (in/cm)</th>
@@ -493,10 +493,10 @@ export default function SizeGuidePage() {
               </div>
             </div>
             <div className="mb-6">
-              <h3 className="font-semibold mb-2">Socks</h3>
+              <h3 className="font-semibold mb-2 uppercase">Socks</h3>
               <div className="overflow-x-auto rounded-none border border-gray-200 bg-white mb-2">
                 <table className="min-w-full text-sm text-left">
-                  <thead className="bg-muted/50">
+                  <thead className="bg-muted/50 uppercase tracking-[0.6px]">
                     <tr>
                       <th className="px-4 py-2">US Men</th>
                       <th className="px-4 py-2">US Women</th>
@@ -527,7 +527,7 @@ export default function SizeGuidePage() {
 
           {/* Fit Information & Special Notes */}
           <section id="fit-info" className="mb-12">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">
               Fit Information & Special Notes
             </h2>
             <div className="mb-6 border border-gray-200 bg-gray-50 p-4">
@@ -536,19 +536,19 @@ export default function SizeGuidePage() {
               garment dimensions. For the best fit, measure your body and
               compare to the charts.
             </div>
-            <h3 className="font-semibold">Our Fit Philosophy</h3>
+            <h3 className="font-semibold uppercase">Our Fit Philosophy</h3>
             <p>
               We design our clothing to offer a modern, comfortable fit. Most
               items are "true to size," but some styles may be relaxed or
               slim—please check product descriptions for specific fit notes.
             </p>
-            <h3 className="font-semibold">Stretch Fabrics</h3>
+            <h3 className="font-semibold uppercase">Stretch Fabrics</h3>
             <p>
               Some items use stretch fabrics, which can accommodate a range of
               body shapes. If you are between sizes, consider sizing down for a
               closer fit or up for a more relaxed fit.
             </p>
-            <h3 className="font-semibold">Unisex Items</h3>
+            <h3 className="font-semibold uppercase">Unisex Items</h3>
             <p>
               For unisex products, we recommend men choose their usual size and
               women size down one size for a comparable fit.
@@ -557,7 +557,7 @@ export default function SizeGuidePage() {
 
           {/* Help Section */}
           <section id="help" className="mb-12">
-            <h2 className="mb-4 text-xl font-bold uppercase tracking-wide text-black sm:text-2xl">Still Unsure?</h2>
+            <h2 className="mb-4 text-xl font-bold uppercase tracking-[1px] text-black sm:text-2xl">Still Unsure?</h2>
             <div className="mb-4 border border-gray-200 bg-gray-50 p-4">
               <p className="mb-2 font-medium">
                 If you have any questions or need personalized sizing advice,

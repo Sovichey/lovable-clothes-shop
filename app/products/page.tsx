@@ -18,6 +18,10 @@ import { ProductResultsSummary } from "@/components/product/product-results-summ
 import { ProductFilterChips } from "@/components/product/product-filter-chips";
 import type { Product, FilterOptions } from "@/lib/types";
 import { allProducts } from "@/lib/data/products";
+import {
+  matchesProductCategory,
+  matchesProductSearch,
+} from "@/lib/utils/product-search";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 
@@ -48,25 +52,9 @@ export default function ProductsPage() {
 
     // Apply search filter
     if (searchQuery) {
-      const normalizedQuery = searchQuery.trim().toLowerCase();
-      const isFootwearSearch =
-        normalizedQuery === "shoe" ||
-        normalizedQuery === "shoes" ||
-        normalizedQuery === "footwear";
-
-      filteredProducts = filteredProducts.filter((product) => {
-        const name = product.name.toLowerCase();
-        if (isFootwearSearch) {
-          return ["shoe", "boot", "sneaker"].some((term) => name.includes(term));
-        }
-
-        return (
-          name.includes(normalizedQuery) ||
-          product.description.toLowerCase().includes(normalizedQuery) ||
-          product.brand?.toLowerCase().includes(normalizedQuery) ||
-          product.material?.toLowerCase().includes(normalizedQuery)
-        );
-      });
+      filteredProducts = filteredProducts.filter((product) =>
+        matchesProductSearch(product, searchQuery)
+      );
     }
 
     // Apply category filter from URL (now using top-level category IDs)
@@ -77,11 +65,10 @@ export default function ProductsPage() {
           women: [2],
           accessories: [3],
         };
-        return (
-          categoryMap[categoryQuery]?.includes(product.categoryId) ||
-          product.name.toLowerCase().includes(categoryQuery.toLowerCase()) ||
-          product.material?.toLowerCase().includes(categoryQuery.toLowerCase())
-        );
+        const categoryIds = categoryMap[categoryQuery];
+        return categoryIds
+          ? categoryIds.includes(product.categoryId)
+          : matchesProductCategory(product, categoryQuery);
       });
     }
 
@@ -151,10 +138,22 @@ export default function ProductsPage() {
   return (
     <div className="container mx-auto -mx-4 px-2 py-8 md:mx-auto md:px-4">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold tracking-wide mb-4">
-          {searchQuery ? "Search Results" : "All Products"}
+        <h1 className="text-2xl font-bold tracking-[1px] uppercase mb-4">
+          {searchQuery
+            ? "Search Results"
+            : categoryQuery === "tops"
+            ? "Tops"
+            : categoryQuery === "shoes"
+            ? "Shoes"
+            : categoryQuery === "men"
+            ? "Men's Collection"
+            : categoryQuery === "women"
+            ? "Women's Collection"
+            : categoryQuery === "accessories"
+            ? "Accessories"
+            : "All Products"}
         </h1>
-        {!searchQuery && (
+        {!searchQuery && !categoryQuery && (
           <p className="font-xs tracking-wide text-black">
             Discover our complete collection of premium clothing and accessories.
           </p>
@@ -228,11 +227,21 @@ export default function ProductsPage() {
                   : "No products found matching your criteria."}
               </p>
               {searchQuery ? (
-                <Button asChild>
+                <Button
+                  asChild
+                  size="lg"
+                  className="shrink-0 rounded-none border border-black bg-black text-xs font-bold tracking-wide text-white transition hover:border-black hover:bg-transparent hover:text-black"
+                >
                   <Link href="/products" onClick={() => setFilters({})}>Clear Search</Link>
                 </Button>
               ) : (
-                <Button onClick={() => setFilters({})}>Clear Filters</Button>
+                <Button
+                  size="lg"
+                  className="shrink-0 rounded-none border border-black bg-black text-xs font-bold tracking-wide text-white transition hover:border-black hover:bg-transparent hover:text-black"
+                  onClick={() => setFilters({})}
+                >
+                  Clear Filters
+                </Button>
               )}
             </div>
           )}

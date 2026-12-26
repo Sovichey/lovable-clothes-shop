@@ -83,11 +83,11 @@ export function HeroSection() {
             {/* Main Heading */}
             <SparklesText
               text={"Refine Your Style"}
-              className="text-4xl font-bold leading-tight text-white font-didot uppercase tracking-wide sm:text-5xl lg:text-7xl"
+              className="text-4xl font-bold leading-tight text-white font-didot uppercase tracking-[1px] sm:text-5xl lg:text-7xl"
               sparklesCount={18}
               colors={{ first: "#9E7AFF", second: "#FE8BBB" }}
             />
-            <p className="mt-5 max-w-xl text-sm font-medium leading-relaxed tracking-[0.06em] text-white sm:text-base lg:mt-6">
+            <p className="mt-5 max-w-xl text-sm font-medium leading-relaxed tracking-[0.6px] text-white sm:text-base lg:mt-6">
               Premium clothing designed for the modern lifestyle. Experience
               quality, comfort, and style in every piece of our carefully
               curated collection.

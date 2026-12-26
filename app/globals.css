@@ -65,7 +65,12 @@ body {
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
-  font-family: "Futura PT", FuturaStd, Helvetica, Arial, sans-serif;
+  font-family: var(--font-jost), sans-serif;
+  letter-spacing: 0.4px;
+}
+
+button {
+  text-transform: uppercase;
 }
 
 @media (min-width: 768px) and (max-height: 700px) {
@@ -92,6 +97,11 @@ body.non-home-route .site-footer .text-gray-500 {
 
 body.non-home-route .site-footer a {
   color: #b3b3b3;
+}
+
+.site-footer a {
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
 }
 
 body.non-home-route .site-footer a:hover {
