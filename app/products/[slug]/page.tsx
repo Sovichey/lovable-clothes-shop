@@ -44,6 +44,7 @@ export default function ProductDetailPage({
   const [selectedSize, setSelectedSize] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [isReviewsOpen, setIsReviewsOpen] = useState(false);
+  const [isCartConfirmationOpen, setIsCartConfirmationOpen] = useState(false);
   const [reportedReviews, setReportedReviews] = useState<string[]>([]);
 
   const { addItem } = useCart();
@@ -93,10 +94,7 @@ export default function ProductDetailPage({
     }
 
     addItem(product, selectedVariant, quantity);
-    addToast({
-      type: "success",
-      message: "Added to cart successfully!",
-    });
+    setIsCartConfirmationOpen(true);
   };
 
   const handleShare = async () => {
@@ -733,6 +731,64 @@ export default function ProductDetailPage({
                 </article>
             ))}
             </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={isCartConfirmationOpen} onOpenChange={setIsCartConfirmationOpen}>
+        <DialogContent className="max-w-md rounded-none border-[#071F2A] bg-white p-6 sm:p-8">
+          <DialogHeader className="items-start text-left">
+            <DialogTitle className="w-full text-left text-xl font-bold uppercase tracking-[1px]">
+              Added to your cart
+            </DialogTitle>
+            <p className="w-full text-left text-sm text-muted-foreground">
+              {quantity} × {product.name} is ready for checkout.
+            </p>
+          </DialogHeader>
+          <div className="flex items-center gap-4 border-y border-gray-200 py-4">
+            <div className="h-24 w-20 shrink-0 bg-white">
+              <Image
+                src={product.images[selectedImage]?.imageUrl || "/placeholders/placeholder.svg?height=120&width=120"}
+                alt={product.images[selectedImage]?.altText || product.name}
+                width={120}
+                height={120}
+                className="h-full w-full object-contain"
+                unoptimized
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-[#071F2A]">{product.name}</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {selectedColor}{selectedSize ? ` · Size ${selectedSize}` : ""} · Qty {quantity}
+              </p>
+              <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="text-lg font-semibold text-[#071F2A]">
+                  {formatCurrency((product.salePrice || product.price) * quantity)}
+                </span>
+                {hasDiscount && (
+                  <span className="text-xs text-muted-foreground line-through">
+                    {formatCurrency(product.price * quantity)}
+                  </span>
+                )}
+                <span className="w-full text-xs text-muted-foreground">
+                  Each: {formatCurrency(product.salePrice || product.price)}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Button
+              asChild
+              className="rounded-none border border-[#071F2A] font-bold uppercase tracking-wide hover:bg-white hover:text-[#071F2A]"
+            >
+              <Link href="/cart">Go to Cart</Link>
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setIsCartConfirmationOpen(false)}
+              className="rounded-none border-[#071F2A] bg-white font-bold uppercase tracking-wide hover:bg-[#071F2A] hover:text-white"
+            >
+              Continue Shopping
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

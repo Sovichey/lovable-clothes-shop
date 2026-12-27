@@ -2,8 +2,11 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { Minus, Plus, Trash2, ArrowLeft, ShoppingBag } from "lucide-react"
+import { Minus, Plus, Trash2, ArrowLeft, ShoppingBag, TicketPercent } from "lucide-react"
+import { useEffect, useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { CART_COUPON_STORAGE_KEY, getCouponSavings, MEMBER_COUPON_CODE } from "@/lib/utils/coupons"
 import { useCart } from "@/lib/context/cart-context"
 import { useToast } from "@/components/ui/toast"
 import { useCurrency } from "@/lib/context/currency-context"
@@ -12,6 +15,40 @@ export default function CartPage() {
   const { items, total, itemCount, updateQuantity, removeItem } = useCart()
   const { addToast } = useToast()
   const { formatCurrency } = useCurrency()
+  const [zoomedImage, setZoomedImage] = useState<{ src: string; alt: string } | null>(null)
+  const [couponInput, setCouponInput] = useState("")
+  const [appliedCoupon, setAppliedCoupon] = useState("")
+  const [couponMessage, setCouponMessage] = useState("")
+  const [isCouponOpen, setIsCouponOpen] = useState(false)
+
+  useEffect(() => {
+    const savedCoupon = window.localStorage.getItem(CART_COUPON_STORAGE_KEY) || ""
+    if (savedCoupon.trim().toUpperCase() === MEMBER_COUPON_CODE) {
+      setAppliedCoupon(savedCoupon)
+      setCouponInput(savedCoupon)
+    } else if (savedCoupon) {
+      window.localStorage.removeItem(CART_COUPON_STORAGE_KEY)
+    }
+  }, [])
+
+  const couponSavings = getCouponSavings(appliedCoupon, total)
+  const discountedSubtotal = total - couponSavings
+  const shipping = total >= 50 ? 0 : 5.99
+  const tax = discountedSubtotal * 0.08
+  const orderTotal = discountedSubtotal + shipping + tax
+
+  const applyCoupon = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const normalizedCoupon = couponInput.trim().toUpperCase()
+    if (getCouponSavings(normalizedCoupon, total) <= 0) {
+      setCouponMessage("That coupon code isn’t valid.")
+      return
+    }
+    setAppliedCoupon(normalizedCoupon)
+    setCouponInput(normalizedCoupon)
+    setCouponMessage("Coupon applied successfully.")
+    window.localStorage.setItem(CART_COUPON_STORAGE_KEY, normalizedCoupon)
+  }
 
   const handleQuantityChange = (id: number, newQuantity: number) => {
     if (newQuantity < 1) {
@@ -66,20 +103,33 @@ export default function CartPage() {
           {items.map((item) => {
             const hasDiscount = item.product.salePrice && item.product.salePrice < item.product.price
             const currentPrice = item.product.salePrice || item.product.price
+            const discountPercentage = hasDiscount
+              ? Math.round(((item.product.price - item.product.salePrice!) / item.product.price) * 100)
+              : 0
             const primaryImage = item.product.images.find((img) => img.isPrimary) || item.product.images[0]
 
             return (
-              <div key={item.id} className="flex gap-4 p-4 border rounded-lg">
+              <div key={item.id} className="flex gap-4 border p-4">
                 {/* Product Image */}
                 <div className="flex-shrink-0">
-                  <Image
-                    src={primaryImage?.imageUrl || "/placeholders/placeholder.svg?height=120&width=120"}
-                    alt={primaryImage?.altText || item.product.name}
-                    width={120}
-                    height={120}
-                    className="w-24 h-24 object-cover rounded-md"
-                    unoptimized
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setZoomedImage({
+                      src: primaryImage?.imageUrl || "/placeholders/placeholder.svg?height=120&width=120",
+                      alt: primaryImage?.altText || item.product.name,
+                    })}
+                    aria-label={`View larger image of ${item.product.name}`}
+                    className="block h-24 w-24 bg-white"
+                  >
+                    <Image
+                      src={primaryImage?.imageUrl || "/placeholders/placeholder.svg?height=120&width=120"}
+                      alt={primaryImage?.altText || item.product.name}
+                      width={120}
+                      height={120}
+                      className="h-full w-full object-contain"
+                      unoptimized
+                    />
+                  </button>
                 </div>
 
                 {/* Product Details */}
@@ -108,13 +158,13 @@ export default function CartPage() {
                     <span>Color: {item.variant.color}</span>
                   </div>
 
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-3">
                     {/* Quantity Controls */}
                     <div className="flex items-center space-x-2">
                       <Button
                         variant="outline"
                         size="icon"
-                        className="h-8 w-8 bg-transparent"
+                        className="h-8 w-8 rounded-none bg-transparent"
                         onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
                       >
                         <Minus className="h-3 w-3" />
@@ -123,7 +173,7 @@ export default function CartPage() {
                       <Button
                         variant="outline"
                         size="icon"
-                        className="h-8 w-8 bg-transparent"
+                        className="h-8 w-8 rounded-none bg-transparent"
                         onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
                         disabled={item.quantity >= item.variant.stockQuantity}
                       >
@@ -133,8 +183,20 @@ export default function CartPage() {
 
                     {/* Price */}
                     <div className="text-right">
-                      <p className={`text-base font-medium ${hasDiscount ? "text-[rgb(208,19,69)]" : ""}`}>{formatCurrency(currentPrice * item.quantity)}</p>
-                      <p className="text-base text-muted-foreground">{formatCurrency(currentPrice)} each</p>
+                      <p className={`text-base font-semibold ${hasDiscount ? "text-[rgb(208,19,69)]" : "text-[#071F2A]"}`}>
+                        {formatCurrency(currentPrice * item.quantity)}
+                      </p>
+                      {hasDiscount && (
+                        <p className="text-xs text-muted-foreground">
+                          <span className="line-through">
+                            {formatCurrency(item.product.price * item.quantity)}
+                          </span>{" "}
+                          <span className="font-semibold text-[rgb(208,19,69)]">-{discountPercentage}%</span>
+                        </p>
+                      )}
+                      <p className="text-xs text-muted-foreground">
+                        Each: {formatCurrency(currentPrice)}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -145,26 +207,76 @@ export default function CartPage() {
 
         {/* Order Summary */}
         <div className="lg:col-span-1">
-          <div className="border rounded-lg p-6 space-y-4 sticky top-4">
+          <div className="space-y-5 border p-5 sm:p-6 lg:sticky lg:top-24 lg:self-start">
             <h2 className="text-xl font-semibold uppercase">Order Summary</h2>
 
-            <div className="space-y-2">
+            <div className="border-y py-4">
+              <button
+                type="button"
+                aria-expanded={isCouponOpen}
+                aria-controls="cart-coupon-form"
+                onClick={() => setIsCouponOpen((open) => !open)}
+                className="flex w-full items-center justify-between text-left"
+              >
+                <span className="flex items-center gap-3">
+                  <TicketPercent aria-hidden="true" className="h-5 w-5 shrink-0 text-[#071F2A]" />
+                  <span className="flex flex-col">
+                    <span className="text-sm font-semibold">Promo code / offer</span>
+                    <span className="text-xs text-muted-foreground">
+                      {couponSavings > 0 ? `${appliedCoupon} applied` : "Add here to apply"}
+                    </span>
+                  </span>
+                </span>
+                <Plus aria-hidden="true" className={`h-5 w-5 shrink-0 transition-transform ${isCouponOpen ? "rotate-45" : ""}`} />
+              </button>
+              {isCouponOpen && (
+                <form id="cart-coupon-form" onSubmit={applyCoupon} className="mt-3 space-y-2">
+                  <div className="flex gap-2">
+                    <input
+                      id="cart-coupon"
+                      value={couponInput}
+                      onChange={(event) => {
+                        setCouponInput(event.target.value)
+                        setCouponMessage("")
+                      }}
+                      placeholder="Enter code"
+                      autoComplete="off"
+                      className="h-10 min-w-0 flex-1 border border-gray-300 bg-white px-3 text-sm outline-none focus:border-[#071F2A]"
+                    />
+                    <Button type="submit" variant="outline" className="h-10 rounded-none border-[#071F2A] px-4">
+                      Apply
+                    </Button>
+                  </div>
+                  <p aria-live="polite" className={`min-h-4 text-xs ${couponSavings > 0 ? "text-emerald-700" : "text-muted-foreground"}`}>
+                    {couponMessage || `Try ${MEMBER_COUPON_CODE} for 10% off.`}
+                  </p>
+                </form>
+              )}
+            </div>
+
+            <div className="space-y-3">
               <div className="flex justify-between">
                 <span>Subtotal ({itemCount} items)</span>
                 <span>{formatCurrency(total)}</span>
               </div>
+              {couponSavings > 0 && (
+                <div className="flex justify-between text-emerald-700">
+                  <span>Coupon ({appliedCoupon})</span>
+                  <span>−{formatCurrency(couponSavings)}</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span>Shipping</span>
-                <span>{total >= 50 ? "Free" : formatCurrency(5.99)}</span>
+                <span>{shipping === 0 ? "Free" : formatCurrency(shipping)}</span>
               </div>
               <div className="flex justify-between">
                 <span>Tax</span>
-                <span>{formatCurrency(total * 0.08)}</span>
+                <span>{formatCurrency(tax)}</span>
               </div>
               <div className="border-t pt-2">
                 <div className="flex justify-between font-semibold text-lg">
                   <span>Total</span>
-                  <span>{formatCurrency(total + (total >= 50 ? 0 : 5.99) + total * 0.08)}</span>
+                  <span>{formatCurrency(orderTotal)}</span>
                 </div>
               </div>
             </div>
@@ -175,19 +287,35 @@ export default function CartPage() {
               </div>
             )}
 
-            <Button size="lg" className="w-full rounded-none font-bold tracking-wide border border-[#071F2A] hover:text-[#071F2A] hover:bg-white" asChild>
-              <Link href="/checkout">Proceed to Checkout</Link>
-            </Button>
+            <div className="grid gap-4">
+              <Button size="lg" className="w-full rounded-none font-bold tracking-wide border border-[#071F2A] hover:text-[#071F2A] hover:bg-white" asChild>
+                <Link href="/checkout">Proceed to Checkout</Link>
+              </Button>
 
-            <Button variant="outline" size="lg" className="w-full bg-white rounded-none font-bold tracking-wide border border-[#071F2A] hover:text-white hover:bg-[#071F2A]" asChild>
-              <Link href="/products">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Continue Shopping
-              </Link>
-            </Button>
+              <Button variant="outline" size="lg" className="w-full bg-white rounded-none font-bold tracking-wide border border-[#071F2A] hover:text-white hover:bg-[#071F2A]" asChild>
+                <Link href="/products">
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Continue Shopping
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </div>
+      <Dialog open={zoomedImage !== null} onOpenChange={(open) => !open && setZoomedImage(null)}>
+        <DialogContent className="flex h-[90dvh] w-[calc(100vw-2rem)] max-w-4xl items-center justify-center rounded-none bg-white p-4">
+          {zoomedImage && (
+            <Image
+              src={zoomedImage.src}
+              alt={zoomedImage.alt}
+              width={1600}
+              height={1600}
+              className="max-h-[82dvh] max-w-full object-contain"
+              unoptimized
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

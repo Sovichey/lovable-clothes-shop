@@ -9,9 +9,9 @@ import { Heart } from "lucide-react";
 export default function WishlistPage() {
   const { items } = useWishlist();
   return (
-    <div className="container mx-auto flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center px-4 text-center">
+    <div className="container mx-auto min-h-[calc(100vh-8rem)] px-4">
       {items.length === 0 ? (
-        <>
+        <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center text-center">
           <div className="mb-8">
             <Heart aria-hidden="true" className="h-14 w-14 text-[#071F2A]" strokeWidth={1.5} />
           </div>
@@ -32,10 +32,10 @@ export default function WishlistPage() {
           >
             <Link href="/products">Browse Products</Link>
           </Button>
-        </>
+        </div>
       ) : (
         <div className="w-full">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+          <div className="-mx-2 mt-8 grid grid-cols-2 gap-[2px] md:mx-0 md:gap-4 xl:grid-cols-4">
             {items.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

@@ -570,7 +570,7 @@ export function Header() {
     </header>
     <SheetContent
       side="left"
-      className="flex h-[100dvh] w-screen max-w-none flex-col gap-0 overflow-hidden border-0 p-0 sm:max-w-none min-[1200px]:hidden [&>button]:right-4 [&>button]:top-5 [&>button]:flex [&>button]:h-6 [&>button]:w-6 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-none [&>button]:border [&>button]:border-[#071F2A] [&>button]:opacity-100 [&>button]:text-[#071F2A]"
+      className="flex h-[100dvh] w-screen max-w-none flex-col gap-0 overflow-hidden border-0 p-0 sm:max-w-none min-[1200px]:hidden [&>button]:right-4 [&>button]:top-3 [&>button]:flex [&>button]:h-10 [&>button]:w-10 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-none [&>button]:border-0 [&>button]:p-2 [&>button]:opacity-100 [&>button]:text-[#071F2A] [&>button>svg]:h-6 [&>button>svg]:w-6"
     >
           <SheetTitle className="sr-only">Navigation menu</SheetTitle>
           <div id="mobile-navigation" className="flex h-full flex-col">

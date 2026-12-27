@@ -52,7 +52,7 @@ export function MobileSortPanel({
       </SheetTrigger>
       <SheetContent
         side="right"
-        className="flex w-[85vw] max-w-sm flex-col gap-0 p-0 [&>button]:right-4 [&>button]:top-5 [&>button]:flex [&>button]:h-6 [&>button]:w-6 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-none [&>button]:border [&>button]:border-[#071F2A] [&>button]:opacity-100 [&>button]:text-[#071F2A]"
+        className="flex w-[85vw] max-w-sm flex-col gap-0 p-0 [&>button]:right-4 [&>button]:top-3 [&>button]:flex [&>button]:h-10 [&>button]:w-10 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-none [&>button]:border-0 [&>button]:p-2 [&>button]:opacity-100 [&>button]:text-[#071F2A] [&>button>svg]:h-6 [&>button>svg]:w-6"
       >
         <SheetHeader className="border-b px-5 py-4 pr-12 text-left">
           <SheetTitle className="text-left text-lg">Sort</SheetTitle>
