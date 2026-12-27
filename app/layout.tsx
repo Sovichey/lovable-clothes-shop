@@ -12,10 +12,10 @@ import { AnimatedBackground } from "@/components/ui/animated-background";
 import { PageTransition } from "@/components/ui/page-transition";
 import { WishlistProvider } from "@/lib/context/wishlist-context";
 import { CurrencyProvider } from "@/lib/context/currency-context";
-import { ScrollToTopButton } from "@/components/ui/scroll-to-top-button";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { PageTitle } from "@/components/layout/page-title";
 import { SiteBreadcrumb } from "@/components/layout/site-breadcrumb";
+import { ScrollToTopButton } from "@/components/ui/scroll-to-top-button";
 
 const jost = Jost({
   subsets: ["latin"],
@@ -59,7 +59,7 @@ export default function RootLayout({
             <CurrencyProvider>
               <ToastProvider>
                 {/* Removed 'bg-background' from this div to ensure body's background is primary */}
-                <div className="relative z-10 flex min-h-screen w-full min-w-0 flex-col">
+                <div className="relative flex min-h-screen w-full min-w-0 flex-col">
                   <AnnouncementBar />
                   <Header />
                   <Suspense fallback={null}>

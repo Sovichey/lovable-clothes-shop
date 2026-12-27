@@ -79,46 +79,13 @@ button {
   }
 }
 
-body.non-home-route .site-footer {
-  border-color: #262626;
-  background-color: #071F2A;
-  color: #fff;
-}
-
-body.non-home-route .site-footer h3 {
-  color: #fff;
-}
-
-body.non-home-route .site-footer p,
-body.non-home-route .site-footer .text-gray-600,
-body.non-home-route .site-footer .text-gray-500 {
-  color: #b3b3b3;
-}
-
-body.non-home-route .site-footer a {
-  color: #b3b3b3;
-}
-
 .site-footer a {
   text-transform: uppercase;
   letter-spacing: 0.6px;
 }
 
-body.non-home-route .site-footer a:hover {
-  color: #fff;
-}
-
-body.non-home-route .site-footer a.rounded-full:hover {
-  border-color: #fff;
-  background-color: #262626;
-  color: #fff;
-}
-
-body.non-home-route .site-footer .border-t {
-  border-color: #262626;
-}
-
-body.non-home-route .site-footer img[src="/footer/ios.png"] {
-  border-color: #fff;
+.site-footer .footer-top a {
+  text-transform: none;
+  letter-spacing: normal;
 }
 

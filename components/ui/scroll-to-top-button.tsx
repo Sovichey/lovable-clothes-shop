@@ -15,20 +15,11 @@ export function ScrollToTopButton() {
         const footerRect = footer.getBoundingClientRect();
         const windowHeight = window.innerHeight;
         if (footerRect.top < windowHeight) {
-          nextBottomOffset = windowHeight - footerRect.top + 24;
+          // Keep the fixed button just above the footer's top edge.
+          nextBottomOffset = Math.max(24, windowHeight - footerRect.top + 12);
         }
       }
 
-      if (window.matchMedia("(max-width: 639px)").matches) {
-        const pagination = document.querySelector('[aria-label="Product pages"]');
-        const paginationTop = pagination?.getBoundingClientRect().top;
-        if (paginationTop !== undefined && paginationTop > 72 && paginationTop < window.innerHeight) {
-          nextBottomOffset = Math.max(
-            nextBottomOffset,
-            window.innerHeight - paginationTop + 12,
-          );
-        }
-      }
       setBottomOffset(nextBottomOffset);
     };
     window.addEventListener("scroll", onScroll);
@@ -53,7 +44,6 @@ export function ScrollToTopButton() {
         right: 24,
         position: "fixed",
         zIndex: 40,
-        display: "flex",
         width: 48,
         height: 48,
         padding: 0,
@@ -71,7 +61,7 @@ export function ScrollToTopButton() {
         backdropFilter: "blur(18px)",
         WebkitBackdropFilter: "blur(18px)",
       }}
-      className="text-white transition-opacity hover:opacity-90"
+      className="flex text-white transition-opacity hover:opacity-90"
     >
       <ArrowUp className="h-6 w-6 text-white" />
     </button>

@@ -297,11 +297,42 @@ export function Header() {
   const { itemCount } = useCart();
   const { items: wishlistItems } = useWishlist();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [isDesktopSearchOpen, setIsDesktopSearchOpen] = useState(false);
+  const [isDesktopRegionOpen, setIsDesktopRegionOpen] = useState(false);
+  const desktopRegionRef = useRef<HTMLDivElement>(null);
   const [isAccountExpanded, setIsAccountExpanded] = useState(true);
   const [selectedRegion, setSelectedRegion] = useState("kh");
   const { currency, setCurrency } = useCurrency();
   const currentRegion = regions.find((region) => region.id === selectedRegion)!;
+
+  useEffect(() => {
+    const updateHeaderPosition = () => setIsScrolled(window.scrollY > 32);
+    updateHeaderPosition();
+    window.addEventListener("scroll", updateHeaderPosition, { passive: true });
+    return () => window.removeEventListener("scroll", updateHeaderPosition);
+  }, []);
+
+  useEffect(() => {
+    if (!isDesktopRegionOpen) return;
+
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (!desktopRegionRef.current?.contains(event.target as Node)) {
+        setIsDesktopRegionOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsDesktopRegionOpen(false);
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [isDesktopRegionOpen]);
+
   const closeMobileMenu = (afterClose?: () => void) => {
     setIsMenuOpen(false);
     afterClose?.();
@@ -309,7 +340,8 @@ export function Header() {
 
   return (
     <MobileNavigationSheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-    <header className="sticky top-0 z-50 w-full border-b bg-background">
+    {isScrolled && <div aria-hidden="true" className="h-16 w-full" />}
+    <header className={`${isScrolled ? "fixed inset-x-0 top-0" : "relative w-full"} ${isMenuOpen ? "z-40" : "z-[100]"} border-b bg-background`}>
       <div className="px-4 max-[360px]:px-0 md:mx-[5%]">
         <div className="flex h-16 items-center justify-between relative">
           {/* Left: Nav Links (desktop only) */}
@@ -379,14 +411,16 @@ export function Header() {
           </div>
           {/* Right: Search and Actions (desktop only) */}
           <div className="hidden min-[1200px]:flex items-center justify-end gap-4">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+            <div ref={desktopRegionRef} className="relative">
                 <Button
                   variant="ghost"
                   size="icon"
                   aria-label={`Country and language: ${currentRegion.name}, ${currentRegion.language}`}
                   title={`${currentRegion.name} · ${currentRegion.language}`}
                   className="h-9 w-9 shrink-0 rounded-full p-0"
+                  aria-haspopup="menu"
+                  aria-expanded={isDesktopRegionOpen}
+                  onClick={() => setIsDesktopRegionOpen((open) => !open)}
                 >
                   <Image
                     src={selectedRegion === "kh" ? "/flags/khmer-flag.png" : "/flags/uk-flag.png"}
@@ -396,35 +430,47 @@ export function Header() {
                     className="h-6 w-6 rounded-full object-cover"
                   />
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>Country / Language</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuRadioGroup
-                  value={selectedRegion}
-                  onValueChange={setSelectedRegion}
-                >
+              {isDesktopRegionOpen && (
+                <div role="menu" aria-label="Country, language, and currency" className="absolute right-0 top-full z-[110] mt-2 w-60 border border-gray-200 bg-white p-2 text-[#071F2A] shadow-xl">
+                  <p className="px-2 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Country / Language</p>
                   {regions.map((region) => (
-                    <DropdownMenuRadioItem key={region.id} value={region.id}>
+                    <button
+                      key={region.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={selectedRegion === region.id}
+                      onClick={() => {
+                        setSelectedRegion(region.id);
+                        setIsDesktopRegionOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2 px-2 py-2 text-left text-sm hover:bg-gray-100"
+                    >
                       <span aria-hidden="true">{region.flag}</span>
                       <span>{region.name}</span>
-                      <span className="ml-auto text-muted-foreground">
-                        {region.language}
-                      </span>
-                    </DropdownMenuRadioItem>
+                      <span className="ml-auto text-xs text-gray-500">{region.language}</span>
+                    </button>
                   ))}
-                </DropdownMenuRadioGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel>Currency</DropdownMenuLabel>
-                <DropdownMenuRadioGroup
-                  value={currency}
-                  onValueChange={(value) => setCurrency(value as Currency)}
-                >
-                  <DropdownMenuRadioItem value="USD">USD ($)</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="KHR">{"KHR (\u17db)"}</DropdownMenuRadioItem>
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  <div className="my-2 border-t border-gray-200" />
+                  <p className="px-2 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Currency</p>
+                  {(["USD", "KHR"] as const).map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={currency === option}
+                      onClick={() => {
+                        setCurrency(option);
+                        setIsDesktopRegionOpen(false);
+                      }}
+                      className="flex w-full items-center justify-between px-2 py-2 text-left text-sm hover:bg-gray-100"
+                    >
+                      {option === "USD" ? "USD ($)" : "KHR (៛)"}
+                      {currency === option && <span aria-hidden="true">✓</span>}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             <Button
               variant="ghost"
               size="icon"

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { SparklesText } from "@/components/ui/sparkles-text";
 import { GetStartedButton } from "@/components/ui/get-started-button";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const heroImages = [
   "/hero/model.png",
@@ -32,6 +33,14 @@ export function HeroSection() {
         ? current
         : { current: nextIndex, previous: nextIndex, animate: false }
     );
+  };
+
+  const moveImage = (direction: -1 | 1) => {
+    setSlideState((current) => ({
+      previous: current.current,
+      current: (current.current + direction + heroImages.length) % heroImages.length,
+      animate: false,
+    }));
   };
 
   useEffect(() => {
@@ -120,6 +129,25 @@ export function HeroSection() {
               aria-label={`Show image ${index + 1}`}
             />
           ))}
+        </div>
+
+        <div className="pointer-events-auto absolute bottom-5 right-4 z-20 flex items-center gap-2 sm:bottom-8 sm:right-8">
+          <button
+            type="button"
+            aria-label="Show previous hero image"
+            onClick={() => moveImage(-1)}
+            className="grid h-9 w-9 place-items-center border border-gray-300 text-white transition hover:border-white"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            aria-label="Show next hero image"
+            onClick={() => moveImage(1)}
+            className="grid h-9 w-9 place-items-center border border-gray-300 text-white transition hover:border-white"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
 
         {/* Decorative Elements */}

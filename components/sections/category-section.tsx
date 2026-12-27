@@ -66,7 +66,7 @@ export function CategorySection() {
                     category.title === "Accessories"
                       ? "md:object-contain md:p-0 group-hover:scale-100"
                       : category.title === "Women's Collection"
-                      ? "object-[center_-12px] scale-[1.35] md:object-top md:scale-[1.15] lg:object-[center_-44px] group-hover:scale-[1.4]"
+                      ? "object-[center_-12px] scale-[1.35] md:object-top md:scale-[1.15] lg:object-[center_-44px] group-hover:scale-[1.2]"
                       : "object-top group-hover:scale-105"
                   }`}
                   unoptimized
