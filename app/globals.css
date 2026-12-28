@@ -89,3 +89,84 @@ button {
   letter-spacing: normal;
 }
 
+@keyframes toast-alert-drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-alert-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.toast-alert-enter {
+  animation: toast-alert-drop-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes order-success-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes order-success-dialog-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.order-success-backdrop-enter {
+  animation: order-success-backdrop-in 180ms ease-out both;
+}
+
+.order-success-dialog-enter {
+  animation: order-success-dialog-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
+@media (min-width: 640px) {
+  .toast-alert-enter {
+    animation-name: toast-alert-slide-in;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-alert-enter,
+  .order-success-backdrop-enter,
+  .order-success-dialog-enter {
+    animation: none;
+  }
+}
+
+@keyframes checkout-step-current {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(7, 31, 42, 0.2);
+  }
+  50% {
+    transform: scale(1.045);
+    box-shadow: 0 0 0 5px rgba(7, 31, 42, 0.08);
+  }
+}
+
+.animate-checkout-step {
+  animation: checkout-step-current 3.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-checkout-step {
+    animation: none;
+  }
+}
+

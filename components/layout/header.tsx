@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { Search, ShoppingBag, User, Menu, X, Heart, ChevronRight, ChevronDown, Percent, Package, Settings } from "lucide-react";
+import { Search, ShoppingBag, User, Menu, X, Heart, ChevronRight, ChevronDown, Percent, Package, Settings, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NavLink } from "@/components/layout/nav-link";
 import { useCart } from "@/lib/context/cart-context";
@@ -269,22 +269,22 @@ function ProfileMenu({ className = "" }: { className?: string }) {
       {isOpen && (
         <div className="absolute right-0 top-full z-[70] w-64 pt-2">
         <div role="menu" aria-label="Account navigation" className="animate-in fade-in-0 slide-in-from-top-2 duration-200 border border-gray-200 bg-white py-2 text-left shadow-xl">
-          <p className="px-4 pb-2 pt-1 text-sm font-semibold">My Account</p>
-          <Link href="/dashboard?tab=overview" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 px-4 py-3 text-sm uppercase tracking-[0.6px] text-gray-700 hover:bg-gray-50">
+          <p className="px-4 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[1.5px] text-gray-500">My Account</p>
+          <Link href="/dashboard?tab=overview" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 border-l-2 border-transparent px-4 py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 transition-colors hover:border-[#071F2A] hover:bg-gray-50 hover:text-[#071F2A] focus-visible:border-[#071F2A] focus-visible:outline-none">
             <User className="h-4 w-4" /> Overview
           </Link>
           <div className="my-1 border-t border-gray-200" />
-          <p className="px-4 pb-1 pt-2 text-sm font-semibold">My Shop</p>
-          <Link href="/dashboard?tab=orders" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 px-4 py-3 text-sm uppercase tracking-[0.6px] text-gray-700 hover:bg-gray-50">
+          <p className="px-4 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[1.5px] text-gray-500">My Shop</p>
+          <Link href="/dashboard?tab=orders" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 border-l-2 border-transparent px-4 py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 transition-colors hover:border-[#071F2A] hover:bg-gray-50 hover:text-[#071F2A] focus-visible:border-[#071F2A] focus-visible:outline-none">
             <Package className="h-4 w-4" /> Order history
           </Link>
-          <Link href="/dashboard?tab=wishlist" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 px-4 py-3 text-sm uppercase tracking-[0.6px] text-gray-700 hover:bg-gray-50">
-            <Heart className="h-4 w-4" /> Wishlist
-          </Link>
           <div className="my-1 border-t border-gray-200" />
-          <p className="px-4 pb-1 pt-2 text-sm font-semibold">Settings</p>
-          <Link href="/dashboard?tab=settings" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 px-4 py-3 text-sm uppercase tracking-[0.6px] text-gray-700 hover:bg-gray-50">
-            <Settings className="h-4 w-4" /> Settings
+          <p className="px-4 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[1.5px] text-gray-500">Settings</p>
+          <Link href="/dashboard?tab=saved-details" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 border-l-2 border-transparent px-4 py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 transition-colors hover:border-[#071F2A] hover:bg-gray-50 hover:text-[#071F2A] focus-visible:border-[#071F2A] focus-visible:outline-none">
+            <CreditCard className="h-4 w-4" /> Saved Details
+          </Link>
+          <Link href="/dashboard?tab=settings" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 border-l-2 border-transparent px-4 py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 transition-colors hover:border-[#071F2A] hover:bg-gray-50 hover:text-[#071F2A] focus-visible:border-[#071F2A] focus-visible:outline-none">
+            <Settings className="h-4 w-4" /> Account Settings
           </Link>
         </div>
         </div>
@@ -624,10 +624,12 @@ export function Header() {
                 </button>
                 {isAccountExpanded && (
                   <div id="mobile-account-links" className="flex flex-col border-t border-gray-100 bg-gray-50 px-3">
-                    <Link href="/dashboard?tab=overview" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-sm uppercase tracking-[0.6px] text-gray-700 hover:text-primary">Overview</Link>
-                    <Link href="/dashboard?tab=orders" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-sm uppercase tracking-[0.6px] text-gray-700 hover:text-primary">Order history</Link>
-                    <Link href="/dashboard?tab=wishlist" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-sm uppercase tracking-[0.6px] text-gray-700 hover:text-primary">Wishlist</Link>
-                    <Link href="/dashboard?tab=settings" onClick={() => closeMobileMenu()} className="py-3 text-sm uppercase tracking-[0.6px] text-gray-700 hover:text-primary">Settings</Link>
+                    <Link href="/dashboard?tab=overview" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 hover:text-[#071F2A]">Overview</Link>
+                    <p className="pb-1 pt-4 text-[10px] font-semibold uppercase tracking-[1.5px] text-gray-500">My Shop</p>
+                    <Link href="/dashboard?tab=orders" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 hover:text-[#071F2A]">Order history</Link>
+                    <p className="pb-1 pt-4 text-[10px] font-semibold uppercase tracking-[1.5px] text-gray-500">Settings</p>
+                    <Link href="/dashboard?tab=saved-details" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 hover:text-[#071F2A]">Saved Details</Link>
+                    <Link href="/dashboard?tab=settings" onClick={() => closeMobileMenu()} className="py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 hover:text-[#071F2A]">Account Settings</Link>
                   </div>
                 )}
               </nav>

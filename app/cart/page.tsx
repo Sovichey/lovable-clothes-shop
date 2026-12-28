@@ -33,9 +33,9 @@ export default function CartPage() {
 
   const couponSavings = getCouponSavings(appliedCoupon, total)
   const discountedSubtotal = total - couponSavings
-  const shipping = total >= 50 ? 0 : 5.99
+  const deliveryCost = 0
   const tax = discountedSubtotal * 0.08
-  const orderTotal = discountedSubtotal + shipping + tax
+  const orderTotal = discountedSubtotal + deliveryCost + tax
 
   const applyCoupon = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -207,7 +207,7 @@ export default function CartPage() {
 
         {/* Order Summary */}
         <div className="lg:col-span-1">
-          <div className="space-y-5 border p-5 sm:p-6 lg:sticky lg:top-24 lg:self-start">
+          <div style={{ overflowAnchor: "none" }} className="space-y-5 border p-5 sm:p-6 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
             <h2 className="text-xl font-semibold uppercase">Order Summary</h2>
 
             <div className="border-y py-4">
@@ -266,8 +266,8 @@ export default function CartPage() {
                 </div>
               )}
               <div className="flex justify-between">
-                <span>Shipping</span>
-                <span>{shipping === 0 ? "Free" : formatCurrency(shipping)}</span>
+                <span>Delivery</span>
+                <span>{formatCurrency(deliveryCost)}</span>
               </div>
               <div className="flex justify-between">
                 <span>Tax</span>
@@ -281,11 +281,9 @@ export default function CartPage() {
               </div>
             </div>
 
-            {total < 50 && (
-              <div className="bg-muted/50 p-3 rounded-md">
-                <p className="text-sm text-muted-foreground">Add {formatCurrency(50 - total)} more for free shipping!</p>
-              </div>
-            )}
+            <div className="border border-gray-200 p-3">
+              <p className="text-sm text-muted-foreground">Choose your delivery method at checkout.</p>
+            </div>
 
             <div className="grid gap-4">
               <Button size="lg" className="w-full rounded-none font-bold tracking-wide border border-[#071F2A] hover:text-[#071F2A] hover:bg-white" asChild>

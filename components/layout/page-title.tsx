@@ -9,7 +9,7 @@ const pageTitles: Record<string, string> = {
   "/cart": "Cart",
   "/checkout": "Checkout",
   "/contact": "Contact",
-  "/dashboard": "My Account",
+  "/dashboard": "Overview",
   "/faq": "FAQ",
   "/privacy": "Privacy",
   "/products": "All Products",

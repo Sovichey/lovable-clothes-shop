@@ -131,7 +131,7 @@ export function HeroSection() {
           ))}
         </div>
 
-        <div className="pointer-events-auto absolute bottom-5 right-4 z-20 flex items-center gap-2 sm:bottom-8 sm:right-8">
+        <div className="pointer-events-auto absolute bottom-5 right-4 z-20 hidden items-center gap-2 sm:bottom-8 sm:right-8 sm:flex">
           <button
             type="button"
             aria-label="Show previous hero image"

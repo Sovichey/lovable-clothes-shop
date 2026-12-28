@@ -2,7 +2,7 @@
 
 import type React from "react";
 
-import { createContext, useContext, useState, useCallback } from "react";
+import { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -31,10 +31,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
     setToasts((prev) => [...prev, newToast]);
 
-    // Auto remove after duration
-    setTimeout(() => {
-      removeToast(id);
-    }, toast.duration || 5000);
   }, []);
 
   const removeToast = useCallback((id: string) => {
@@ -59,52 +55,55 @@ function ToastContainer({
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed top-4 right-4 z-50 space-y-2">
+    <div className="fixed left-3 right-3 top-3 z-[100] space-y-2 sm:left-auto sm:right-4 sm:top-4 sm:w-[min(24rem,calc(100vw-2rem))]">
       {toasts.map((toast) => (
-        <div
-          key={toast.id}
-          className={`
-            max-w-sm p-4 rounded-lg shadow-lg border
-            ${
-              toast.type === "success"
-                ? "bg-green-50 border-green-200 text-green-800"
-                : ""
-            }
-            ${
-              toast.type === "error"
-                ? "bg-red-50 border-red-200 text-red-800"
-                : ""
-            }
-            ${
-              toast.type === "warning"
-                ? "bg-yellow-50 border-yellow-200 text-yellow-800"
-                : ""
-            }
-            ${
-              toast.type === "info"
-                ? "bg-blue-50 border-blue-200 text-blue-800"
-                : ""
-            }
-          `}
-        >
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              {toast.title && (
-                <h4 className="font-medium mb-1">{toast.title}</h4>
-              )}
-              <p className="text-sm">{toast.message}</p>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-6 w-6 ml-2"
-              onClick={() => removeToast(toast.id)}
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
+        <ToastItem key={toast.id} toast={toast} removeToast={removeToast} />
       ))}
+    </div>
+  );
+}
+
+function ToastItem({ toast, removeToast }: { toast: Toast; removeToast: (id: string) => void }) {
+  const touchStartY = useRef<number | null>(null);
+  const [isDismissing, setIsDismissing] = useState(false);
+
+  const dismiss = useCallback(() => {
+    if (isDismissing) return;
+    setIsDismissing(true);
+    window.setTimeout(() => removeToast(toast.id), 180);
+  }, [isDismissing, removeToast, toast.id]);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(dismiss, toast.duration || 5000);
+    return () => window.clearTimeout(timeout);
+  }, [dismiss, toast.duration]);
+
+  return (
+    <div
+      role={toast.type === "error" ? "alert" : "status"}
+      aria-live={toast.type === "error" ? "assertive" : "polite"}
+      onTouchStart={(event) => { touchStartY.current = event.touches[0]?.clientY ?? null; }}
+      onTouchEnd={(event) => {
+        if (touchStartY.current === null) return;
+        if (touchStartY.current - event.changedTouches[0].clientY > 40) dismiss();
+        touchStartY.current = null;
+      }}
+      style={{
+        opacity: isDismissing ? 0 : 1,
+        transform: isDismissing ? "translateY(-18px)" : undefined,
+        transition: isDismissing ? "opacity 180ms ease, transform 180ms ease" : undefined,
+      }}
+      className={`toast-alert-enter w-full rounded-none border border-gray-200 bg-white p-4 text-[#071F2A] shadow-xl ${toast.type === "error" ? "border-l-4 border-l-red-500" : "border-l-4 border-l-[#071F2A]"}`}
+    >
+      <div className="flex items-start justify-between">
+        <div className="flex-1">
+          {toast.title && <h4 className="mb-1 font-medium">{toast.title}</h4>}
+          <p className="text-sm">{toast.message}</p>
+        </div>
+        <Button variant="ghost" size="icon" aria-label="Dismiss notification" className="ml-2 h-6 w-6" onClick={dismiss}>
+          <X className="h-4 w-4" />
+        </Button>
+      </div>
     </div>
   );
 }
