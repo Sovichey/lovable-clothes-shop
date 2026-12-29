@@ -3,14 +3,8 @@
 export const dynamic = "force-dynamic";
 
 import { useState, useEffect, useMemo } from "react";
+import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { ProductGridPagination } from "@/components/product/product-grid-pagination";
 import { ProductFilters } from "@/components/product/product-filters";
 import { MobileSortPanel } from "@/components/product/mobile-sort-panel";
@@ -171,18 +165,16 @@ export default function MenProductsPage() {
               <span className="hidden text-sm font-medium sm:inline">Sort by:</span>
               <MobileSortPanel sortBy={sortBy} onSortChange={setSortBy} />
               <div className="hidden md:block">
-                <Select value={sortBy} onValueChange={setSortBy}>
-                  <SelectTrigger className="w-48 rounded-none">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="z-40 rounded-none">
-                    <SelectItem value="name">Name (A-Z)</SelectItem>
-                    <SelectItem value="price-asc">Price: Low to High</SelectItem>
-                    <SelectItem value="price-desc">Price: High to Low</SelectItem>
-                    <SelectItem value="newest">Newest</SelectItem>
-                    <SelectItem value="rating">Highest Rated</SelectItem>
-                  </SelectContent>
-                </Select>
+                <label className="relative block w-48">
+                  <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} aria-label="Sort products" className="h-10 w-full appearance-none border border-gray-300 bg-white py-0 pl-3 pr-9 text-xs font-semibold uppercase tracking-wide text-[#071F2A] outline-none hover:bg-gray-100 focus:border-[#071F2A]">
+                    <option value="name">Name (A-Z)</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="newest">Newest</option>
+                    <option value="rating">Highest Rated</option>
+                  </select>
+                  <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#071F2A]" />
+                </label>
               </div>
             </div>
           </div>

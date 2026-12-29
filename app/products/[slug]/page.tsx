@@ -2,7 +2,8 @@
 
 export const dynamic = "force-dynamic";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import type { CSSProperties, TouchEvent } from "react";
 import Image from "next/image";
 import {
   Star,
@@ -45,6 +46,9 @@ export default function ProductDetailPage({
   const [quantity, setQuantity] = useState(1);
   const [isReviewsOpen, setIsReviewsOpen] = useState(false);
   const [isCartConfirmationOpen, setIsCartConfirmationOpen] = useState(false);
+  const cartSheetTouchStartY = useRef<number | null>(null);
+  const cartSheetCurrentDragY = useRef(0);
+  const [cartSheetDragY, setCartSheetDragY] = useState(0);
   const [reportedReviews, setReportedReviews] = useState<string[]>([]);
 
   const { addItem } = useCart();
@@ -52,6 +56,23 @@ export default function ProductDetailPage({
   const { formatCurrency } = useCurrency();
   const { addToWishlist, removeFromWishlist, isWishlisted } = useWishlist();
   const router = useRouter();
+
+  const handleCartSheetTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    if (window.matchMedia("(min-width: 640px)").matches) return;
+    cartSheetTouchStartY.current = event.touches[0]?.clientY ?? null;
+  };
+  const handleCartSheetTouchMove = (event: TouchEvent<HTMLDivElement>) => {
+    if (cartSheetTouchStartY.current === null) return;
+    const dragY = Math.max(0, event.touches[0].clientY - cartSheetTouchStartY.current);
+    cartSheetCurrentDragY.current = dragY;
+    setCartSheetDragY(dragY);
+  };
+  const handleCartSheetTouchEnd = () => {
+    if (cartSheetCurrentDragY.current > 100) setIsCartConfirmationOpen(false);
+    cartSheetCurrentDragY.current = 0;
+    setCartSheetDragY(0);
+    cartSheetTouchStartY.current = null;
+  };
 
   const product = allProducts.find((p) => p.slug === params.slug);
   if (!product) {
@@ -735,7 +756,14 @@ export default function ProductDetailPage({
         </DialogContent>
       </Dialog>
       <Dialog open={isCartConfirmationOpen} onOpenChange={setIsCartConfirmationOpen}>
-        <DialogContent className="max-w-md rounded-none border-[#071F2A] bg-white p-6 sm:p-8">
+        <DialogContent
+          style={{ "--cart-sheet-drag-y": `${cartSheetDragY}px` } as CSSProperties}
+          onTouchStart={handleCartSheetTouchStart}
+          onTouchMove={handleCartSheetTouchMove}
+          onTouchEnd={handleCartSheetTouchEnd}
+          className={`fixed left-1/2 top-auto bottom-0 z-[120] flex max-h-[90dvh] w-full max-w-none translate-x-[-50%] translate-y-[var(--cart-sheet-drag-y)] flex-col gap-5 overflow-y-auto rounded-t-2xl border border-gray-200 bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-full data-[state=open]:duration-300 sm:top-1/2 sm:bottom-auto sm:w-[calc(100%-1.5rem)] sm:max-w-md sm:-translate-y-1/2 sm:rounded-none sm:border-[#071F2A] sm:p-6 sm:pb-6 sm:shadow-lg sm:data-[state=open]:slide-in-from-top-4 ${cartSheetDragY > 0 ? "transition-none" : "transition-transform duration-300 ease-out"}`}
+        >
+          <div aria-hidden="true" className="mx-auto -mb-2 h-1 w-10 shrink-0 rounded-full bg-gray-300 sm:hidden" />
           <DialogHeader className="items-start text-left">
             <DialogTitle className="w-full text-left text-xl font-bold uppercase tracking-[1px]">
               Added to your cart

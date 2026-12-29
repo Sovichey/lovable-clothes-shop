@@ -41,7 +41,10 @@ export function MobileSortPanel({
   return (
     <Sheet open={isOpen} onOpenChange={handleOpenChange}>
       <SheetTrigger asChild>
-        <Button variant="outline" className="h-10 gap-2 bg-transparent px-3 md:hidden">
+        <Button
+          variant="outline"
+          className="h-10 gap-2 rounded-none border-gray-300 bg-white px-3 text-xs font-semibold uppercase tracking-wide text-[#071F2A] shadow-none hover:bg-gray-100 hover:text-[#071F2A] md:hidden"
+        >
           <ArrowDownUp className="h-4 w-4" />
           <span className="whitespace-nowrap">
             {"Sort: " +

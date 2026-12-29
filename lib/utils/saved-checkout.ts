@@ -1,5 +1,6 @@
 export const SAVED_ADDRESSES_STORAGE_KEY = "fashion-haven-saved-addresses";
 export const SAVED_PAYMENT_METHODS_STORAGE_KEY = "fashion-haven-saved-payment-methods";
+export const ORDER_HISTORY_STORAGE_KEY = "fashion-haven-orders";
 const SAVED_PAYMENT_METHODS_INITIALIZED_KEY = "fashion-haven-saved-payment-methods-initialized";
 const SAVED_ADDRESSES_INITIALIZED_KEY = "fashion-haven-saved-addresses-initialized";
 

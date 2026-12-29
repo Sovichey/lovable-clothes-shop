@@ -4,8 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
-import { SparklesText } from "@/components/ui/sparkles-text";
-import { GetStartedButton } from "@/components/ui/get-started-button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const heroImages = [
@@ -18,6 +16,16 @@ const heroImages = [
 const SLIDE_DURATION_MS = 4000;
 const IMAGE_HOLD_DURATION_MS = 3000;
 const SLIDE_INTERVAL_MS = SLIDE_DURATION_MS + IMAGE_HOLD_DURATION_MS;
+const heroTitles = [
+  ["Make It", "Unforgettable"],
+  ["Dress Up", "Shine Bright"],
+  ["Celebrate in", "Style"],
+  ["Step Into", "Spotlight"],
+  ["Leave Some", "Sparkle"],
+  ["Make It", "Legendary"],
+  ["Glamour Meets", "Midnight"],
+  ["Turn Heads", "Tonight"],
+];
 
 export function HeroSection() {
   const [slideState, setSlideState] = useState({
@@ -26,6 +34,19 @@ export function HeroSection() {
     animate: true,
   });
   const { current: currentImageIndex, previous: previousImageIndex } = slideState;
+  const [titleIndex, setTitleIndex] = useState(0);
+  const [titleVisible, setTitleVisible] = useState(true);
+  const [isPageVisible, setIsPageVisible] = useState(true);
+
+  useEffect(() => {
+    const updateVisibility = () => {
+      const visible = document.visibilityState === "visible";
+      setIsPageVisible(visible);
+    };
+    updateVisibility();
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => document.removeEventListener("visibilitychange", updateVisibility);
+  }, []);
 
   const showImage = (nextIndex: number) => {
     setSlideState((current) =>
@@ -44,6 +65,8 @@ export function HeroSection() {
   };
 
   useEffect(() => {
+    if (!isPageVisible) return;
+
     const interval = setInterval(() => {
       setSlideState((current) => ({
         previous: current.current,
@@ -53,6 +76,22 @@ export function HeroSection() {
     }, SLIDE_INTERVAL_MS);
 
     return () => clearInterval(interval);
+  }, [isPageVisible]);
+
+  useEffect(() => {
+    let swapTimeout: ReturnType<typeof setTimeout> | undefined;
+    const interval = setInterval(() => {
+      setTitleVisible(false);
+      swapTimeout = setTimeout(() => {
+        setTitleIndex((current) => (current + 1) % heroTitles.length);
+        setTitleVisible(true);
+      }, 500);
+    }, 3800);
+
+    return () => {
+      clearInterval(interval);
+      if (swapTimeout) clearTimeout(swapTimeout);
+    };
   }, []);
 
   return (
@@ -69,7 +108,7 @@ export function HeroSection() {
               sizes="100vw"
               loading="eager"
               className={`object-cover object-center will-change-transform ${
-                slideState.animate
+                slideState.animate && isPageVisible
                   ? "transition-transform [transition-duration:4000ms] ease-in-out motion-reduce:transition-none"
                   : "transition-none"
               } ${
@@ -84,33 +123,36 @@ export function HeroSection() {
           ))}
         </div>
 
-        <div className="pointer-events-none absolute inset-0 z-[1] bg-[#071F2A]/25 shadow-[inset_0_0_120px_35px_rgba(0,0,0,0.3)]" />
+        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-black/65 via-black/25 to-black/10 shadow-[inset_0_0_100px_20px_rgba(0,0,0,0.2)]" />
 
         {/* Hero copy */}
-        <div className="relative z-10 flex w-full items-center py-24 sm:py-28">
-          <div className="mx-auto flex w-full max-w-4xl flex-col items-center px-6 text-center sm:px-10 md:px-14 lg:px-20">
-            {/* Main Heading */}
-            <SparklesText
-              text={"Refine Your Style"}
-              className="text-4xl font-bold leading-tight text-white font-didot uppercase tracking-[1px] sm:text-5xl lg:text-7xl"
-              sparklesCount={18}
-              colors={{ first: "#9E7AFF", second: "#FE8BBB" }}
-            />
-            <p className="mt-5 max-w-xl text-sm font-medium leading-relaxed tracking-[0.6px] text-white sm:text-base lg:mt-6">
-              Premium clothing designed for the modern lifestyle. Experience
-              quality, comfort, and style in every piece of our carefully
-              curated collection.
-            </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <GetStartedButton className="bg-gray-100 text-gray-900 hover:bg-gray-200 border-0 rounded-none" />
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-5 text-center">
+          <div className="pointer-events-auto flex w-full max-w-[min(92vw,70rem)] flex-col items-center text-white">
+            <div className="mb-4 flex items-center justify-center gap-3 sm:mb-6">
+              <p className="text-[0.65rem] font-semibold uppercase tracking-[0.24em] sm:text-xs sm:tracking-[0.3em]">
+                THE FINAL NIGHT · 2025 / 26
+              </p>
+            </div>
+            <h1 aria-live="polite" className="max-w-full break-words text-[clamp(2.5rem,6.8vw,6.75rem)] font-semibold uppercase leading-[0.95] tracking-[-0.045em] drop-shadow-[0_3px_20px_rgba(0,0,0,0.35)]">
+              <span className={`flex flex-col items-center gap-2 transition-[opacity,transform] duration-500 ease-in-out motion-reduce:transition-none sm:gap-3 ${titleVisible ? "scale-100 opacity-100" : "scale-[0.98] opacity-0"}`}>
+                <span className="font-didot text-[clamp(2.75rem,7vw,6.75rem)] font-normal italic uppercase leading-[0.95] tracking-[-0.045em]">
+                  {heroTitles[titleIndex][0]}
+                </span>
+                <span className="text-[clamp(1.25rem,3vw,2.5rem)] font-medium lowercase leading-tight tracking-[0.04em]">
+                  {heroTitles[titleIndex][1]}
+                </span>
+              </span>
+            </h1>
+            <div className="mt-5 flex w-full max-w-3xl flex-col items-center gap-4 sm:mt-7 sm:gap-6">
+              <p className="max-w-[42rem] text-sm leading-relaxed text-white/90 [text-wrap:pretty] sm:text-base lg:text-lg">
+                One last look. One unforgettable entrance. Discover the statement-making pieces designed to turn every New Year's Eve moment into your own fashion moment.
+              </p>
               <Button
                 size="lg"
-                className="text-xs bg-gray-100 text-gray-900 border rounded-none hover:text-white hover:bg-transparent hover:border-[#071F2A] font-bold tracking-wide"
+                className="h-11 shrink-0 rounded-none border border-white bg-white px-6 text-xs font-bold tracking-[0.16em] text-black hover:bg-transparent hover:text-white sm:h-12 sm:px-8"
                 asChild
               >
-                <Link href="#collections" aria-label="Explore Collections">
-                  EXPLORE COLLECTIONS
-                </Link>
+                <Link href="/products" aria-label="Shop the New Year's Eve edit">SHOP THE NYE EDIT</Link>
               </Button>
             </div>
           </div>

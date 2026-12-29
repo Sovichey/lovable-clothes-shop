@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
-import { CreditCard, Heart, LogOut, MapPin, MoreVertical, PencilLine, Plus, Trash2 } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ChevronDown, CreditCard, Download, Heart, LogOut, MapPin, MoreVertical, PencilLine, Plus, Redo2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import {
@@ -15,15 +15,49 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useCart } from "@/lib/context/cart-context";
+import { allProducts } from "@/lib/data/products";
 import { useCurrency } from "@/lib/context/currency-context";
+import { useToast } from "@/components/ui/toast";
 import {
   initializeSavedDeliveryAddresses,
   initializeSavedPaymentMethods,
   SAVED_ADDRESSES_STORAGE_KEY,
   SAVED_PAYMENT_METHODS_STORAGE_KEY,
+  ORDER_HISTORY_STORAGE_KEY,
   type SavedDeliveryAddress,
   type StoredPaymentMethod,
 } from "@/lib/utils/saved-checkout";
+
+type OrderHistoryItem = {
+  productId?: number;
+  variantId?: number;
+  name: string;
+  quantity: number;
+  price: number;
+  size?: string;
+  color?: string;
+  imageUrl?: string;
+};
+
+type OrderHistoryEntry = {
+  id: string;
+  orderNumber: string;
+  status: string;
+  date: string;
+  total: number;
+  items: OrderHistoryItem[];
+  customerName?: string;
+  address?: string;
+  province?: string;
+  district?: string;
+  commune?: string;
+  phone?: string;
+  subtotal?: number;
+  deliveryCost?: number;
+  tax?: number;
+};
 
 // Mock user data
 const mockUser = {
@@ -42,10 +76,10 @@ const mockOrders = [
     orderNumber: "ORD-2024-001",
     status: "delivered",
     date: "2024-01-15",
-    total: 89.97,
+    total: 155.67,
     items: [
-      { name: "Classic Cotton T-Shirt", quantity: 2, price: 24.99 },
-      { name: "Premium Denim Jeans", quantity: 1, price: 89.99 },
+      { name: "Classic Cotton T-Shirt", quantity: 2, price: 24.99, size: "M", color: "White" },
+      { name: "Women's Jeans", quantity: 1, price: 89.99, size: "28", color: "Blue" },
     ],
   },
   {
@@ -53,18 +87,18 @@ const mockOrders = [
     orderNumber: "ORD-2024-002",
     status: "shipped",
     date: "2024-01-20",
-    total: 69.99,
-    items: [{ name: "Elegant Summer Dress", quantity: 1, price: 69.99 }],
+    total: 80.09,
+    items: [{ name: "Elegant Summer Dress", quantity: 1, price: 69.99, size: "S", color: "Yellow" }],
   },
   {
     id: 3,
     orderNumber: "ORD-2024-003",
     status: "processing",
     date: "2024-01-22",
-    total: 149.98,
+    total: 182.66,
     items: [
-      { name: "Classic Cotton T-Shirt", quantity: 3, price: 24.99 },
-      { name: "Premium Denim Jeans", quantity: 1, price: 89.99 },
+      { name: "Classic Cotton T-Shirt", quantity: 3, price: 24.99, size: "M", color: "White" },
+      { name: "Women's Jeans", quantity: 1, price: 89.99, size: "30", color: "Blue" },
     ],
   },
 ];
@@ -86,6 +120,9 @@ const getStatusColor = (status: string) => {
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState("overview");
+  const [orderStatusFilter, setOrderStatusFilter] = useState("all");
+  const [historyOrders, setHistoryOrders] = useState<OrderHistoryEntry[]>([]);
+  const [selectedOrder, setSelectedOrder] = useState<OrderHistoryEntry | null>(null);
   const [profileAvatar, setProfileAvatar] = useState("/avatars/a1.png");
   const [avatarError, setAvatarError] = useState("");
   const [savedAddresses, setSavedAddresses] = useState<SavedDeliveryAddress[]>([]);
@@ -99,6 +136,9 @@ export default function DashboardPage() {
   const [paymentDraft, setPaymentDraft] = useState({ cardNumber: "", expiryDate: "", cvv: "", nameOnCard: "" });
   const profileImageInputRef = useRef<HTMLInputElement>(null);
   const { formatCurrency } = useCurrency();
+  const { addItem } = useCart();
+  const { addToast } = useToast();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const sectionCopy = {
     overview: {
@@ -123,6 +163,9 @@ export default function DashboardPage() {
     },
   } as const;
   const currentSection = sectionCopy[activeTab as keyof typeof sectionCopy];
+  const filteredHistoryOrders = orderStatusFilter === "all"
+    ? historyOrders
+    : historyOrders.filter((order) => order.status.toLowerCase() === orderStatusFilter);
 
   useEffect(() => {
     const requestedTab = searchParams.get("tab");
@@ -137,6 +180,89 @@ export default function DashboardPage() {
     setSavedAddresses(initializeSavedDeliveryAddresses());
     const methods = initializeSavedPaymentMethods();
     setSavedPaymentMethods(methods);
+
+    type StoredOrder = {
+      orderNumber?: string;
+      status?: string;
+      date?: string;
+      createdAt?: string;
+      total?: number;
+      items?: Array<{ productId?: number; variantId?: number; name?: string; quantity?: number; price?: number; unitPrice?: number; size?: string; color?: string; imageUrl?: string }>;
+      customerName?: string;
+      address?: string;
+      province?: string;
+      district?: string;
+      commune?: string;
+      phone?: string;
+      subtotal?: number;
+      deliveryCost?: number;
+      tax?: number;
+    };
+    let storedOrders: StoredOrder[] = [];
+    try {
+      const parsed: unknown = JSON.parse(window.localStorage.getItem(ORDER_HISTORY_STORAGE_KEY) || "[]");
+      if (Array.isArray(parsed)) storedOrders = parsed as StoredOrder[];
+    } catch {
+      storedOrders = [];
+    }
+    try {
+      const latestOrder = JSON.parse(window.localStorage.getItem("fashion-haven-last-order") || "null") as StoredOrder | null;
+      if (latestOrder?.orderNumber && !storedOrders.some((order) => order.orderNumber === latestOrder.orderNumber)) storedOrders.push(latestOrder);
+    } catch {
+      // Ignore an invalid legacy receipt and keep the saved order list.
+    }
+    const savedHistory = storedOrders
+      .filter((order): order is StoredOrder & { orderNumber: string } => Boolean(order.orderNumber && Array.isArray(order.items)))
+      .map((order): OrderHistoryEntry => ({
+        id: order.orderNumber,
+        orderNumber: order.orderNumber,
+        status: order.status || "processing",
+        date: order.createdAt || order.date || new Date().toISOString(),
+        total: Number(order.total) || 0,
+        items: (order.items || []).filter((item) => item.name).map((item) => ({
+          productId: item.productId,
+          variantId: item.variantId,
+          name: item.name || "Product",
+          quantity: Number(item.quantity) || 1,
+          price: Number(item.unitPrice ?? item.price) || 0,
+          size: item.size,
+          color: item.color,
+          imageUrl: item.imageUrl,
+        })),
+        customerName: order.customerName,
+        address: order.address,
+        province: order.province,
+        district: order.district,
+        commune: order.commune,
+        phone: order.phone,
+        subtotal: order.subtotal,
+        deliveryCost: order.deliveryCost,
+        tax: order.tax,
+      }));
+    const sampleHistory = mockOrders.map((order): OrderHistoryEntry => {
+      const items = order.items.map((item) => ({ name: item.name, quantity: item.quantity, price: item.price, size: item.size, color: item.color }));
+      const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      const deliveryCost = 4.5;
+      const tax = Number((subtotal * 0.08).toFixed(2));
+      return {
+        id: `sample-${order.id}`,
+        orderNumber: order.orderNumber,
+        status: order.status,
+        date: order.date,
+        total: Number((subtotal + deliveryCost + tax).toFixed(2)),
+        items,
+        customerName: "John Doe",
+        address: "#12, Street 294, near Independence Monument",
+        province: "Phnom Penh",
+        district: "Chamkar Mon",
+        commune: "Tonle Basak",
+        phone: "+855 12 345 678",
+        subtotal,
+        deliveryCost,
+        tax,
+      };
+    });
+    setHistoryOrders([...savedHistory.reverse(), ...sampleHistory]);
   }, []);
 
   useEffect(() => {
@@ -219,6 +345,45 @@ export default function DashboardPage() {
     setSavedDetailsError("");
   };
 
+  const reorderItems = (order: OrderHistoryEntry) => {
+    let restoredCount = 0;
+    for (const item of order.items) {
+      const product = (item.productId ? allProducts.find((candidate) => candidate.id === item.productId) : undefined)
+        ?? allProducts.find((candidate) => candidate.name.trim().toLowerCase() === item.name.trim().toLowerCase());
+      if (!product) continue;
+      const variant = (item.variantId ? product.variants.find((candidate) => candidate.id === item.variantId) : undefined)
+        ?? product.variants.find((candidate) => item.size && item.color && candidate.size.toLowerCase() === item.size.toLowerCase() && candidate.color.toLowerCase() === item.color.toLowerCase())
+        ?? product.variants.find((candidate) => item.size && candidate.size.toLowerCase() === item.size.toLowerCase())
+        ?? product.variants[0];
+      if (!variant) continue;
+      addItem(product, variant, item.quantity);
+      restoredCount += 1;
+    }
+    if (restoredCount > 0) {
+      addToast({ type: "success", title: "Items added to your bag", message: `${restoredCount} item${restoredCount === 1 ? " was" : "s were"} added from order ${order.orderNumber}.` });
+      router.push("/cart");
+      return;
+    }
+    addToast({ type: "error", title: "Items unavailable", message: "We could not match this order to products in the current collection." });
+  };
+
+  const downloadReceipt = (order: OrderHistoryEntry) => {
+    const htmlEntities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => htmlEntities[character] ?? character);
+    const itemRows = order.items.map((item) => `<tr><td>${escapeHtml(item.name)}${item.size || item.color ? `<small>${item.size ? `Size ${escapeHtml(item.size)}` : ""}${item.size && item.color ? " · " : ""}${item.color ? `Color ${escapeHtml(item.color)}` : ""}</small>` : ""}</td><td>${item.quantity}</td><td>${escapeHtml(formatCurrency(item.price))}</td><td>${escapeHtml(formatCurrency(item.price * item.quantity))}</td></tr>`).join("");
+    const deliveryAddress = [order.customerName, order.address, [order.commune, order.district, order.province].filter(Boolean).join(", "), order.phone].filter((value): value is string => Boolean(value)).map(escapeHtml).join("<br>");
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receipt ${escapeHtml(order.orderNumber)}</title><style>body{font-family:Arial,sans-serif;color:#071f2a;margin:0;padding:40px;background:#f5f5f4}.receipt{max-width:760px;margin:0 auto;background:#fff;padding:40px;border:1px solid #ddd}header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #ddd;padding-bottom:24px}h1{font-size:18px;letter-spacing:.12em;text-transform:uppercase;margin:0}h2{font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:#666;margin:0 0 8px}p{font-size:13px;line-height:1.6;margin:4px 0}table{width:100%;border-collapse:collapse;margin:28px 0}th,td{padding:12px 8px;text-align:right;border-bottom:1px solid #ddd;font-size:13px}th:first-child,td:first-child{text-align:left}th{font-size:11px;text-transform:uppercase;letter-spacing:.08em}small{display:block;color:#666;margin-top:4px}.section{border-top:1px solid #ddd;padding-top:18px;margin-top:18px}.totals{max-width:320px;margin:18px 0 0 auto}.total{font-weight:bold;border-top:2px double #071f2a;padding-top:12px;margin-top:12px}@media print{body{background:#fff;padding:0}.receipt{border:0}}</style></head><body><main class="receipt"><header><div><h1>Fashion Haven</h1><p>Order Receipt</p></div><div style="text-align:right"><h2>${escapeHtml(order.orderNumber)}</h2><p>${escapeHtml(new Date(order.date).toLocaleString())}</p><p>Status: ${escapeHtml(order.status)}</p></div></header><table><thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>${itemRows}</tbody></table>${deliveryAddress ? `<section class="section"><h2>Deliver to</h2><p>${deliveryAddress}</p></section>` : ""}<section class="totals"><p><span>Subtotal</span><span style="float:right">${escapeHtml(formatCurrency(order.subtotal ?? order.items.reduce((sum, item) => sum + item.price * item.quantity, 0)))}</span></p><p><span>Delivery</span><span style="float:right">${escapeHtml(order.deliveryCost ? formatCurrency(order.deliveryCost) : "Free")}</span></p>${order.tax !== undefined ? `<p><span>Tax</span><span style="float:right">${escapeHtml(formatCurrency(order.tax))}</span></p>` : ""}<p class="total"><span>Total paid</span><span style="float:right">${escapeHtml(formatCurrency(order.total))}</span></p></section></main></body></html>`;
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const downloadUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = `${order.orderNumber}-receipt.html`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+  };
+
 
   const setDefaultPaymentMethod = (id: string) => {
     const next = savedPaymentMethods.map((method) => ({ ...method, isDefault: method.id === id }));
@@ -260,9 +425,21 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
-      <div className="mb-8">
-        <h1 className="mb-2 text-2xl font-bold uppercase tracking-[1px] text-[#071F2A] sm:text-3xl">{currentSection.title}</h1>
-        <p className="text-muted-foreground">{currentSection.description}</p>
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="mb-2 text-2xl font-bold uppercase tracking-[1px] text-[#071F2A] sm:text-3xl">{currentSection.title}</h1>
+          <p className="text-muted-foreground">{currentSection.description}</p>
+        </div>
+        {activeTab === "orders" && <label className="relative block w-full text-xs font-medium uppercase tracking-wide text-gray-600 sm:w-auto">
+          <span className="sr-only">Filter order history by status</span>
+          <select value={orderStatusFilter} onChange={(event) => setOrderStatusFilter(event.target.value)} aria-label="Filter order history by status" className="h-10 w-full min-w-44 appearance-none border border-gray-300 bg-white py-0 pl-3 pr-9 text-xs font-semibold uppercase tracking-wide text-[#071F2A] outline-none hover:bg-gray-100 focus:border-[#071F2A] sm:w-48">
+            <option value="all">All orders</option>
+            <option value="processing">Processing</option>
+            <option value="shipped">Shipped</option>
+            <option value="delivered">Delivered</option>
+          </select>
+          <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#071F2A]" />
+        </label>}
       </div>
 
       <Tabs
@@ -356,7 +533,7 @@ export default function DashboardPage() {
 
         <TabsContent value="orders" className="space-y-6">
           <div className="space-y-4">
-                {mockOrders.map((order) => (
+                {filteredHistoryOrders.length > 0 ? filteredHistoryOrders.map((order) => (
                   <div key={order.id} className="border border-gray-200 p-5 sm:p-6">
                     <div className="flex items-center justify-between mb-4">
                       <div>
@@ -393,22 +570,20 @@ export default function DashboardPage() {
                     </div>
 
                     <div className="flex gap-2 mt-4">
-                      <Button variant="outline" size="sm" className="rounded-none border-[#071F2A]">
+                      <Button type="button" variant="outline" size="sm" onClick={() => setSelectedOrder(order)} className="rounded-none border-[#071F2A] bg-white text-[#071F2A] hover:bg-[#071F2A] hover:text-white">
                         View Details
                       </Button>
-                      {order.status === "delivered" && (
-                        <Button variant="outline" size="sm" className="rounded-none border-[#071F2A]">
-                          Reorder
-                        </Button>
-                      )}
+                      <Button type="button" size="sm" onClick={() => reorderItems(order)} className="rounded-none border border-[#071F2A] bg-[#071F2A] text-white hover:bg-white hover:text-[#071F2A]">
+                        <Redo2 className="mr-1.5 h-3.5 w-3.5" />Reorder
+                      </Button>
                       {order.status === "shipped" && (
-                        <Button variant="outline" size="sm" className="rounded-none border-[#071F2A]">
+                        <Button variant="outline" size="sm" className="rounded-none border-[#071F2A] bg-white text-[#071F2A] hover:bg-[#071F2A] hover:text-white">
                           Track Package
                         </Button>
                       )}
                     </div>
                   </div>
-                ))}
+                )) : <p className="border border-dashed border-gray-300 px-4 py-8 text-center text-sm text-gray-500">No orders with this status.</p>}
           </div>
         </TabsContent>
 
@@ -591,6 +766,59 @@ export default function DashboardPage() {
           </div>
         </TabsContent>
       </Tabs>
+      <Dialog open={Boolean(selectedOrder)} onOpenChange={(open) => { if (!open) setSelectedOrder(null); }}>
+        {selectedOrder && <DialogContent className="fixed left-1/2 top-1/2 z-[120] flex max-h-[calc(100dvh-5rem)] w-[calc(100vw-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col gap-0 overscroll-contain overflow-y-auto rounded-none border border-gray-300 bg-[#fffefb] p-0 shadow-2xl [&>button]:right-4 [&>button]:top-4 [&>button]:p-2 [&>button>svg]:h-6 [&>button>svg]:w-6 sm:w-[min(88vw,42rem)] md:top-10 md:bottom-10 md:h-[calc(100dvh-5rem)] md:max-h-none md:translate-y-0">
+          <DialogHeader className="mx-4 mt-4 space-y-0 border-b border-dashed border-gray-300 px-1 pb-4 pt-1 text-center sm:mx-8 sm:pb-5">
+            <p className="flex min-h-10 items-center self-start pr-12 text-xs font-semibold uppercase tracking-[0.16em] text-[#071F2A]">Fashion Haven</p>
+            <div className="mt-6 flex w-full flex-col items-center border border-gray-200 bg-gray-100 px-3 py-3">
+              <DialogTitle className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gray-500">Order Receipt</DialogTitle>
+              <DialogDescription className="mt-2 max-w-full text-balance text-xs">Order {selectedOrder.orderNumber} <span aria-hidden="true">·</span> Placed {new Date(selectedOrder.date).toLocaleString()}</DialogDescription>
+            </div>
+          </DialogHeader>
+          <div className="mx-5 my-4 border-b border-dashed border-gray-300 pb-3 sm:mx-8">
+            <div className="flex items-center justify-between text-xs">
+              <span className="uppercase tracking-[0.12em] text-gray-500">Order status</span>
+              <Badge className={`rounded-none uppercase tracking-wide ${getStatusColor(selectedOrder.status)}`}>{selectedOrder.status}</Badge>
+            </div>
+          </div>
+          {(selectedOrder.address || selectedOrder.customerName) && <div className="mx-5 mb-4 flex items-start justify-between gap-4 border-b border-dashed border-gray-300 pb-4 text-sm sm:mx-8">
+            <p className="shrink-0 text-left text-xs uppercase tracking-[0.12em] text-gray-500">Deliver to</p>
+            <p className="text-right leading-6 text-gray-700">{selectedOrder.customerName}<br />{selectedOrder.address}<br />{[selectedOrder.commune, selectedOrder.district, selectedOrder.province].filter(Boolean).join(", ")}{selectedOrder.phone ? <><br />{selectedOrder.phone}</> : null}</p>
+          </div>}
+          <div className="mx-4 sm:mx-8">
+            <div className="grid grid-cols-[minmax(0,1fr)_2rem_4rem_4rem] gap-1 border-b border-gray-300 px-2 py-2 text-[9px] font-semibold text-gray-600 sm:grid-cols-[minmax(0,1fr)_3rem_5rem_5rem] sm:gap-2 sm:px-3 sm:text-[10px]">
+              <span>Item</span><span className="text-center">Qty</span><span className="text-right">Unit Price</span><span className="text-right">Total</span>
+            </div>
+            {selectedOrder.items.map((item, index) => {
+              const product = item.productId
+                ? allProducts.find((candidate) => candidate.id === item.productId)
+                : allProducts.find((candidate) => candidate.name.trim().toLowerCase() === item.name.trim().toLowerCase());
+              const imageUrl = item.imageUrl || product?.images.find((image) => image.isPrimary)?.imageUrl || product?.images[0]?.imageUrl || (item.name.toLowerCase().includes("jean") ? "/products/women/womens-jeans.png" : "/placeholders/placeholder.svg?height=100&width=80");
+              return <div key={`${item.name}-${index}`} className="grid grid-cols-[minmax(0,1fr)_2rem_4rem_4rem] items-center gap-1 border-b border-gray-200 px-2 py-3 text-xs sm:grid-cols-[minmax(0,1fr)_3rem_5rem_5rem] sm:gap-2 sm:px-3">
+                <div className="flex min-w-0 items-center gap-2">
+                  <div className="group relative h-12 w-10 shrink-0 overflow-hidden border border-gray-200 bg-[#faf9f6] sm:h-14 sm:w-12">
+                    <Image src={imageUrl} alt={item.name} fill sizes="48px" className="object-cover transition-transform duration-300 ease-out group-hover:scale-110" />
+                  </div>
+                  <div className="min-w-0"><p className="break-words font-medium leading-snug text-[#071F2A]">{item.name}</p>{(item.size || item.color) && <p className="mt-1 text-[9px] leading-tight text-gray-500">{item.size ? `Size ${item.size}` : ""}{item.size && item.color ? " · " : ""}{item.color ? `Color ${item.color}` : ""}</p>}</div>
+                </div>
+                <span className="text-center tabular-nums text-gray-700">{item.quantity}</span>
+                <span className="text-right tabular-nums text-gray-700">{formatCurrency(item.price)}</span>
+                <span className="text-right font-medium tabular-nums text-[#071F2A]">{formatCurrency(item.price * item.quantity)}</span>
+              </div>;
+            })}
+          </div>
+          {selectedOrder.subtotal !== undefined && <div className="mx-5 mt-4 space-y-2 text-xs text-gray-600 sm:mx-8">
+            <div className="flex justify-between"><span>Subtotal</span><span>{formatCurrency(selectedOrder.subtotal)}</span></div>
+            <div className="flex justify-between"><span>Delivery</span><span>{selectedOrder.deliveryCost ? formatCurrency(selectedOrder.deliveryCost) : "Free"}</span></div>
+            {selectedOrder.tax !== undefined && <div className="flex justify-between"><span>Tax</span><span>{formatCurrency(selectedOrder.tax)}</span></div>}
+          </div>}
+          <div className="mx-5 mt-4 flex items-center justify-between border-t-2 border-double border-[#071F2A] pt-3 text-sm font-semibold uppercase tracking-wide text-[#071F2A] sm:mx-8"><span>Total paid</span><span>{formatCurrency(selectedOrder.total)}</span></div>
+          <div className={`grid gap-2 px-5 pb-5 pt-5 sm:px-8 ${selectedOrder.status === "delivered" ? "grid-cols-2" : "grid-cols-1"}`}>
+            {selectedOrder.status === "delivered" && <Button type="button" variant="outline" onClick={() => downloadReceipt(selectedOrder)} className="h-11 rounded-none border-[#071F2A] bg-white px-2 text-sm font-medium text-[#071F2A] hover:bg-[#071F2A] hover:text-white"><Download className="mr-1.5 h-3.5 w-3.5 shrink-0" />Download Receipt</Button>}
+            <Button type="button" onClick={() => reorderItems(selectedOrder)} className="h-11 rounded-none border border-[#071F2A] bg-[#071F2A] px-2 text-sm font-medium text-white hover:bg-white hover:text-[#071F2A]"><Redo2 className="mr-1.5 h-3.5 w-3.5 shrink-0" />Reorder</Button>
+          </div>
+        </DialogContent>}
+      </Dialog>
     </div>
   );
 }

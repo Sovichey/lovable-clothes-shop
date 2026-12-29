@@ -24,6 +24,7 @@ import { OrderSuccessModal } from "@/components/sections/order-success-modal";
 import {
   initializeSavedDeliveryAddresses,
   initializeSavedPaymentMethods,
+  ORDER_HISTORY_STORAGE_KEY,
   SAVED_PAYMENT_METHODS_STORAGE_KEY,
   type SavedDeliveryAddress,
 } from "@/lib/utils/saved-checkout";
@@ -373,10 +374,11 @@ export default function CheckoutPage() {
 
   const selectedProvince = cambodiaLocations.find((province) => province.id === formData.province);
   const selectedDistrict = selectedProvince?.district.find((district) => district.id === formData.district);
+  const selectedSavedAddress = savedDeliveryAddresses.find((address) => address.id === selectedSavedAddressId);
 
   useEffect(() => {
     if (!selectedSavedAddressId || cambodiaLocations.length === 0) return;
-    const savedAddress = savedDeliveryAddresses.find((address) => address.id === selectedSavedAddressId);
+    const savedAddress = selectedSavedAddress;
     if (!savedAddress) return;
     const province = findClosestLocation(cambodiaLocations, savedAddress.province);
     const district = province && findClosestLocation(province.district, savedAddress.district);
@@ -402,7 +404,10 @@ export default function CheckoutPage() {
         addToast({ type: "error", title: "Check your email", message: "Enter a valid email address to continue." });
         return;
       }
-      if (!formData.firstName.trim() || !formData.lastName.trim() || !formData.address.trim() || !formData.province || !formData.district || !formData.commune || !formData.phone.trim()) {
+      const hasDeliveryLocation = selectedSavedAddress
+        ? Boolean(selectedSavedAddress.province.trim() && selectedSavedAddress.district.trim() && selectedSavedAddress.commune.trim())
+        : Boolean(formData.province && formData.district && formData.commune);
+      if (!formData.firstName.trim() || !formData.lastName.trim() || !formData.address.trim() || !hasDeliveryLocation || !formData.phone.trim()) {
         addToast({ type: "error", title: "Complete your delivery details", message: "Add your name, phone, street address, province, district, and commune to continue." });
         return;
       }
@@ -436,9 +441,9 @@ export default function CheckoutPage() {
       email: formData.email,
       customerName: `${formData.firstName} ${formData.lastName}`.trim(),
       address: formData.address,
-      province: selectedProvince?.name.en ?? "",
-      district: selectedDistrict?.name.en ?? "",
-      commune: selectedDistrict?.commune.find((commune) => commune.id === formData.commune)?.name.en ?? "",
+      province: selectedSavedAddress?.province ?? selectedProvince?.name.en ?? "",
+      district: selectedSavedAddress?.district ?? selectedDistrict?.name.en ?? "",
+      commune: selectedSavedAddress?.commune ?? selectedDistrict?.commune.find((commune) => commune.id === formData.commune)?.name.en ?? "",
       phone: formData.phone,
       deliveryMethod,
       deliveryCost,
@@ -450,6 +455,8 @@ export default function CheckoutPage() {
         const unitPrice = item.product.salePrice || item.product.price;
         const primaryImage = item.product.images.find((img) => img.isPrimary) || item.product.images[0];
         return {
+          productId: item.productId,
+          variantId: item.variantId,
           name: item.product.name,
           quantity: item.quantity,
           size: item.variant.size,
@@ -466,6 +473,14 @@ export default function CheckoutPage() {
       total: finalTotal,
     };
     window.localStorage.setItem(ORDER_RECEIPT_STORAGE_KEY, JSON.stringify(receipt));
+    let savedOrders: typeof receipt[] = [];
+    try {
+      const parsedOrders: unknown = JSON.parse(window.localStorage.getItem(ORDER_HISTORY_STORAGE_KEY) || "[]");
+      if (Array.isArray(parsedOrders)) savedOrders = parsedOrders as typeof receipt[];
+    } catch {
+      savedOrders = [];
+    }
+    window.localStorage.setItem(ORDER_HISTORY_STORAGE_KEY, JSON.stringify([...savedOrders.filter((order) => order.orderNumber !== receipt.orderNumber), receipt]));
     window.localStorage.setItem(ORDER_SUCCESS_PENDING_KEY, "true");
     setOrderFinished(true);
     clearCart();
@@ -479,7 +494,7 @@ export default function CheckoutPage() {
   const today = getPhnomPenhCalendarDate();
   const standardArrival = `${formatDeliveryDate(addBusinessDays(today, 2))} – ${formatDeliveryDate(addBusinessDays(today, 3))}`;
   const expressArrival = formatDeliveryDate(addBusinessDays(today, 1));
-  const isPhnomPenh = formData.province === "12";
+  const isPhnomPenh = formData.province === "12" || normalizeLocationName(selectedSavedAddress?.province ?? "") === "phnompenh";
   const isSameDayAvailable = phnomPenhMinutes !== null && phnomPenhMinutes < 17 * 60;
   const sameDayArrival = `${formatPhnomPenhTimeAfter(120)}–${formatPhnomPenhTimeAfter(180)} today`;
   const deliveryCost = deliveryMethod === "same-day" && isPhnomPenh && isSameDayAvailable ? 4.5 : deliveryMethod === "express" ? 3 : total > 50 ? 0 : 1.5;
@@ -894,7 +909,7 @@ export default function CheckoutPage() {
                 <h2 className="border-b border-gray-200 pb-3 text-base font-semibold uppercase tracking-[1px]">Review Your Order</h2>
                 <div className="space-y-4 text-sm">
                   <div className="flex items-start justify-between gap-4"><div><p className="font-semibold text-[#071F2A]">Contact</p><p className="mt-1 text-gray-600">{formData.email}</p></div><button type="button" onClick={() => goToCheckoutStep(1, contactSectionRef)} className="inline-flex items-center gap-1.5 text-xs underline underline-offset-4"><PencilLine className="h-3 w-3" />Edit</button></div>
-                  <div className="border-t border-gray-200 pt-4"><div className="flex items-start justify-between gap-4"><div><p className="font-semibold text-[#071F2A]">Delivery address</p><p className="mt-1 text-gray-600">{formData.firstName} {formData.lastName}<br />{formData.address}<br />{selectedProvince?.name.en}, {selectedDistrict?.name.en}, {selectedDistrict?.commune.find((commune) => commune.id === formData.commune)?.name.en}<br />{formData.phone}</p></div><button type="button" onClick={() => goToCheckoutStep(1, addressSectionRef)} className="inline-flex items-center gap-1.5 text-xs underline underline-offset-4"><PencilLine className="h-3 w-3" />Edit</button></div></div>
+                  <div className="border-t border-gray-200 pt-4"><div className="flex items-start justify-between gap-4"><div><p className="font-semibold text-[#071F2A]">Delivery address</p><p className="mt-1 text-gray-600">{formData.firstName} {formData.lastName}<br />{formData.address}<br />{selectedSavedAddress?.commune ?? selectedDistrict?.commune.find((commune) => commune.id === formData.commune)?.name.en}, {selectedSavedAddress?.district ?? selectedDistrict?.name.en}, {selectedSavedAddress?.province ?? selectedProvince?.name.en}<br />{formData.phone}</p></div><button type="button" onClick={() => goToCheckoutStep(1, addressSectionRef)} className="inline-flex items-center gap-1.5 text-xs underline underline-offset-4"><PencilLine className="h-3 w-3" />Edit</button></div></div>
                   <div className="border-t border-gray-200 pt-4"><div className="flex items-start justify-between gap-4"><div className="min-w-0"><p className="font-semibold text-[#071F2A]">Delivery method</p><div className="mt-2 flex items-center gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-gray-300 text-[#071F2A]"><SelectedDeliveryIcon className="h-5 w-5" strokeWidth={1.7} /></span><p className="text-gray-600">{deliveryMethod === "standard" ? "Standard Delivery" : deliveryMethod === "express" ? "Express Delivery" : "Same-Day Delivery"} · {deliveryCost === 0 ? "Free" : formatCurrency(deliveryCost)}</p></div></div><button type="button" onClick={() => goToCheckoutStep(2, deliveryMethodSectionRef)} className="inline-flex shrink-0 items-center gap-1.5 text-xs underline underline-offset-4"><PencilLine className="h-3 w-3" />Edit</button></div></div>
                   <div className="border-t border-gray-200 pt-4"><div className="flex items-start justify-between gap-4"><div className="min-w-0"><p className="font-semibold text-[#071F2A]">Payment</p>{cardCount > 0 ? (() => {
                     const selectedMockCard = mockCards[currentCardIndex];
@@ -1019,7 +1034,7 @@ export default function CheckoutPage() {
       {showSavedAddressPicker && (
         <div className="fixed inset-0 z-[90] grid place-items-center bg-[#071F2A]/50 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowSavedAddressPicker(false); }}>
           <div role="dialog" aria-modal="true" aria-labelledby="saved-address-picker-title" className="max-h-[85vh] w-full max-w-lg overflow-y-auto border border-gray-200 bg-white p-5 shadow-2xl sm:p-6">
-            <div className="mb-4 border-b border-gray-200 pb-3"><h2 id="saved-address-picker-title" className="text-base font-semibold uppercase tracking-wide text-[#071F2A]">Choose a saved address</h2><p className="mt-1 text-xs text-gray-500">Select an address to fill the delivery form.</p></div>
+            <div className="mb-4 border-b border-gray-200 pb-3"><h2 id="saved-address-picker-title" className="text-base font-semibold uppercase tracking-wide text-[#071F2A]">Choose a saved address</h2><p className="mt-1 text-xs text-gray-500">Select the saved address to use for delivery.</p></div>
             <div className="space-y-2">
               {savedDeliveryAddresses.map((address) => <button key={address.id} type="button" onClick={() => { setSelectedSavedAddressId(address.id); setShowDeliveryAddressForm(false); setShowSavedAddressPicker(false); }} className={`flex w-full items-start justify-between gap-3 border p-4 text-left transition-colors ${selectedSavedAddressId === address.id ? "border-[#071F2A] bg-gray-50" : "border-gray-200 hover:border-gray-400"}`}>
                 <span className="min-w-0"><span className="flex items-center gap-2 text-sm font-semibold text-[#071F2A]"><MapPin className="h-4 w-4 shrink-0" />{address.label}{address.isDefault && <span className="border border-gray-300 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-gray-500">Default</span>}</span><span className="mt-2 block text-xs leading-5 text-gray-600">{address.firstName} {address.lastName}<br />{address.address}<br />{address.commune}, {address.district}, {address.province}<br />{address.phone}</span></span>
