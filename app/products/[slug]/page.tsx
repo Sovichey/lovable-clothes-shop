@@ -2,7 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, TouchEvent } from "react";
 import Image from "next/image";
 import {
@@ -40,8 +40,14 @@ export default function ProductDetailPage({
 }: {
   params: { slug: string };
 }) {
+  const product = allProducts.find((item) => item.slug === params.slug);
+  const primaryImageColor =
+    product?.images.find((image) => image.isPrimary)?.color ??
+    product?.images[0]?.color ??
+    product?.variants[0]?.color ??
+    "";
   const [selectedImage, setSelectedImage] = useState(0);
-  const [selectedColor, setSelectedColor] = useState("Black");
+  const [selectedColor, setSelectedColor] = useState(primaryImageColor);
   const [selectedSize, setSelectedSize] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [isReviewsOpen, setIsReviewsOpen] = useState(false);
@@ -50,6 +56,13 @@ export default function ProductDetailPage({
   const cartSheetCurrentDragY = useRef(0);
   const [cartSheetDragY, setCartSheetDragY] = useState(0);
   const [reportedReviews, setReportedReviews] = useState<string[]>([]);
+
+  useEffect(() => {
+    setSelectedImage(0);
+    setSelectedColor(primaryImageColor);
+    setSelectedSize("");
+    setQuantity(1);
+  }, [params.slug, primaryImageColor]);
 
   const { addItem } = useCart();
   const { addToast } = useToast();
@@ -74,7 +87,6 @@ export default function ProductDetailPage({
     cartSheetTouchStartY.current = null;
   };
 
-  const product = allProducts.find((p) => p.slug === params.slug);
   if (!product) {
     return <div className="p-8 text-center text-lg">Product not found</div>;
   }
@@ -299,6 +311,10 @@ export default function ProductDetailPage({
                     key={color}
                     onClick={() => {
                       setSelectedColor(color);
+                      const colorImageIndex = product.images.findIndex(
+                        (image) => image.color === color
+                      );
+                      if (colorImageIndex >= 0) setSelectedImage(colorImageIndex);
                       setSelectedSize("");
                       setQuantity(1);
                     }}
@@ -314,7 +330,7 @@ export default function ProductDetailPage({
                     <span
                       className="h-8 w-8 rounded-full border border-gray-300"
                       style={{
-                        backgroundColor: colorVariant?.colorHex || "#ccc",
+                        background: colorVariant?.colorHex || "#ccc",
                       }}
                     />
                     <span

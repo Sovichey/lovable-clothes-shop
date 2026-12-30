@@ -156,7 +156,7 @@ export function ProductCard({ product, equalHeight = false }: ProductCardProps) 
                 <div
                   key={index}
                   className="w-5 h-5 rounded-full border border-gray-400"
-                  style={{ backgroundColor: colorHex || "#ccc" }}
+                  style={{ background: colorHex || "#ccc" }}
                 />
               ))}
             {[...new Set(product.variants.map((v) => v.colorHex))].length >

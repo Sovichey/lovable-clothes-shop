@@ -625,9 +625,7 @@ export function Header() {
                 {isAccountExpanded && (
                   <div id="mobile-account-links" className="flex flex-col border-t border-gray-100 bg-gray-50 px-3">
                     <Link href="/dashboard?tab=overview" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 hover:text-[#071F2A]">Overview</Link>
-                    <p className="pb-1 pt-4 text-[10px] font-semibold uppercase tracking-[1.5px] text-gray-500">My Shop</p>
                     <Link href="/dashboard?tab=orders" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 hover:text-[#071F2A]">Order history</Link>
-                    <p className="pb-1 pt-4 text-[10px] font-semibold uppercase tracking-[1.5px] text-gray-500">Settings</p>
                     <Link href="/dashboard?tab=saved-details" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 hover:text-[#071F2A]">Saved Details</Link>
                     <Link href="/dashboard?tab=settings" onClick={() => closeMobileMenu()} className="py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 hover:text-[#071F2A]">Account Settings</Link>
                   </div>
@@ -659,7 +657,7 @@ export function Header() {
                       <ChevronDown className="h-4 w-4 shrink-0" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="w-[calc(100vw-2rem)] max-w-sm">
+                  <DropdownMenuContent align="start" className="z-[130] w-[calc(100vw-2rem)] max-w-sm">
                     <DropdownMenuLabel>Country / Language</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuRadioGroup
@@ -695,7 +693,7 @@ export function Header() {
                       <ChevronDown className="h-4 w-4 shrink-0" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="w-[calc(100vw-2rem)] max-w-sm">
+                  <DropdownMenuContent align="start" className="z-[130] w-[calc(100vw-2rem)] max-w-sm">
                     <DropdownMenuLabel>Currency</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuRadioGroup

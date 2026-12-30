@@ -118,7 +118,7 @@ export default function DiscountsPage() {
             </p>
             <span className="h-px w-4 bg-white/70 sm:w-8" />
           </div>
-          <h1 className="text-4xl font-bold uppercase leading-[0.9] tracking-[1px] sm:text-6xl lg:text-7xl">
+          <h1 className="text-5xl font-bold uppercase leading-[0.9] tracking-[1px] sm:text-6xl lg:text-7xl">
             Sale
           </h1>
           <p className="mt-3 text-[10px] font-semibold uppercase tracking-[2px] sm:mt-5 sm:text-sm">

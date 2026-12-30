@@ -75,9 +75,9 @@ export function ProductFilterChips({
             type="button"
             onClick={chip.remove}
             aria-label={"Remove " + chip.label + " filter"}
-            className="inline-flex h-5 w-5 items-center justify-center text-[#071F2A] transition-colors hover:text-gray-500"
+            className="inline-flex h-7 w-7 items-center justify-center text-[#071F2A] transition-colors hover:text-gray-500"
           >
-            <X aria-hidden="true" className="h-4 w-4" />
+            <X aria-hidden="true" className="h-6 w-6" />
           </button>
         </div>
       ))}

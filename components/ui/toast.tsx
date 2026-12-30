@@ -101,7 +101,7 @@ function ToastItem({ toast, removeToast }: { toast: Toast; removeToast: (id: str
           <p className="text-sm">{toast.message}</p>
         </div>
         <Button variant="ghost" size="icon" aria-label="Dismiss notification" className="ml-2 h-6 w-6" onClick={dismiss}>
-          <X className="h-4 w-4" />
+          <X className="h-6 w-6" />
         </Button>
       </div>
     </div>

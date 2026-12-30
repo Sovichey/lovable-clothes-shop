@@ -42,6 +42,7 @@ export interface ProductImage {
   productId: number
   imageUrl: string
   altText?: string
+  color?: string
   sortOrder: number
   isPrimary: boolean
 }

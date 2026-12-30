@@ -135,10 +135,10 @@ export function HeroSection() {
             </div>
             <h1 aria-live="polite" className="max-w-full break-words text-[clamp(2.5rem,6.8vw,6.75rem)] font-semibold uppercase leading-[0.95] tracking-[-0.045em] drop-shadow-[0_3px_20px_rgba(0,0,0,0.35)]">
               <span className={`flex flex-col items-center gap-2 transition-[opacity,transform] duration-500 ease-in-out motion-reduce:transition-none sm:gap-3 ${titleVisible ? "scale-100 opacity-100" : "scale-[0.98] opacity-0"}`}>
-                <span className="font-didot text-[clamp(2.75rem,7vw,6.75rem)] font-normal italic uppercase leading-[0.95] tracking-[-0.045em]">
+                <span className="font-didot text-[clamp(3rem,10vw,6.75rem)] font-normal italic uppercase leading-[0.95] tracking-[-0.045em]">
                   {heroTitles[titleIndex][0]}
                 </span>
-                <span className="text-[clamp(1.25rem,3vw,2.5rem)] font-medium lowercase leading-tight tracking-[0.04em]">
+                <span className="text-[clamp(1.5rem,4vw,2.5rem)] font-medium lowercase leading-tight tracking-[0.04em]">
                   {heroTitles[titleIndex][1]}
                 </span>
               </span>
