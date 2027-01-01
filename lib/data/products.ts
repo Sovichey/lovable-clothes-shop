@@ -552,7 +552,7 @@ export const allProducts: Product[] = [
         productId: 11,
         size: "S",
         color: "Pink Floral",
-        colorHex: "linear-gradient(135deg, #f9fafb 45%, #f9a8d4 45%, #f9a8d4 70%, #f9fafb 70%)",
+        colorHex: "linear-gradient(135deg, #f9fafb 50%, #f9a8d4 50%)",
         stockQuantity: 8,
         additionalPrice: 0,
         skuVariant: "DRS001-S-PFL",

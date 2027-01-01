@@ -569,15 +569,15 @@ export default function DashboardPage() {
                       ))}
                     </div>
 
-                    <div className="flex gap-2 mt-4">
-                      <Button type="button" variant="outline" size="sm" onClick={() => setSelectedOrder(order)} className="rounded-none border-[#071F2A] bg-white text-[#071F2A] hover:bg-[#071F2A] hover:text-white">
+                    <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                      <Button type="button" variant="outline" size="sm" onClick={() => setSelectedOrder(order)} className="w-full min-w-0 justify-center whitespace-nowrap rounded-none border-[#071F2A] bg-white text-[#071F2A] hover:bg-[#071F2A] hover:text-white sm:w-auto">
                         View Details
                       </Button>
-                      <Button type="button" size="sm" onClick={() => reorderItems(order)} className="rounded-none border border-[#071F2A] bg-[#071F2A] text-white hover:bg-white hover:text-[#071F2A]">
+                      <Button type="button" size="sm" onClick={() => reorderItems(order)} className="w-full min-w-0 justify-center whitespace-nowrap rounded-none border border-[#071F2A] bg-[#071F2A] text-white hover:bg-white hover:text-[#071F2A] sm:w-auto">
                         <Redo2 className="mr-1.5 h-3.5 w-3.5" />Reorder
                       </Button>
                       {order.status === "shipped" && (
-                        <Button variant="outline" size="sm" className="rounded-none border-[#071F2A] bg-white text-[#071F2A] hover:bg-[#071F2A] hover:text-white">
+                        <Button type="button" variant="outline" size="sm" className="col-span-2 w-full min-w-0 justify-center whitespace-nowrap rounded-none border-[#071F2A] bg-white text-[#071F2A] hover:bg-[#071F2A] hover:text-white sm:col-span-1 sm:w-auto">
                           Track Package
                         </Button>
                       )}
@@ -608,7 +608,7 @@ export default function DashboardPage() {
           <section className="border border-gray-200 bg-white">
             <div className="grid grid-cols-1 items-start gap-3 border-b border-gray-200 p-5 sm:grid-cols-[minmax(0,1fr)_190px] sm:px-6">
               <div className="min-w-0"><h2 className="text-sm font-semibold uppercase tracking-wide text-[#071F2A]">Delivery Addresses</h2><p className="mt-1 text-xs text-gray-500">Choose a saved address during checkout.</p></div>
-              <Button type="button" onClick={() => { setAddressDraft({ label: "", firstName: "", lastName: "", address: "", province: "", district: "", commune: "", postalCode: "", phone: "" }); setEditingAddressId(null); setShowAddressForm(true); setShowPaymentForm(false); setSavedDetailsError(""); }} className="h-10 w-full shrink-0 justify-center whitespace-nowrap rounded-none bg-[#071F2A] px-3 text-[10px] font-semibold uppercase tracking-wide text-white hover:bg-[#0d3545] sm:w-[190px]"><Plus className="h-4 w-4" />Add Address</Button>
+              <Button type="button" onClick={() => { setAddressDraft({ label: "", firstName: "", lastName: "", address: "", province: "", district: "", commune: "", postalCode: "", phone: "" }); setEditingAddressId(null); setShowAddressForm(true); setShowPaymentForm(false); setSavedDetailsError(""); }} className="h-10 w-full shrink-0 justify-center whitespace-nowrap rounded-none border border-[#071F2A] bg-[#071F2A] px-3 text-[10px] font-semibold uppercase tracking-wide text-white transition-colors hover:!bg-white hover:!text-[#071F2A] sm:w-[190px]"><Plus className="h-4 w-4" />Add Address</Button>
             </div>
             <div className="flex flex-col gap-3 p-5 sm:p-6">
               {savedAddresses.length > 0 && <p style={{ order: editingAddressId ? 1 : 2 }} className="text-[10px] font-semibold uppercase tracking-[1.2px] text-gray-500">Saved addresses · {savedAddresses.length}</p>}
@@ -630,7 +630,7 @@ export default function DashboardPage() {
                   <input aria-label="Commune or sangkat" placeholder="Commune / Sangkat *" value={addressDraft.commune} onChange={(event) => setAddressDraft({ ...addressDraft, commune: event.target.value })} className="h-11 rounded-none border border-gray-300 bg-white px-3 text-sm outline-none focus:border-[#071F2A]" />
                   <input aria-label="Postal code optional" placeholder="Postal code (optional)" value={addressDraft.postalCode} onChange={(event) => setAddressDraft({ ...addressDraft, postalCode: event.target.value })} className="h-11 rounded-none border border-gray-300 bg-white px-3 text-sm outline-none focus:border-[#071F2A]" />
                 </div>
-                <div className="flex gap-2"><Button type="button" onClick={saveAddress} className="h-10 rounded-none bg-[#071F2A] px-5 text-xs font-semibold uppercase tracking-wide text-white">{editingAddressId ? "Update Address" : "Save Address"}</Button><Button type="button" variant="outline" onClick={() => { setShowAddressForm(false); setEditingAddressId(null); setSavedDetailsError(""); }} className="h-10 rounded-none border-gray-300 px-5 text-xs font-semibold uppercase tracking-wide">Cancel</Button></div>
+                <div className="flex gap-2"><Button type="button" onClick={saveAddress} className="h-10 rounded-none border border-[#071F2A] bg-[#071F2A] px-5 text-xs font-semibold uppercase tracking-wide text-white transition-colors hover:!bg-white hover:!text-[#071F2A]">{editingAddressId ? "Update Address" : "Save Address"}</Button><Button type="button" variant="outline" onClick={() => { setShowAddressForm(false); setEditingAddressId(null); setSavedDetailsError(""); }} className="h-10 rounded-none border-[#071F2A] bg-white px-5 text-xs font-semibold uppercase tracking-wide text-[#071F2A] transition-colors hover:bg-[#071F2A] hover:text-white">Cancel</Button></div>
               </div>}
             </div>
           </section>
@@ -638,7 +638,7 @@ export default function DashboardPage() {
           <section className="border border-gray-200 bg-white">
             <div className="grid grid-cols-1 items-start gap-3 border-b border-gray-200 p-5 sm:grid-cols-[minmax(0,1fr)_190px] sm:px-6">
               <div className="min-w-0 flex-1"><h2 className="text-sm font-semibold uppercase tracking-wide text-[#071F2A]">Payment Methods</h2><p className="mt-1 max-w-[230px] text-xs text-gray-500">Only the card brand and last four digits are saved.</p></div>
-              <Button type="button" onClick={() => { setPaymentDraft({ cardNumber: "", expiryDate: "", cvv: "", nameOnCard: "" }); setShowPaymentForm(true); setShowAddressForm(false); setSavedDetailsError(""); }} className="h-10 w-full shrink-0 justify-center whitespace-nowrap rounded-none bg-[#071F2A] px-3 text-[10px] font-semibold uppercase tracking-wide text-white hover:bg-[#0d3545] sm:w-[190px]"><Plus className="h-4 w-4" />Add Payment Method</Button>
+              <Button type="button" onClick={() => { setPaymentDraft({ cardNumber: "", expiryDate: "", cvv: "", nameOnCard: "" }); setShowPaymentForm(true); setShowAddressForm(false); setSavedDetailsError(""); }} className="h-10 w-full shrink-0 justify-center whitespace-nowrap rounded-none border border-[#071F2A] bg-[#071F2A] px-3 text-[10px] font-semibold uppercase tracking-wide text-white transition-colors hover:!bg-white hover:!text-[#071F2A] sm:w-[190px]"><Plus className="h-4 w-4" />Add Payment Method</Button>
             </div>
             <div className="flex flex-col gap-3 p-5 sm:p-6">
               {savedPaymentMethods.length > 0 && <p className="order-2 text-[10px] font-semibold uppercase tracking-[1.2px] text-gray-500">Saved methods · {savedPaymentMethods.length}</p>}
@@ -656,7 +656,7 @@ export default function DashboardPage() {
                   <input aria-label="Name on card" placeholder="Name on card *" value={paymentDraft.nameOnCard} onChange={(event) => setPaymentDraft({ ...paymentDraft, nameOnCard: event.target.value })} className="h-11 rounded-none border border-gray-300 bg-white px-3 text-sm outline-none focus:border-[#071F2A] sm:col-span-2" />
                 </div>
                 <p className="text-[11px] leading-5 text-gray-500">The card number and CVV are used only while saving, then discarded. CVV is never saved.</p>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2"><Button type="button" onClick={savePaymentMethod} className="h-10 w-full rounded-none bg-[#071F2A] px-3 text-xs font-semibold uppercase tracking-wide text-white">Save Payment Method</Button><Button type="button" variant="outline" onClick={() => { setShowPaymentForm(false); setPaymentDraft({ cardNumber: "", expiryDate: "", cvv: "", nameOnCard: "" }); setSavedDetailsError(""); }} className="h-10 w-full rounded-none border-gray-300 px-3 text-xs font-semibold uppercase tracking-wide">Cancel</Button></div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2"><Button type="button" onClick={savePaymentMethod} className="h-10 w-full rounded-none border border-[#071F2A] bg-[#071F2A] px-3 text-xs font-semibold uppercase tracking-wide text-white transition-colors hover:!bg-white hover:!text-[#071F2A]">Save Payment Method</Button><Button type="button" variant="outline" onClick={() => { setShowPaymentForm(false); setPaymentDraft({ cardNumber: "", expiryDate: "", cvv: "", nameOnCard: "" }); setSavedDetailsError(""); }} className="h-10 w-full rounded-none border-[#071F2A] bg-white px-3 text-xs font-semibold uppercase tracking-wide text-[#071F2A] transition-colors hover:bg-[#071F2A] hover:text-white">Cancel</Button></div>
               </div>}
             </div>
           </section>

@@ -498,11 +498,11 @@ export function Header() {
               <Button
                 asChild
                 variant="outline"
-                className="relative h-10 rounded-none border border-[#071F2A] bg-white px-3 text-xs font-semibold uppercase tracking-[0.6px] text-[#071F2A] hover:bg-gray-50"
+                className="group relative h-10 rounded-none border border-[#071F2A] bg-white px-3 text-xs font-semibold uppercase tracking-[0.6px] text-[#071F2A] transition-colors hover:!bg-[#071F2A] hover:!text-white"
               >
                 <Link href="/cart" aria-label={`My Cart, ${itemCount} items`}>
                   <span>My Cart</span>
-                  <ShoppingBag className="h-5 w-5 fill-none stroke-[#071F2A]" strokeWidth={1.7} />
+                  <ShoppingBag className="h-5 w-5 fill-none stroke-[#071F2A] transition-colors group-hover:stroke-white" strokeWidth={1.7} />
                   {itemCount > 0 && (
                     <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#071F2A] px-1 text-[10px] text-white">
                       {itemCount}
