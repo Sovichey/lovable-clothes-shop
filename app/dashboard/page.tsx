@@ -155,7 +155,7 @@ export default function DashboardPage() {
     },
     settings: {
       title: "Account Settings",
-      description: "Manage your profile and account preferences",
+      description: "Profile and security",
     },
     "saved-details": {
       title: "Saved Details",
@@ -368,16 +368,140 @@ export default function DashboardPage() {
   };
 
   const downloadReceipt = (order: OrderHistoryEntry) => {
-    const htmlEntities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-    const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => htmlEntities[character] ?? character);
-    const itemRows = order.items.map((item) => `<tr><td>${escapeHtml(item.name)}${item.size || item.color ? `<small>${item.size ? `Size ${escapeHtml(item.size)}` : ""}${item.size && item.color ? " · " : ""}${item.color ? `Color ${escapeHtml(item.color)}` : ""}</small>` : ""}</td><td>${item.quantity}</td><td>${escapeHtml(formatCurrency(item.price))}</td><td>${escapeHtml(formatCurrency(item.price * item.quantity))}</td></tr>`).join("");
-    const deliveryAddress = [order.customerName, order.address, [order.commune, order.district, order.province].filter(Boolean).join(", "), order.phone].filter((value): value is string => Boolean(value)).map(escapeHtml).join("<br>");
-    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receipt ${escapeHtml(order.orderNumber)}</title><style>body{font-family:Arial,sans-serif;color:#071f2a;margin:0;padding:40px;background:#f5f5f4}.receipt{max-width:760px;margin:0 auto;background:#fff;padding:40px;border:1px solid #ddd}header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #ddd;padding-bottom:24px}h1{font-size:18px;letter-spacing:.12em;text-transform:uppercase;margin:0}h2{font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:#666;margin:0 0 8px}p{font-size:13px;line-height:1.6;margin:4px 0}table{width:100%;border-collapse:collapse;margin:28px 0}th,td{padding:12px 8px;text-align:right;border-bottom:1px solid #ddd;font-size:13px}th:first-child,td:first-child{text-align:left}th{font-size:11px;text-transform:uppercase;letter-spacing:.08em}small{display:block;color:#666;margin-top:4px}.section{border-top:1px solid #ddd;padding-top:18px;margin-top:18px}.totals{max-width:320px;margin:18px 0 0 auto}.total{font-weight:bold;border-top:2px double #071f2a;padding-top:12px;margin-top:12px}@media print{body{background:#fff;padding:0}.receipt{border:0}}</style></head><body><main class="receipt"><header><div><h1>Fashion Haven</h1><p>Order Receipt</p></div><div style="text-align:right"><h2>${escapeHtml(order.orderNumber)}</h2><p>${escapeHtml(new Date(order.date).toLocaleString())}</p><p>Status: ${escapeHtml(order.status)}</p></div></header><table><thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>${itemRows}</tbody></table>${deliveryAddress ? `<section class="section"><h2>Deliver to</h2><p>${deliveryAddress}</p></section>` : ""}<section class="totals"><p><span>Subtotal</span><span style="float:right">${escapeHtml(formatCurrency(order.subtotal ?? order.items.reduce((sum, item) => sum + item.price * item.quantity, 0)))}</span></p><p><span>Delivery</span><span style="float:right">${escapeHtml(order.deliveryCost ? formatCurrency(order.deliveryCost) : "Free")}</span></p>${order.tax !== undefined ? `<p><span>Tax</span><span style="float:right">${escapeHtml(formatCurrency(order.tax))}</span></p>` : ""}<p class="total"><span>Total paid</span><span style="float:right">${escapeHtml(formatCurrency(order.total))}</span></p></section></main></body></html>`;
-    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const pageWidth = 595;
+    const pageHeight = 842;
+    const navy = "0.027 0.122 0.165";
+    const gray = "0.38 0.42 0.47";
+    const lightGray = "0.94 0.96 0.97";
+    const pdfText = (value: string) => value
+      .replace(/\u17db/g, "KHR ")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^\x20-\x7e]/g, "?")
+      .replace(/[\\()]/g, "\\$&");
+    const commands: string[] = [];
+    const text = (value: string, x: number, y: number, size = 10, bold = false, color = navy) => {
+      commands.push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${color} rg 1 0 0 1 ${x} ${y} Tm (${pdfText(value)}) Tj ET`);
+    };
+    const textRight = (value: string, rightX: number, y: number, size = 10, bold = false, color = navy) => {
+      const estimatedWidth = pdfText(value).length * size * 0.54;
+      text(value, rightX - estimatedWidth, y, size, bold, color);
+    };
+    const line = (x1: number, y1: number, x2: number, y2: number, color = "0.82 0.85 0.87", width = 0.8) => {
+      commands.push(`${color} RG ${width} w ${x1} ${y1} m ${x2} ${y2} l S`);
+    };
+    const rect = (x: number, y: number, width: number, height: number, color: string) => {
+      commands.push(`${color} rg ${x} ${y} ${width} ${height} re f`);
+    };
+    const short = (value: string, limit: number) => value.length > limit ? `${value.slice(0, limit - 1)}...` : value;
+    const wrap = (value: string, limit: number) => {
+      const lines: string[] = [];
+      let current = "";
+      for (const word of value.split(/\s+/).filter(Boolean)) {
+        const next = current ? `${current} ${word}` : word;
+        if (next.length > limit && current) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = next;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    };
+    const date = new Date(order.date).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    const addressLines = wrap(order.address || "Online order", 34).slice(0, 2);
+    const locationLine = [order.commune, order.district, order.province].filter(Boolean).join(", ");
+    const itemSubtotal = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const subtotal = order.subtotal ?? itemSubtotal;
+    const deliveryCost = order.deliveryCost ?? Math.max(0, order.total - subtotal - (order.tax ?? 0));
+
+    rect(0, 0, pageWidth, pageHeight, "1 1 1");
+    rect(0, 828, pageWidth, 14, navy);
+    text("FASHION HAVEN", 52, 783, 25, true);
+    text("ORDER RECEIPT", 53, 760, 10, true, gray);
+    text("RECEIPT", 410, 779, 22, true);
+    line(52, 744, 543, 744, navy, 1.3);
+
+    text("BILLED TO", 52, 709, 10, true, gray);
+    text(short(order.customerName || "Fashion Haven customer", 34), 52, 690, 11, true);
+    addressLines.forEach((addressLine, index) => text(addressLine, 52, 673 - index * 14, 9, false, gray));
+    if (locationLine) text(short(locationLine, 38), 52, addressLines.length > 1 ? 645 : 659, 9, false, gray);
+    text("RECEIPT NUMBER", 248, 709, 10, true, gray);
+    text(short(order.orderNumber, 24), 248, 690, 11, true);
+    text("ORDER STATUS", 423, 709, 10, true, gray);
+    text(short(order.status.toUpperCase(), 18), 423, 690, 11, true);
+    text("DATE", 423, 666, 10, true, gray);
+    text(short(date, 22), 423, 648, 10, false, gray);
+
+    rect(52, 601, 491, 32, lightGray);
+    text("ITEM", 62, 612, 10, true);
+    text("QTY", 357, 612, 10, true);
+    text("UNIT PRICE", 410, 612, 10, true);
+    text("TOTAL", 500, 612, 10, true);
+    line(52, 601, 543, 601, "0.75 0.79 0.82", 0.9);
+
+    let rowY = 572;
+    for (const item of order.items) {
+      text(short(item.name, 46), 62, rowY, 11, false, navy);
+      const options = [item.size ? `Size ${item.size}` : "", item.color ? `Color ${item.color}` : ""].filter(Boolean).join("  |  ");
+      if (options) text(short(options, 50), 62, rowY - 15, 9, false, gray);
+      text(String(item.quantity), 365, rowY, 10, false, gray);
+      textRight(short(formatCurrency(item.price), 14), 477, rowY, 10, false, gray);
+      textRight(short(formatCurrency(item.price * item.quantity), 14), 531, rowY, 10, false, gray);
+      rowY -= options ? 41 : 34;
+      line(52, rowY + 13, 543, rowY + 13, "0.89 0.90 0.91", 0.5);
+    }
+
+    const totalTop = rowY - 18;
+    const totalsX = 348;
+    const panelBottom = totalTop - (order.tax !== undefined ? 130 : 110);
+    rect(330, panelBottom, 213, totalTop - panelBottom + 12, lightGray);
+    text("Subtotal", totalsX, totalTop - 20, 10, true, gray);
+    textRight(short(formatCurrency(subtotal), 18), 531, totalTop - 20, 10, false, gray);
+    text("Delivery", totalsX, totalTop - 42, 10, true, gray);
+    textRight(deliveryCost === 0 ? "Free" : short(formatCurrency(deliveryCost), 18), 531, totalTop - 42, 10, false, gray);
+    let totalY = totalTop - 64;
+    if (order.tax !== undefined) {
+      text("Tax", totalsX, totalY, 10, true, gray);
+      textRight(short(formatCurrency(order.tax), 18), 531, totalY, 10, false, gray);
+      totalY -= 22;
+    }
+    line(totalsX, totalY - 5, 531, totalY - 5, navy, 1.1);
+    text("TOTAL PAID", totalsX, totalY - 26, 11, true);
+    textRight(short(formatCurrency(order.total), 18), 531, totalY - 26, 11, true);
+
+    line(52, 115, 543, 115, "0.82 0.85 0.87", 0.8);
+    text("FASHION HAVEN", 52, 91, 10, true);
+    text("Thank you for your order.", 52, 73, 10, false, gray);
+    if (order.phone) textRight(short(order.phone, 28), 543, 91, 9, false, gray);
+
+    const stream = commands.join("\n");
+    const objects = [
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>",
+      `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+    ];
+    let pdf = "%PDF-1.4\n";
+    const offsets = [0];
+    objects.forEach((object, index) => {
+      offsets.push(pdf.length);
+      pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
+    });
+    const xrefOffset = pdf.length;
+    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+    for (let index = 1; index < offsets.length; index += 1) {
+      pdf += `${String(offsets[index]).padStart(10, "0")} 00000 n \n`;
+    }
+    pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+    const blob = new Blob([pdf], { type: "application/pdf" });
     const downloadUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = downloadUrl;
-    link.download = `${order.orderNumber}-receipt.html`;
+    link.download = `${order.orderNumber.replace(/[^a-zA-Z0-9-_]/g, "-")}-receipt.pdf`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -664,14 +788,14 @@ export default function DashboardPage() {
         </TabsContent>
 
         <TabsContent value="settings" className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card className="rounded-none border-gray-200 shadow-none">
-              <CardHeader>
-                <CardTitle>Personal Information</CardTitle>
-                <CardDescription>Update your account details</CardDescription>
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.4fr_0.8fr]">
+            <Card className="rounded-none border-gray-200 bg-white shadow-sm">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b border-gray-200 px-5 py-4">
+                <CardTitle className="text-sm font-semibold uppercase tracking-[1.2px] text-[#071F2A]">Personal information</CardTitle>
+                <Button size="sm" className="h-9 rounded-none bg-[#071F2A] px-4 text-xs font-semibold uppercase tracking-wide text-white hover:bg-[#0d3545]">Edit details</Button>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center gap-4 border-b border-gray-200 pb-4">
+              <CardContent className="space-y-5 p-5">
+                <div className="flex items-center gap-4 border border-gray-200 bg-gray-50 p-4">
                   <Image
                     src={profileAvatar}
                     alt="Your profile photo"
@@ -681,9 +805,8 @@ export default function DashboardPage() {
                     className="h-16 w-16 rounded-full border border-gray-200 object-cover object-top"
                   />
                   <div className="min-w-0">
-                    <p className="text-sm font-medium">Profile photo</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Choose an image up to 1 MB.</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#071F2A]">Profile photo</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
                       <input
                         ref={profileImageInputRef}
                         type="file"
@@ -695,7 +818,7 @@ export default function DashboardPage() {
                       <Button
                         type="button"
                         size="sm"
-                        className="rounded-none bg-[#071F2A] text-white hover:bg-[#071F2A]/90"
+                        className="h-8 rounded-none bg-[#071F2A] px-3 text-[10px] font-semibold uppercase tracking-wide text-white hover:bg-[#071F2A]/90"
                         onClick={() => profileImageInputRef.current?.click()}
                       >
                         Change photo
@@ -704,7 +827,7 @@ export default function DashboardPage() {
                         type="button"
                         size="sm"
                         variant="outline"
-                        className="rounded-none border-[#071F2A] text-[#071F2A]"
+                        className="h-8 rounded-none border-gray-300 px-3 text-[10px] font-semibold uppercase tracking-wide text-[#071F2A]"
                         onClick={resetProfileImage}
                       >
                         Reset
@@ -713,54 +836,44 @@ export default function DashboardPage() {
                     {avatarError && <p className="mt-2 text-xs text-red-600">{avatarError}</p>}
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-sm font-medium">First Name</label>
-                    <p className="text-sm text-muted-foreground">
-                      {mockUser.firstName}
-                    </p>
+                <dl className="grid gap-x-6 sm:grid-cols-2">
+                  <div className="border-b border-gray-200 py-3">
+                    <dt className="text-[10px] font-semibold uppercase tracking-[1px] text-gray-500">First name</dt>
+                    <dd className="mt-1 text-sm font-medium text-[#071F2A]">{mockUser.firstName}</dd>
                   </div>
-                  <div>
-                    <label className="text-sm font-medium">Last Name</label>
-                    <p className="text-sm text-muted-foreground">
-                      {mockUser.lastName}
-                    </p>
+                  <div className="border-b border-gray-200 py-3">
+                    <dt className="text-[10px] font-semibold uppercase tracking-[1px] text-gray-500">Last name</dt>
+                    <dd className="mt-1 text-sm font-medium text-[#071F2A]">{mockUser.lastName}</dd>
                   </div>
-                </div>
-                <div>
-                  <label className="text-sm font-medium">Email</label>
-                  <p className="text-sm text-muted-foreground">
-                    {mockUser.email}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium">Phone</label>
-                  <p className="text-sm text-muted-foreground">
-                    {mockUser.phone}
-                  </p>
-                </div>
-                <Button className="rounded-none bg-[#071F2A] text-white hover:bg-[#0d3545]">Edit Information</Button>
+                  <div className="border-b border-gray-200 py-3">
+                    <dt className="text-[10px] font-semibold uppercase tracking-[1px] text-gray-500">Email</dt>
+                    <dd className="mt-1 break-all text-sm font-medium text-[#071F2A]">{mockUser.email}</dd>
+                  </div>
+                  <div className="border-b border-gray-200 py-3">
+                    <dt className="text-[10px] font-semibold uppercase tracking-[1px] text-gray-500">Phone</dt>
+                    <dd className="mt-1 text-sm font-medium text-[#071F2A]">{mockUser.phone}</dd>
+                  </div>
+                </dl>
               </CardContent>
             </Card>
 
-            <Card className="rounded-none border-gray-200 shadow-none">
-              <CardHeader>
-                <CardTitle>Account Security</CardTitle>
-                <CardDescription>
-                  Manage your password and security settings
-                </CardDescription>
+            <Card className="rounded-none border-gray-200 bg-white shadow-sm">
+              <CardHeader className="border-b border-gray-200 px-5 py-4">
+                <CardTitle className="text-sm font-semibold uppercase tracking-[1.2px] text-[#071F2A]">Security</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <Button variant="outline" className="w-full rounded-none border-[#071F2A] bg-transparent">
+              <CardContent className="space-y-3 p-5">
+                <Button variant="outline" className="h-11 w-full justify-between rounded-none border-gray-300 bg-white px-4 text-xs font-semibold uppercase tracking-wide text-[#071F2A] hover:border-[#071F2A] hover:bg-gray-50">
                   Change Password
+                  <ChevronDown aria-hidden="true" className="h-4 w-4 -rotate-90" />
                 </Button>
-                <Button variant="outline" className="w-full rounded-none border-[#071F2A] bg-transparent">
+                <Button variant="outline" className="h-11 w-full justify-between rounded-none border-gray-300 bg-white px-4 text-xs font-semibold uppercase tracking-wide text-[#071F2A] hover:border-[#071F2A] hover:bg-gray-50">
                   Two-Factor Authentication
+                  <ChevronDown aria-hidden="true" className="h-4 w-4 -rotate-90" />
                 </Button>
-                  <Button variant="destructive" className="w-full rounded-none">
-                    <LogOut className="h-4 w-4 mr-2" />
-                    Sign Out
-                  </Button>
+                <div className="my-2 border-t border-gray-200" />
+                <Button variant="destructive" className="h-11 w-full justify-start rounded-none px-4 text-xs font-semibold uppercase tracking-wide">
+                  <LogOut className="mr-2 h-4 w-4" />Sign out
+                </Button>
               </CardContent>
             </Card>
           </div>

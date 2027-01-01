@@ -78,6 +78,16 @@ export function DesktopSearchPanel({ onClose }: { onClose: () => void }) {
     window.localStorage.removeItem(RECENT_SEARCHES_KEY);
   };
 
+  const removeRecentSearch = (searchTerm: string) => {
+    const nextSearches = recentSearches.filter((item) => item !== searchTerm);
+    setRecentSearches(nextSearches);
+    if (nextSearches.length > 0) {
+      window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(nextSearches));
+    } else {
+      window.localStorage.removeItem(RECENT_SEARCHES_KEY);
+    }
+  };
+
   const scrollDiscounts = (direction: -1 | 1) => {
     const container = discountsRef.current;
     if (!container) return;
@@ -138,17 +148,22 @@ export function DesktopSearchPanel({ onClose }: { onClose: () => void }) {
             </h2>
             {recentSearches.length > 0 && (
               <button type="button" onClick={clearRecentSearches} className="text-xs text-gray-600 underline underline-offset-4 hover:text-[#071F2A]">
-                Clear
+                Clear all
               </button>
             )}
           </div>
           {recentSearches.length > 0 ? (
             <div className="flex gap-2 overflow-x-auto whitespace-nowrap pb-1">
               {recentSearches.map((item) => (
-                <button key={item} type="button" onClick={() => searchFor(item)} className="inline-flex shrink-0 items-center gap-2 border border-gray-300 px-3 py-2 text-sm hover:border-[#071F2A]">
-                  <Search className="h-3.5 w-3.5 text-gray-500" />
-                  {item}
-                </button>
+                <div key={item} className="inline-flex shrink-0 items-center border border-gray-300 text-sm hover:border-[#071F2A]">
+                  <button type="button" onClick={() => searchFor(item)} className="inline-flex min-w-0 items-center gap-2 py-2 pl-3 text-left">
+                    <Search className="h-3.5 w-3.5 shrink-0 text-gray-500" />
+                    <span>{item}</span>
+                  </button>
+                  <button type="button" onClick={() => removeRecentSearch(item)} aria-label={`Remove recent search ${item}`} className="ml-1 grid h-8 w-8 shrink-0 place-items-center text-gray-500 hover:text-[#071F2A]">
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               ))}
             </div>
           ) : (

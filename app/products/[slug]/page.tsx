@@ -3,7 +3,7 @@
 export const dynamic = "force-dynamic";
 
 import { useEffect, useRef, useState } from "react";
-import type { ChangeEvent, CSSProperties, FormEvent, TouchEvent } from "react";
+import type { ChangeEvent, CSSProperties, FormEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, TouchEvent } from "react";
 import Image from "next/image";
 import {
   Star,
@@ -17,6 +17,7 @@ import {
   Minus,
   Check,
   ChevronDown,
+  Maximize2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -50,6 +51,16 @@ export default function ProductDetailPage({
     product?.variants[0]?.color ??
     "";
   const [selectedImage, setSelectedImage] = useState(0);
+  const [isImageExpanded, setIsImageExpanded] = useState(false);
+  const [imageZoom, setImageZoom] = useState<1 | 1.5 | 2>(1);
+  const [zoomDirection, setZoomDirection] = useState<"in" | "out">("in");
+  const [zoomOrigin, setZoomOrigin] = useState("50% 50%");
+  const [isImageDragging, setIsImageDragging] = useState(false);
+  const isImagePointerDown = useRef(false);
+  const hasDraggedImage = useRef(false);
+  const imagePointerStart = useRef({ x: 0, y: 0 });
+  const imagePanStart = useRef({ x: 0, y: 0 });
+  const [imagePan, setImagePan] = useState({ x: 0, y: 0 });
   const [selectedColor, setSelectedColor] = useState(primaryImageColor);
   const [selectedSize, setSelectedSize] = useState("");
   const [quantity, setQuantity] = useState(1);
@@ -79,6 +90,10 @@ export default function ProductDetailPage({
 
   useEffect(() => {
     setSelectedImage(0);
+    setImageZoom(1);
+    setZoomDirection("in");
+    setZoomOrigin("50% 50%");
+    setImagePan({ x: 0, y: 0 });
     setSelectedColor(primaryImageColor);
     setSelectedSize("");
     setQuantity(1);
@@ -99,6 +114,82 @@ export default function ProductDetailPage({
   const { formatCurrency } = useCurrency();
   const { addToWishlist, removeFromWishlist, isWishlisted } = useWishlist();
   const router = useRouter();
+
+  const getImageOrigin = (element: HTMLDivElement, clientX: number, clientY: number) => {
+    const bounds = element.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, ((clientX - bounds.left) / bounds.width) * 100));
+    const y = Math.max(0, Math.min(100, ((clientY - bounds.top) / bounds.height) * 100));
+    return { x, y };
+  };
+
+  const handleMainImageClick = (event: ReactMouseEvent<HTMLDivElement>) => {
+    if (hasDraggedImage.current) {
+      hasDraggedImage.current = false;
+      return;
+    }
+    const origin = getImageOrigin(event.currentTarget, event.clientX, event.clientY);
+    setZoomOrigin(`${origin.x}% ${origin.y}%`);
+    setImagePan({ x: 0, y: 0 });
+    if (zoomDirection === "in") {
+      const nextZoom = imageZoom === 1 ? 1.5 : 2;
+      setImageZoom(nextZoom);
+      if (nextZoom === 2) setZoomDirection("out");
+    } else {
+      const nextZoom = imageZoom === 2 ? 1.5 : 1;
+      setImageZoom(nextZoom);
+      if (nextZoom === 1) {
+        setZoomOrigin("50% 50%");
+        setZoomDirection("in");
+      }
+    }
+  };
+
+  const clampImagePan = (x: number, y: number, bounds: DOMRect, origin: { x: number; y: number }) => {
+    const originX = (origin.x / 100) * bounds.width;
+    const originY = (origin.y / 100) * bounds.height;
+    const maxX = originX * (imageZoom - 1);
+    const minX = -(bounds.width - originX) * (imageZoom - 1);
+    const maxY = originY * (imageZoom - 1);
+    const minY = -(bounds.height - originY) * (imageZoom - 1);
+    return {
+      x: Math.max(minX, Math.min(maxX, x)),
+      y: Math.max(minY, Math.min(maxY, y)),
+    };
+  };
+
+  const handleMainImagePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    if (imageZoom > 1) event.preventDefault();
+    isImagePointerDown.current = true;
+    hasDraggedImage.current = false;
+    setIsImageDragging(false);
+    imagePointerStart.current = { x: event.clientX, y: event.clientY };
+    imagePanStart.current = imagePan;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handleMainImagePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!isImagePointerDown.current) return;
+    const deltaX = event.clientX - imagePointerStart.current.x;
+    const deltaY = event.clientY - imagePointerStart.current.y;
+    const dragDistance = Math.hypot(deltaX, deltaY);
+    if (dragDistance > 5) hasDraggedImage.current = true;
+    if (dragDistance > 0 && imageZoom > 1) setIsImageDragging(true);
+    if (dragDistance === 0 || imageZoom === 1) return;
+    const origin = zoomOrigin.split(" ").map((value) => Number.parseFloat(value));
+    const bounds = event.currentTarget.getBoundingClientRect();
+    setImagePan(clampImagePan(
+      imagePanStart.current.x + deltaX,
+      imagePanStart.current.y + deltaY,
+      bounds,
+      { x: origin[0] ?? 50, y: origin[1] ?? 50 }
+    ));
+  };
+
+  const handleMainImagePointerUp = () => {
+    isImagePointerDown.current = false;
+    setIsImageDragging(false);
+  };
 
   const handleCartSheetTouchStart = (event: TouchEvent<HTMLDivElement>) => {
     if (window.matchMedia("(min-width: 640px)").matches) return;
@@ -320,13 +411,22 @@ export default function ProductDetailPage({
         {/* Product Images */}
         <div className="mx-auto w-full max-w-md space-y-4 lg:max-w-[26rem] xl:max-w-[28rem]">
           {/* Main Image */}
-          <div className="relative mx-auto aspect-[4/5] w-full max-h-[70vh] overflow-hidden rounded-none border bg-white">
+          <div
+            className={`relative mx-auto aspect-[4/5] w-full max-h-[70vh] overflow-hidden rounded-none border bg-white select-none ${isImageDragging ? "cursor-grabbing" : zoomDirection === "in" ? "cursor-zoom-in" : "cursor-zoom-out"}`}
+            onClick={handleMainImageClick}
+            onPointerDown={handleMainImagePointerDown}
+            onPointerMove={handleMainImagePointerMove}
+            onPointerUp={handleMainImagePointerUp}
+            onPointerCancel={handleMainImagePointerUp}
+          >
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className="absolute right-3 top-3 z-10 h-12 w-12 rounded-full border border-white/60 bg-white/85 text-[#071F2A] shadow-sm backdrop-blur-sm transition-colors hover:bg-white"
-              onClick={() => {
+              className="absolute right-3 top-3 z-10 h-12 w-12 rounded-full border border-gray-300 bg-white text-[#071F2A] shadow-lg backdrop-blur-sm transition-colors hover:bg-white"
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
                 if (wishlisted) {
                   removeFromWishlist(product.id);
                 } else {
@@ -341,6 +441,20 @@ export default function ProductDetailPage({
                 strokeWidth={1.5}
               />
             </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="absolute bottom-3 left-3 z-10 h-11 w-11 rounded-full border border-gray-300 bg-white text-[#071F2A] shadow-lg backdrop-blur-sm transition-colors hover:bg-white"
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                setIsImageExpanded(true);
+              }}
+              aria-label="Expand product image"
+            >
+              <Maximize2 className="h-5 w-5" />
+            </Button>
             <Image
               src={
                 product.images[selectedImage]?.imageUrl ||
@@ -349,17 +463,40 @@ export default function ProductDetailPage({
               alt={product.images[selectedImage]?.altText || product.name}
               width={600}
               height={600}
-              className="h-full w-full object-contain"
+              draggable={false}
+              onDragStart={(event) => event.preventDefault()}
+              className={`h-full w-full select-none object-contain [-webkit-user-drag:none] ${isImageDragging ? "transition-none" : "transition-transform duration-200 ease-out"}`}
+              style={{ transform: `translate(${imagePan.x}px, ${imagePan.y}px) scale(${imageZoom})`, transformOrigin: zoomOrigin }}
               unoptimized
             />
           </div>
+          <Dialog open={isImageExpanded} onOpenChange={setIsImageExpanded}>
+            <DialogContent className="flex max-h-[90vh] w-[calc(100vw-2rem)] max-w-5xl items-center justify-center border-0 bg-white p-3 sm:p-6">
+              <Image
+                src={product.images[selectedImage]?.imageUrl || "/placeholders/placeholder.svg?height=600&width=600"}
+                alt={product.images[selectedImage]?.altText || product.name}
+                width={1200}
+                height={1500}
+                className="max-h-[82vh] w-auto max-w-full select-none object-contain [-webkit-user-drag:none]"
+                draggable={false}
+                onDragStart={(event) => event.preventDefault()}
+                unoptimized
+              />
+            </DialogContent>
+          </Dialog>
 
           {/* Thumbnail Images */}
           <div className="flex justify-start gap-2 overflow-x-auto">
             {product.images.map((image, index) => (
               <button
                 key={image.id}
-                onClick={() => setSelectedImage(index)}
+                onClick={() => {
+                  setSelectedImage(index);
+                  setImageZoom(1);
+                  setZoomDirection("in");
+                  setZoomOrigin("50% 50%");
+                  setImagePan({ x: 0, y: 0 });
+                }}
                 className={`flex-shrink-0 w-20 h-20 rounded-none overflow-hidden border-2 ${
                   selectedImage === index ? "border-primary" : "border-muted"
                 }`}
@@ -381,6 +518,9 @@ export default function ProductDetailPage({
         <div className="min-w-0 space-y-6">
           {/* Header */}
           <div>
+            <p className="mb-2 text-sm font-semibold uppercase tracking-[1.5px] text-muted-foreground">
+              {product.brand || "Fashion Haven"}
+            </p>
             <h1 className="mb-2 text-2xl font-bold tracking-[1px] uppercase">
               {product.name}
             </h1>
@@ -412,7 +552,6 @@ export default function ProductDetailPage({
                 </span>
               </button>
             </div>
-            <p className="text-sm text-muted-foreground mb-4">Fashion Haven</p>
             <p className="mb-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
               {hasDiscount ? (
                 <>
@@ -457,14 +596,20 @@ export default function ProductDetailPage({
                       const colorImageIndex = product.images.findIndex(
                         (image) => image.color === color
                       );
-                      if (colorImageIndex >= 0) setSelectedImage(colorImageIndex);
+                      if (colorImageIndex >= 0) {
+                        setSelectedImage(colorImageIndex);
+                        setImageZoom(1);
+                        setZoomDirection("in");
+                        setZoomOrigin("50% 50%");
+                        setImagePan({ x: 0, y: 0 });
+                      }
                       setSelectedSize("");
                       setQuantity(1);
                     }}
                     className={`inline-flex min-h-14 shrink-0 cursor-pointer items-center gap-3 rounded-full border px-3 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#071F2A] focus-visible:ring-offset-2 ${
                       selectedColor === color
                         ? "border-[#071F2A] bg-gray-50"
-                        : "border-transparent hover:border-gray-300 hover:bg-gray-50"
+                        : "border-gray-300 hover:bg-gray-50"
                     }`}
                     title={color}
                   >
@@ -488,7 +633,7 @@ export default function ProductDetailPage({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="font-bold tracking-wide uppercase">Size</h3>
-              <Button asChild variant="link" className="p-0 h-auto">
+              <Button asChild variant="link" className="p-0 h-auto underline underline-offset-4">
                 <Link href="/size-guide">Size Guide</Link>
               </Button>
             </div>
@@ -612,21 +757,21 @@ export default function ProductDetailPage({
       <div className="mt-12 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-[0_18px_48px_rgba(15,23,42,0.08)]" aria-label="Shopping benefits">
         <div className="grid w-full grid-cols-1 divide-y divide-slate-200 sm:grid-cols-2 sm:divide-y-0 sm:[&>*:nth-child(n+3)]:border-t sm:[&>*:nth-child(n+3)]:border-slate-200 sm:[&>*:nth-child(odd)]:border-r sm:[&>*:nth-child(odd)]:border-slate-200 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,1.6fr)] lg:divide-x lg:divide-y-0 lg:[&>*:nth-child(n+3)]:border-t-0 lg:[&>*:nth-child(odd)]:border-r-0">
           <div className="flex min-h-48 min-w-0 flex-col items-center justify-center gap-4 p-6 text-center text-[#071F2A]">
-            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-[#F0F7F4] text-[#071F2A]"><Truck className="h-9 w-9" aria-hidden="true" /></span>
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-gray-100 text-[#071F2A]"><Truck className="h-9 w-9" aria-hidden="true" /></span>
             <div className="min-w-0">
               <p className="text-sm font-bold uppercase tracking-[1px] text-[#071F2A]">Free Delivery</p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">On orders over $50</p>
             </div>
           </div>
           <div className="flex min-h-48 min-w-0 flex-col items-center justify-center gap-4 p-6 text-center text-[#071F2A]">
-            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-[#F0F7F4] text-[#071F2A]"><RefreshCw className="h-9 w-9" aria-hidden="true" /></span>
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-gray-100 text-[#071F2A]"><RefreshCw className="h-9 w-9" aria-hidden="true" /></span>
             <div className="min-w-0">
               <p className="text-sm font-bold uppercase tracking-[1px] text-[#071F2A]">Easy Returns</p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">30-day policy</p>
             </div>
           </div>
           <div className="flex min-h-48 min-w-0 flex-col items-center justify-center gap-4 p-6 text-center text-[#071F2A]">
-            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-[#F0F7F4] text-[#071F2A]"><Shield className="h-9 w-9" aria-hidden="true" /></span>
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-gray-100 text-[#071F2A]"><Shield className="h-9 w-9" aria-hidden="true" /></span>
             <div className="min-w-0">
               <p className="text-sm font-bold uppercase tracking-[1px] text-[#071F2A]">Quality Guarantee</p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">Premium materials</p>
@@ -634,12 +779,12 @@ export default function ProductDetailPage({
           </div>
           <div className="grid min-h-48 min-w-0 grid-cols-[1.1fr_0.9fr] overflow-hidden bg-white text-[#071F2A]">
             <div className="flex min-w-0 flex-col justify-center p-4 sm:p-5">
-              <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-slate-500">The Fashion Haven Story</p>
-              <h3 className="mt-2 text-sm font-bold uppercase leading-tight tracking-[0.5px] sm:text-base">More Than Just Clothes</h3>
-              <p className="mt-3 text-xs leading-relaxed text-slate-600 sm:text-sm">Thoughtful pieces for everyday life. Find your fit, build your wardrobe, and make every look your own.</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-slate-500">Our Story</p>
+              <h3 className="mt-2 text-sm font-bold uppercase leading-tight tracking-[0.5px] sm:text-base">Made for Everyday</h3>
+              <p className="mt-3 text-xs leading-relaxed text-slate-600 sm:text-sm">Thoughtful style. Quality you can feel. Pieces you’ll reach for again.</p>
             </div>
             <div className="relative m-3 min-w-0 overflow-hidden rounded-l-full bg-slate-100 sm:m-4">
-              <Image src="/banners/delivery.png" alt="Delivery scooter carrying a package" fill sizes="(max-width: 640px) 25vw, (max-width: 1024px) 12.5vw, 12.5vw" className="object-contain object-right p-1" />
+              <Image src="/banners/delivery.png" alt="Delivery scooter carrying a package" fill sizes="(max-width: 640px) 25vw, (max-width: 1024px) 12.5vw, 12.5vw" className="object-contain object-[160%_center] p-1 sm:object-right" />
             </div>
           </div>
         </div>
@@ -812,9 +957,9 @@ export default function ProductDetailPage({
             </DialogHeader>
             <div className="flex items-center gap-3">
               <span className="shrink-0 text-xs font-semibold uppercase tracking-wide text-slate-600">Sort reviews</span>
-              <label className="relative block min-w-0 flex-1 text-xs font-medium uppercase tracking-wide text-gray-600 sm:flex-none">
+              <label className="relative block w-36 shrink-0 text-xs font-medium uppercase tracking-wide text-gray-600 sm:w-40">
                 <span className="sr-only">Sort reviews</span>
-                <select value={reviewSort} onChange={(event) => setReviewSort(event.target.value as "newest" | "highest" | "lowest")} aria-label="Sort reviews" className="h-10 w-full min-w-44 appearance-none border border-gray-300 bg-white py-0 pl-3 pr-9 text-xs font-semibold uppercase tracking-wide text-[#071F2A] outline-none hover:bg-gray-100 focus:border-[#071F2A] sm:w-48">
+                <select value={reviewSort} onChange={(event) => setReviewSort(event.target.value as "newest" | "highest" | "lowest")} aria-label="Sort reviews" className="h-10 w-full appearance-none border border-gray-300 bg-white py-0 pl-3 pr-9 text-xs font-semibold uppercase tracking-wide text-[#071F2A] outline-none hover:bg-gray-100 focus:border-[#071F2A]">
                   <option value="newest">Newest</option>
                   <option value="highest">Highest Rated</option>
                   <option value="lowest">Lowest Rated</option>

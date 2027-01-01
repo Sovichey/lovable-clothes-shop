@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, Search, X } from "lucide-react";
 import { allProducts } from "@/lib/data/products";
 import { useCurrency } from "@/lib/context/currency-context";
 import { Button } from "@/components/ui/button";
@@ -54,6 +54,16 @@ export default function SearchPage() {
     window.localStorage.removeItem(RECENT_SEARCHES_KEY);
   };
 
+  const removeRecentSearch = (searchTerm: string) => {
+    const nextSearches = recentSearches.filter((item) => item !== searchTerm);
+    setRecentSearches(nextSearches);
+    if (nextSearches.length > 0) {
+      window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(nextSearches));
+    } else {
+      window.localStorage.removeItem(RECENT_SEARCHES_KEY);
+    }
+  };
+
   return (
     <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-5xl px-4 py-8 sm:py-12">
       <form
@@ -92,22 +102,31 @@ export default function SearchPage() {
               onClick={clearRecentSearches}
               className="text-xs text-gray-600 underline underline-offset-4 hover:text-[#071F2A]"
             >
-              Clear
+              Clear all
             </button>
           )}
         </div>
         {recentSearches.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {recentSearches.map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => searchFor(item)}
-                className="inline-flex items-center gap-2 border border-gray-300 px-3 py-2 text-sm hover:border-[#071F2A]"
-              >
-                <Search className="h-3.5 w-3.5 text-gray-500" />
-                {item}
-              </button>
+              <div key={item} className="inline-flex items-center border border-gray-300 text-sm hover:border-[#071F2A]">
+                <button
+                  type="button"
+                  onClick={() => searchFor(item)}
+                  className="inline-flex min-w-0 items-center gap-2 py-2 pl-3 text-left"
+                >
+                  <Search className="h-3.5 w-3.5 shrink-0 text-gray-500" />
+                  <span>{item}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeRecentSearch(item)}
+                  aria-label={`Remove recent search ${item}`}
+                  className="ml-1 grid h-8 w-8 shrink-0 place-items-center text-gray-500 hover:text-[#071F2A]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
             ))}
           </div>
         ) : (

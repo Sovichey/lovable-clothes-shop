@@ -64,7 +64,7 @@ export function ProductScrollRail({
     <>
       <div
         ref={scrollerRef}
-        className={`${insetMobile ? "mx-0 px-0" : "-mx-4 px-4"} flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5 lg:gap-5`}
+        className={`${insetMobile ? "mx-0 px-0" : "-mx-4 px-4"} flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5 lg:gap-5`}
       >
         {products.map((product) => (
           <div key={product.id} className="min-w-[72%] snap-start sm:min-w-0">
