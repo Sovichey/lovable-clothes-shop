@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
-import { Search, ShoppingBag, User, Menu, X, Heart, ChevronRight, ChevronDown, Percent, Package, Settings, CreditCard } from "lucide-react";
+import { Search, ShoppingBag, User, Menu, X, Heart, ChevronRight, ChevronDown, Percent, Package, Settings, CreditCard, LogOut, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NavLink } from "@/components/layout/nav-link";
 import { useCart } from "@/lib/context/cart-context";
@@ -26,6 +26,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const regions = [
   { id: "kh", name: "Cambodia", language: "Khmer", flag: "🇰🇭" },
@@ -207,6 +208,7 @@ function CollectionMenu({
 }
 
 function ProfileMenu({ className = "" }: { className?: string }) {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState("/avatars/a1.png");
   const menuRef = useRef<HTMLDivElement>(null);
@@ -250,10 +252,10 @@ function ProfileMenu({ className = "" }: { className?: string }) {
       <Button
         variant="ghost"
         className="h-10 w-auto gap-2 rounded-none px-2"
-        aria-label="Open profile menu"
+        aria-label="Go to account overview"
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        onClick={() => setIsOpen(true)}
+        onClick={() => router.push("/dashboard?tab=overview")}
         onFocus={() => setIsOpen(true)}
       >
         <Image
@@ -272,6 +274,9 @@ function ProfileMenu({ className = "" }: { className?: string }) {
           <p className="px-4 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[1.5px] text-gray-500">My Account</p>
           <Link href="/dashboard?tab=overview" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 border-l-2 border-transparent px-4 py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 transition-colors hover:border-[#071F2A] hover:bg-gray-50 hover:text-[#071F2A] focus-visible:border-[#071F2A] focus-visible:outline-none">
             <User className="h-4 w-4" /> Overview
+          </Link>
+          <Link href="/dashboard?tab=membership" onClick={closeMenu} role="menuitem" className="flex items-center gap-3 border-l-2 border-transparent px-4 py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 transition-colors hover:border-[#071F2A] hover:bg-gray-50 hover:text-[#071F2A] focus-visible:border-[#071F2A] focus-visible:outline-none">
+            <Award className="h-4 w-4" /> Membership
           </Link>
           <div className="my-1 border-t border-gray-200" />
           <p className="px-4 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[1.5px] text-gray-500">My Shop</p>
@@ -294,6 +299,7 @@ function ProfileMenu({ className = "" }: { className?: string }) {
 }
 
 export function Header() {
+  const router = useRouter();
   const { itemCount } = useCart();
   const { items: wishlistItems } = useWishlist();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -302,9 +308,31 @@ export function Header() {
   const [isDesktopRegionOpen, setIsDesktopRegionOpen] = useState(false);
   const desktopRegionRef = useRef<HTMLDivElement>(null);
   const [isAccountExpanded, setIsAccountExpanded] = useState(true);
+  const [isSignOutDialogOpen, setIsSignOutDialogOpen] = useState(false);
   const [selectedRegion, setSelectedRegion] = useState("kh");
   const { currency, setCurrency } = useCurrency();
   const currentRegion = regions.find((region) => region.id === selectedRegion)!;
+
+  useEffect(() => {
+    const syncRegion = () => {
+      const savedRegion = window.localStorage.getItem("store-region");
+      if (savedRegion === "kh" || savedRegion === "uk") setSelectedRegion(savedRegion);
+    };
+    syncRegion();
+    window.addEventListener("store-region-change", syncRegion);
+    window.addEventListener("storage", syncRegion);
+    return () => {
+      window.removeEventListener("store-region-change", syncRegion);
+      window.removeEventListener("storage", syncRegion);
+    };
+  }, []);
+
+  const changeSelectedRegion = (region: string) => {
+    if (region !== "kh" && region !== "uk") return;
+    setSelectedRegion(region);
+    window.localStorage.setItem("store-region", region);
+    window.dispatchEvent(new Event("store-region-change"));
+  };
 
   useEffect(() => {
     const updateHeaderPosition = () => setIsScrolled(window.scrollY > 32);
@@ -440,7 +468,7 @@ export function Header() {
                       role="menuitemradio"
                       aria-checked={selectedRegion === region.id}
                       onClick={() => {
-                        setSelectedRegion(region.id);
+                        changeSelectedRegion(region.id);
                         setIsDesktopRegionOpen(false);
                       }}
                       className="flex w-full items-center gap-2 px-2 py-2 text-left text-sm hover:bg-gray-100"
@@ -625,9 +653,13 @@ export function Header() {
                 {isAccountExpanded && (
                   <div id="mobile-account-links" className="flex flex-col border-t border-gray-100 bg-gray-50 px-3">
                     <Link href="/dashboard?tab=overview" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 hover:text-[#071F2A]">Overview</Link>
+                    <Link href="/dashboard?tab=membership" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 hover:text-[#071F2A]">Membership</Link>
                     <Link href="/dashboard?tab=orders" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 hover:text-[#071F2A]">Order history</Link>
                     <Link href="/dashboard?tab=saved-details" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 hover:text-[#071F2A]">Saved Details</Link>
-                    <Link href="/dashboard?tab=settings" onClick={() => closeMobileMenu()} className="py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 hover:text-[#071F2A]">Account Settings</Link>
+                    <Link href="/dashboard?tab=settings" onClick={() => closeMobileMenu()} className="border-b border-gray-200 py-3 text-xs font-medium uppercase tracking-[0.8px] text-gray-700 hover:text-[#071F2A]">Account Settings</Link>
+                    <button type="button" onClick={() => closeMobileMenu(() => setIsSignOutDialogOpen(true))} className="flex items-center gap-2 py-3 text-left text-xs font-medium uppercase tracking-[0.8px] text-gray-500 hover:text-[#071F2A]">
+                      <LogOut aria-hidden="true" className="h-4 w-4" />Sign Out
+                    </button>
                   </div>
                 )}
               </nav>
@@ -662,7 +694,7 @@ export function Header() {
                     <DropdownMenuSeparator />
                     <DropdownMenuRadioGroup
                       value={selectedRegion}
-                      onValueChange={setSelectedRegion}
+                      onValueChange={changeSelectedRegion}
                     >
                       {regions.map((region) => (
                         <DropdownMenuRadioItem key={region.id} value={region.id}>
@@ -711,6 +743,18 @@ export function Header() {
           </div>
           </div>
     </SheetContent>
+    <Dialog open={isSignOutDialogOpen} onOpenChange={setIsSignOutDialogOpen}>
+      <DialogContent className="z-[140] w-[calc(100vw-2rem)] max-w-md rounded-none border-gray-200 bg-white">
+        <DialogHeader className="text-left">
+          <DialogTitle className="text-sm font-semibold uppercase tracking-[1px] text-[#071F2A]">Sign out?</DialogTitle>
+          <DialogDescription>Are you sure you want to sign out?</DialogDescription>
+        </DialogHeader>
+        <div className="flex justify-end gap-2 pt-2">
+          <Button type="button" variant="outline" onClick={() => setIsSignOutDialogOpen(false)} className="h-10 rounded-none border-gray-300 px-4 text-xs font-semibold uppercase tracking-wide text-[#071F2A]">Cancel</Button>
+          <Button type="button" onClick={() => { setIsSignOutDialogOpen(false); router.push("/signin"); }} className="h-10 rounded-none bg-[#071F2A] px-4 text-xs font-semibold uppercase tracking-wide text-white hover:bg-[#0d3545]">Sign Out</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
     </MobileNavigationSheet>
   );
 }
