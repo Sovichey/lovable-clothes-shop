@@ -197,6 +197,8 @@ export default function CheckoutPage() {
   const [orderFinished, setOrderFinished] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [checkoutStep, setCheckoutStep] = useState<1 | 2 | 3>(1);
+  const [membershipDiscount, setMembershipDiscount] = useState(15);
+  const [membershipTierName, setMembershipTierName] = useState("Gold");
   const [processingStage, setProcessingStage] = useState<"checking" | "transferring" | null>(null);
   const [appliedCoupon, setAppliedCoupon] = useState("");
   const [showCardForm, setShowCardForm] = useState(false);
@@ -285,6 +287,21 @@ export default function CheckoutPage() {
     const savedCoupon = window.localStorage.getItem(CART_COUPON_STORAGE_KEY) || "";
     if (savedCoupon.trim().toUpperCase() === MEMBER_COUPON_CODE) {
       setAppliedCoupon(savedCoupon);
+    }
+    try {
+      const savedMembership = JSON.parse(window.localStorage.getItem("fashion-haven-membership") || "null") as { rollingSpend?: unknown } | null;
+      const spend = typeof savedMembership?.rollingSpend === "number" ? Math.max(3000, savedMembership.rollingSpend) : 3000;
+      const tier = [
+        { name: "Bronze", threshold: 0, discount: 0 },
+        { name: "Silver", threshold: 1000, discount: 10 },
+        { name: "Gold", threshold: 3000, discount: 15 },
+        { name: "Platinum", threshold: 6000, discount: 20 },
+        { name: "Diamond", threshold: 10000, discount: 30 },
+      ].reverse().find((level) => spend >= level.threshold);
+      setMembershipDiscount(tier?.discount ?? 0);
+      setMembershipTierName(tier?.name ?? "Bronze");
+    } catch {
+      setMembershipDiscount(15);
     }
   }, []);
   const [formData, setFormData] = useState({
@@ -452,7 +469,10 @@ export default function CheckoutPage() {
       paymentNameOnCard: selectedCard?.nameOnCard ?? "",
       paymentExpiryDate: selectedCard?.expiryDate ?? "",
       items: items.map((item) => {
-        const unitPrice = item.product.salePrice || item.product.price;
+        const isSaleItem = Boolean(item.product.salePrice && item.product.salePrice < item.product.price);
+        const unitPrice = isSaleItem
+          ? item.product.salePrice!
+          : item.product.price * (1 - membershipDiscount / 100);
         const primaryImage = item.product.images.find((img) => img.isPrimary) || item.product.images[0];
         return {
           productId: item.productId,
@@ -467,6 +487,8 @@ export default function CheckoutPage() {
         };
       }),
       subtotal,
+      membershipDiscountAmount,
+      membershipDiscountPercent: membershipDiscount,
       couponCode: appliedCoupon,
       couponSavings,
       tax,
@@ -481,6 +503,13 @@ export default function CheckoutPage() {
       savedOrders = [];
     }
     window.localStorage.setItem(ORDER_HISTORY_STORAGE_KEY, JSON.stringify([...savedOrders.filter((order) => order.orderNumber !== receipt.orderNumber), receipt]));
+    try {
+      const savedMembership = JSON.parse(window.localStorage.getItem("fashion-haven-membership") || "null") as { rollingSpend?: unknown; birthday?: unknown } | null;
+      const currentSpend = typeof savedMembership?.rollingSpend === "number" ? Math.max(3000, savedMembership.rollingSpend) : 3000;
+      window.localStorage.setItem("fashion-haven-membership", JSON.stringify({ ...savedMembership, rollingSpend: currentSpend + Math.max(0, discountedSubtotal) }));
+    } catch {
+      window.localStorage.setItem("fashion-haven-membership", JSON.stringify({ rollingSpend: 3000 + Math.max(0, discountedSubtotal) }));
+    }
     window.localStorage.setItem(ORDER_SUCCESS_PENDING_KEY, "true");
     setOrderFinished(true);
     clearCart();
@@ -489,8 +518,13 @@ export default function CheckoutPage() {
   };
 
   const subtotal = total;
-  const couponSavings = getCouponSavings(appliedCoupon, subtotal);
-  const discountedSubtotal = subtotal - couponSavings;
+  const membershipDiscountAmount = items.reduce((sum, item) => {
+    const isSaleItem = Boolean(item.product.salePrice && item.product.salePrice < item.product.price);
+    return sum + (isSaleItem ? 0 : item.product.price * item.quantity * membershipDiscount / 100);
+  }, 0);
+  const tierDiscountedSubtotal = Math.max(0, subtotal - membershipDiscountAmount);
+  const couponSavings = getCouponSavings(appliedCoupon, tierDiscountedSubtotal);
+  const discountedSubtotal = tierDiscountedSubtotal - couponSavings;
   const today = getPhnomPenhCalendarDate();
   const standardArrival = `${formatDeliveryDate(addBusinessDays(today, 2))} – ${formatDeliveryDate(addBusinessDays(today, 3))}`;
   const expressArrival = formatDeliveryDate(addBusinessDays(today, 1));
@@ -938,11 +972,9 @@ export default function CheckoutPage() {
               {/* Order Items */}
               <div className="max-h-72 space-y-4 overflow-y-auto px-3 pt-2">
                 {items.map((item) => {
-                  const currentPrice =
-                    item.product.salePrice || item.product.price;
-                  const hasDiscount =
-                    item.product.salePrice &&
-                    item.product.salePrice < item.product.price;
+                  const isSaleItem = Boolean(item.product.salePrice && item.product.salePrice < item.product.price);
+                  const currentPrice = isSaleItem ? item.product.salePrice! : item.product.price * (1 - membershipDiscount / 100);
+                  const hasDiscount = isSaleItem || membershipDiscount > 0;
                   const primaryImage =
                     item.product.images.find((img) => img.isPrimary) ||
                     item.product.images[0];
@@ -990,6 +1022,10 @@ export default function CheckoutPage() {
                     <span>−{formatCurrency(couponSavings)}</span>
                   </div>
                 )}
+                {membershipDiscountAmount > 0 && <div className="flex justify-between text-emerald-700">
+                  <span>{membershipTierName} member discount ({membershipDiscount}%)</span>
+                  <span>−{formatCurrency(membershipDiscountAmount)}</span>
+                </div>}
                 <div className="flex justify-between">
                   <span>Delivery</span>
                   <span>

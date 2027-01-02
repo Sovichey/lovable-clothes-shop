@@ -5,7 +5,7 @@ import type { ChangeEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Award, CheckCircle2, ChevronDown, CreditCard, Download, Laptop, LoaderCircle, LogOut, MapPin, MoreVertical, PencilLine, Plus, Redo2, Settings, Smartphone, Trash2, UserRound, Package, BookUser } from "lucide-react";
+import { Award, CheckCircle2, ChevronDown, ChevronRight, CreditCard, Download, Gift, Laptop, LoaderCircle, LockOpen, LogOut, MapPin, MoreVertical, Percent, PencilLine, Plus, Redo2, Settings, Smartphone, Trash2, Truck, UserRound, Package, BookUser } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import {
@@ -61,45 +61,37 @@ type OrderHistoryEntry = {
   tax?: number;
 };
 
-type MembershipActivity = {
-  id: string;
-  title: string;
-  detail: string;
-  date: string;
-  points: number;
-};
-
 type MembershipState = {
-  points: number;
-  activity: MembershipActivity[];
+  rollingSpend: number;
+  birthday: string;
 };
 
 const membershipTiers = [
-  { name: "Bronze", threshold: 0 },
-  { name: "Silver", threshold: 1000 },
-  { name: "Gold", threshold: 3000 },
-  { name: "Platinum", threshold: 6000 },
-  { name: "Private Client", threshold: 10000 },
+  { name: "Bronze", threshold: 0, discount: 0, multiplier: 1 },
+  { name: "Silver", threshold: 1000, discount: 10, multiplier: 1.2 },
+  { name: "Gold", threshold: 3000, discount: 15, multiplier: 1.5 },
+  { name: "Platinum", threshold: 6000, discount: 20, multiplier: 2 },
+  { name: "Diamond", threshold: 10000, discount: 30, multiplier: 2.5 },
 ] as const;
+const membershipTierTextColors: Record<(typeof membershipTiers)[number]["name"], string> = {
+  Bronze: "#9A6234",
+  Silver: "#73808C",
+  Gold: "#B8860B",
+  Platinum: "#536878",
+  Diamond: "#1686A0",
+};
 
 const membershipComparisonRows = [
-  { label: "Points to unlock", values: ["0", "1,000", "3,000", "6,000", "10,000"] },
-  { label: "Member discount", values: ["5%", "10%", "15%", "20%", "25%"] },
-  { label: "Points per $1", values: ["1 point", "1.25 points", "1.5 points", "2 points", "3 points"] },
-  { label: "Shipping", values: ["Standard rates", "Free standard", "Free express", "Priority", "Priority delivery"] },
-  { label: "Early access", values: ["Member previews", "24 hours", "48 hours", "72 hours", "Private previews"] },
-  { label: "Birthday reward", values: ["Birthday reward", "Gift", "Enhanced gift", "Premium gift", "Personal gift"] },
+  { tier: "Bronze", spend: "$0", discount: "", birthday: "$10 voucher", delivery: "", support: false },
+  { tier: "Silver", spend: "$1,000", discount: "10% off", birthday: "$20 voucher", delivery: "", support: false },
+  { tier: "Gold", spend: "$3,000", discount: "15% off", birthday: "$30 voucher", delivery: "Orders $35+", support: false },
+  { tier: "Platinum", spend: "$6,000", discount: "20% off", birthday: "$40 voucher", delivery: "All orders", support: false },
+  { tier: "Diamond", spend: "$10,000", discount: "30% off", birthday: "$50 voucher", delivery: "All orders + Express", support: "Personal" },
 ] as const;
 
 const initialMembershipState: MembershipState = {
-  points: 1800,
-  activity: [
-    { id: "welcome", title: "Welcome bonus", detail: "Membership joined", date: "2026-11-14", points: 500 },
-    { id: "order-1042", title: "Order FH-1042", detail: "Purchase points", date: "2026-11-10", points: 350 },
-    { id: "review-882", title: "Product review", detail: "Classic Cotton T-Shirt", date: "2026-11-02", points: 100 },
-    { id: "order-1028", title: "Order FH-1028", detail: "Purchase points", date: "2026-10-24", points: 620 },
-    { id: "order-1003", title: "Order FH-1003", detail: "Purchase points", date: "2026-10-10", points: 230 },
-  ],
+  rollingSpend: 3000,
+  birthday: "",
 };
 
 // Mock user data
@@ -173,6 +165,8 @@ export default function DashboardPage() {
   const [securityPreferences, setSecurityPreferences] = useState({ twoFactor: false, signInAlerts: true, smsOrderUpdates: true, emailOrderUpdates: true, restockAlerts: false, priceDrops: false, promoNewsletters: false });
   const [membership, setMembership] = useState<MembershipState>(initialMembershipState);
   const [membershipHydrated, setMembershipHydrated] = useState(false);
+  const [isBirthdayDialogOpen, setIsBirthdayDialogOpen] = useState(false);
+  const [isTierComparisonOpen, setIsTierComparisonOpen] = useState(false);
   const [settingsSaveStatus, setSettingsSaveStatus] = useState<"saved" | "saving">("saved");
   const saveStatusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [selectedRegion, setSelectedRegion] = useState("kh");
@@ -218,7 +212,7 @@ export default function DashboardPage() {
     },
     membership: {
       title: "Membership & Rewards",
-      description: "Earn points, unlock rewards, and enjoy more from Fashion Haven",
+      description: "Unlock tier rewards and enjoy more from Fashion Haven",
     },
     "saved-details": {
       title: "Saved Details",
@@ -229,18 +223,19 @@ export default function DashboardPage() {
   const filteredHistoryOrders = orderStatusFilter === "all"
     ? historyOrders
     : historyOrders.filter((order) => order.status.toLowerCase() === orderStatusFilter);
-  const currentMembershipTier = [...membershipTiers].reverse().find((tier) => membership.points >= tier.threshold) || membershipTiers[0];
+  const membershipPurchaseHistory = [...historyOrders].sort((left, right) => new Date(right.date).getTime() - new Date(left.date).getTime()).slice(0, 4);
+  const currentMembershipTier = [...membershipTiers].reverse().find((tier) => membership.rollingSpend >= tier.threshold) || membershipTiers[0];
   const currentMembershipTierIndex = membershipTiers.findIndex((tier) => tier.name === currentMembershipTier.name);
   const nextMembershipTier = membershipTiers.find((tier) => tier.threshold > currentMembershipTier.threshold);
   const tierProgress = nextMembershipTier
-    ? Math.min(100, Math.round(((membership.points - currentMembershipTier.threshold) / (nextMembershipTier.threshold - currentMembershipTier.threshold)) * 100))
+    ? Math.min(100, Math.round(((membership.rollingSpend - currentMembershipTier.threshold) / (nextMembershipTier.threshold - currentMembershipTier.threshold)) * 100))
     : 100;
   const membershipPerks: Record<string, string[]> = {
-    Bronze: ["5% off all items", "Earn 1 point per $1", "Birthday reward", "Member-only offers"],
-    Silver: ["10% off all items", "Free standard shipping", "Birthday gift", "24-hour early access"],
-    Gold: ["15% off all items", "Free express shipping", "Enhanced birthday gift", "48-hour early access"],
-    Platinum: ["20% off all items", "Complimentary priority shipping", "Premium birthday gift", "72-hour early access"],
-    "Private Client": ["25% off all items", "Complimentary priority delivery", "Personal birthday gift", "Private collection access"],
+    Bronze: ["$10 birthday voucher", "Member-only offers", "Upgrade to Silver after $1,000 qualifying spend"],
+    Silver: ["10% off regular-priced items", "$20 birthday voucher", "Member-only offers"],
+    Gold: ["15% off regular-priced items", "$30 birthday voucher", "Free standard delivery on orders $35+"],
+    Platinum: ["20% off regular-priced items", "$40 birthday voucher", "Free standard delivery"],
+    Diamond: ["30% off regular-priced items", "$50 birthday voucher", "Personal fashion concierge", "Free standard and express delivery"],
   };
 
   useEffect(() => {
@@ -360,12 +355,11 @@ export default function DashboardPage() {
     try {
       const savedMembership = window.localStorage.getItem("fashion-haven-membership");
       if (savedMembership) {
-        const parsed = JSON.parse(savedMembership) as { points?: number; codes?: Record<string, string>; activity?: MembershipActivity[] };
-        if (typeof parsed.points === "number" && Array.isArray(parsed.activity)) {
-          const spentPoints = parsed.activity.reduce((total, event) => total + (event.points < 0 ? Math.abs(event.points) : 0), 0);
+        const parsed = JSON.parse(savedMembership) as { rollingSpend?: unknown; birthday?: unknown };
+        if (typeof parsed.rollingSpend === "number" && Number.isFinite(parsed.rollingSpend)) {
           setMembership({
-            points: parsed.points + spentPoints,
-            activity: parsed.activity.filter((event) => event.points > 0),
+            rollingSpend: Math.max(initialMembershipState.rollingSpend, parsed.rollingSpend),
+            birthday: typeof parsed.birthday === "string" ? parsed.birthday : "",
           });
         }
       }
@@ -875,41 +869,45 @@ export default function DashboardPage() {
 
         <TabsContent value="membership" className="row-start-2 space-y-8 lg:col-start-2 lg:row-start-2">
           <div className="space-y-8">
-            <Card className="rounded-none border-[#071F2A] bg-[#071F2A] text-white shadow-none">
+            <Card className="rounded-none border-gray-200 bg-gray-100 text-[#071F2A] shadow-none">
               <CardContent className="space-y-6 p-5 sm:p-7">
-                <div className="grid gap-6 sm:grid-cols-[1fr_auto] sm:items-start">
+                <div className="grid grid-cols-[1fr_auto] items-start gap-4">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-white/65">Current tier</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-gray-500">Current tier</p>
                     <div className="mt-2 flex items-center gap-3">
                       <Award className="h-7 w-7" strokeWidth={1.5} />
-                      <h2 className="text-2xl font-semibold uppercase tracking-[1.2px] sm:text-3xl">{currentMembershipTier.name}</h2>
+                      <h2 style={{ color: membershipTierTextColors[currentMembershipTier.name] }} className="text-2xl font-semibold uppercase tracking-[1.2px] sm:text-3xl">{currentMembershipTier.name}</h2>
                     </div>
-                    <p className="mt-3 text-xs text-white/70">Member ID FH-240918-4821 <span className="px-1.5">·</span> Member since Sep 2024</p>
-                    <Link href="#tier-comparison" className="mt-4 inline-flex text-[10px] font-semibold uppercase tracking-wide text-white underline underline-offset-4 hover:text-white/75">Compare All Tiers</Link>
+                    <p className="mt-3 text-xs text-gray-600">Member since Sep 2024</p>
                   </div>
-                  <div className="sm:text-right">
-                    <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-white/65">Total points earned</p>
-                    <p className="mt-1 text-3xl font-semibold tabular-nums">{membership.points.toLocaleString()}</p>
-                  </div>
+                  <button type="button" onClick={() => setIsTierComparisonOpen(true)} className="inline-flex h-9 items-center justify-center gap-2 border border-[#071F2A] bg-white px-3 text-center text-[9px] font-semibold uppercase tracking-wide text-[#071F2A] transition-colors hover:bg-[#071F2A] hover:text-white sm:px-4 sm:text-[10px]">Compare All Tiers <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /></button>
                 </div>
                 <div>
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wide">
-                    <span>{nextMembershipTier ? `${(nextMembershipTier.threshold - membership.points).toLocaleString()} points to ${nextMembershipTier.name}` : "Top tier unlocked"}</span>
-                    <span>{membership.points.toLocaleString()} / {nextMembershipTier ? nextMembershipTier.threshold.toLocaleString() : currentMembershipTier.threshold.toLocaleString()} pts</span>
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wide text-gray-600">
+                    <span>{nextMembershipTier ? `$${(nextMembershipTier.threshold - membership.rollingSpend).toLocaleString()} spend to ${nextMembershipTier.name}` : "Top tier unlocked"}</span>
+                    <span>${membership.rollingSpend.toLocaleString()} / ${nextMembershipTier ? nextMembershipTier.threshold.toLocaleString() : currentMembershipTier.threshold.toLocaleString()} spend</span>
                   </div>
-                  <div role="progressbar" aria-label="Progress to next membership tier" aria-valuenow={tierProgress} aria-valuemin={0} aria-valuemax={100} className="h-2 w-full bg-white/20">
-                    <div className="h-full bg-white transition-[width] duration-500" style={{ width: `${tierProgress}%` }} />
+                  <div role="progressbar" aria-label="Progress to next membership tier" aria-valuenow={tierProgress} aria-valuemin={0} aria-valuemax={100} className="h-2 w-full bg-gray-300">
+                    <div className="h-full bg-[#071F2A] transition-[width] duration-500" style={{ width: `${tierProgress}%` }} />
                   </div>
-                  {nextMembershipTier && <div className="mt-2 flex justify-between text-[9px] font-semibold uppercase tracking-wide text-white/60"><span>{currentMembershipTier.name}</span><span>{nextMembershipTier.name}</span></div>}
+                  {nextMembershipTier && <div className="mt-2 flex justify-between text-[9px] font-semibold uppercase tracking-wide"><span style={{ color: membershipTierTextColors[currentMembershipTier.name] }}>{currentMembershipTier.name}</span><span style={{ color: membershipTierTextColors[nextMembershipTier.name] }}>{nextMembershipTier.name}</span></div>}
                   <div className="relative mt-7 px-0.5">
-                    <div aria-hidden="true" className="absolute left-[10%] right-[10%] top-[5px] border-t border-white/35" />
+                    <div aria-hidden="true" className="absolute left-[10%] right-[10%] top-[5px] border-t border-gray-300" />
                     <div className="relative grid grid-cols-5">
                       {membershipTiers.map((tier, index) => {
                         const isCurrent = index === currentMembershipTierIndex;
                         const isUnlocked = index < currentMembershipTierIndex;
-                        return <div key={tier.name} className="flex min-w-0 flex-col items-center">
-                          <span className={`h-3 w-3 rounded-full border ${isCurrent ? "border-white bg-white" : isUnlocked ? "border-white/70 bg-white/70" : "border-white/60 bg-[#071F2A]"}`} />
-                          <span className={`mt-2 text-center text-[8px] font-semibold uppercase leading-tight tracking-wide sm:text-[9px] ${isCurrent ? "text-white" : "text-white/65"}`}>{tier.name}</span>
+                        return <div key={tier.name} className="relative flex min-w-0 flex-col items-center">
+                          {isCurrent && <span className="absolute -top-4 text-[8px] font-bold uppercase leading-none tracking-wide text-black">You</span>}
+                          <span
+                            aria-label={`${tier.name}${isCurrent ? ", current tier" : ""}`}
+                            className="h-3 w-3 rounded-full border"
+                            style={{
+                              borderColor: membershipTierTextColors[tier.name],
+                              backgroundColor: membershipTierTextColors[tier.name],
+                            }}
+                          />
+                          <span style={{ color: membershipTierTextColors[tier.name] }} className="mt-2 text-center text-[8px] font-semibold uppercase leading-tight tracking-wide sm:text-[9px]">{tier.name}</span>
                         </div>;
                       })}
                     </div>
@@ -918,92 +916,160 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
 
-            <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-              <div className="space-y-9">
-                <section className="space-y-4">
-                  <div>
-                    <h2 className="text-sm font-semibold uppercase tracking-[1.2px] text-[#071F2A]">Your {currentMembershipTier.name} Benefits</h2>
-                    <p className="mt-1 text-xs text-gray-500">These perks are active with your membership</p>
-                  </div>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    {(membershipPerks[currentMembershipTier.name] || membershipPerks.Bronze).map((perk) => <div key={perk} className="flex min-h-16 items-center gap-3 border border-gray-200 bg-white px-4 py-3">
-                      <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 text-[#071F2A]" />
-                      <span className="text-xs font-medium text-gray-700">{perk}</span>
-                    </div>)}
-                  </div>
-                </section>
+            <div className="space-y-8">
+              <section className="space-y-4">
+                <div>
+                  <h2 className="text-sm font-semibold uppercase tracking-[1.2px] text-[#071F2A]">Your {currentMembershipTier.name} Benefits</h2>
+                  <p className="mt-1 text-xs text-gray-500">These perks are active with your membership</p>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  {(membershipPerks[currentMembershipTier.name] || membershipPerks.Bronze).map((perk) => {
+                    const BenefitIcon = perk.toLowerCase().includes("birthday") ? Gift : perk.toLowerCase().includes("delivery") ? Truck : perk.includes("% off") ? Percent : CheckCircle2;
+                    return <div key={perk} className="relative flex min-h-44 flex-col items-center justify-start gap-4 overflow-hidden border border-gray-200 bg-white px-6 pb-7 pt-9 text-center">
+                      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border bg-gray-50" style={{ borderColor: `${membershipTierTextColors[currentMembershipTier.name]}55` }}>
+                        <BenefitIcon aria-hidden="true" className="h-6 w-6" style={{ color: membershipTierTextColors[currentMembershipTier.name] }} />
+                      </span>
+                      <span className="max-w-[18rem] text-sm font-medium leading-relaxed text-[#071F2A]">{perk}</span>
+                    </div>;
+                  })}
+                </div>
+              </section>
 
-                {nextMembershipTier && <section className="border border-gray-200 bg-gray-50 p-5 sm:p-6">
-                  <p className="text-[10px] font-semibold uppercase tracking-[1.3px] text-gray-500">Next tier preview</p>
+              <section className="border border-gray-200 bg-gray-50 p-4 sm:p-5">
+                {nextMembershipTier ? <>
+                  <p className="text-[10px] font-semibold uppercase tracking-[1.3px] text-gray-500">Your next upgrade</p>
                   <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <h2 className="text-lg font-semibold uppercase tracking-wide text-[#071F2A]">{nextMembershipTier.name}</h2>
-                      <p className="mt-1 text-xs text-gray-600">Unlock {membershipPerks[nextMembershipTier.name][0].toLowerCase()}, {membershipPerks[nextMembershipTier.name][1].toLowerCase()}, and more.</p>
+                      <h2 style={{ color: membershipTierTextColors[nextMembershipTier.name] }} className="text-lg font-semibold uppercase tracking-wide">{nextMembershipTier.name}</h2>
+                      <p className="mt-1 text-xs text-gray-600">Spend ${(nextMembershipTier.threshold - membership.rollingSpend).toLocaleString()} more to unlock this tier.</p>
                     </div>
-                    <Link href="#tier-comparison" className="w-fit shrink-0 text-[10px] font-semibold uppercase tracking-wide text-[#071F2A] underline underline-offset-4 hover:text-gray-600">Compare All Tiers</Link>
+                    <button type="button" onClick={() => setIsTierComparisonOpen(true)} className="inline-flex h-10 w-fit shrink-0 items-center gap-2 border border-[#071F2A] bg-white px-4 text-[10px] font-semibold uppercase tracking-wide text-[#071F2A] hover:bg-[#071F2A] hover:text-white">Compare All Tiers <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" /></button>
                   </div>
-                </section>}
-              </div>
-
-              <aside className="lg:sticky lg:top-24">
-                <Card className="rounded-none border-gray-200 bg-white shadow-none">
-                  <CardHeader className="border-b border-gray-200 px-5 py-4">
-                    <CardTitle className="text-sm font-semibold uppercase tracking-[1.2px] text-[#071F2A]">Points history</CardTitle>
-                    <CardDescription className="mt-1 text-xs">Recent activity</CardDescription>
-                  </CardHeader>
-                  <CardContent className="divide-y divide-gray-200 px-5 py-1">
-                    {membership.activity.slice(0, 4).map((entry) => <div key={entry.id} className="py-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0"><p className="text-xs font-semibold text-[#071F2A]">{entry.title}</p><p className="mt-1 truncate text-[10px] text-gray-500">{entry.detail}</p></div>
-                        <span className="shrink-0 text-xs font-semibold tabular-nums text-green-700">+{entry.points.toLocaleString()}</span>
-                      </div>
-                      <p className="mt-1 text-[10px] text-gray-400">{new Date(entry.date).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</p>
+                  <div className="mt-4 divide-y divide-gray-200 border-t border-gray-200">
+                    {membershipPerks[nextMembershipTier.name].map((perk) => <div key={perk} className="flex items-center gap-3 py-3">
+                      <LockOpen aria-hidden="true" className="h-4 w-4 shrink-0 text-[#071F2A]" />
+                      <span className="text-sm text-gray-700">{perk}</span>
                     </div>)}
-                    <Link href="#points-ledger" className="flex items-center justify-between py-3 text-[10px] font-semibold uppercase tracking-wide text-[#071F2A] hover:underline">
-                      View full history <span aria-hidden="true">→</span>
-                    </Link>
+                  </div>
+                </> : <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><p className="text-sm font-semibold text-[#071F2A]">You have unlocked the highest tier.</p><button type="button" onClick={() => setIsTierComparisonOpen(true)} className="inline-flex h-10 w-fit items-center gap-2 border border-[#071F2A] bg-white px-4 text-[10px] font-semibold uppercase tracking-wide text-[#071F2A] hover:bg-[#071F2A] hover:text-white">Compare All Tiers <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" /></button></div>}
+              </section>
+
+              <section className="flex w-full flex-col overflow-hidden border border-gray-200 bg-white sm:min-h-36 sm:flex-row sm:items-center sm:gap-5">
+                <Image src="/banners/birthday-reward.png" alt="" width={800} height={300} className="h-40 w-full shrink-0 object-cover sm:h-36 sm:w-40" />
+                <div className="flex flex-1 flex-col items-start gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:py-3 sm:pl-0 sm:pr-6">
+                  <div><h2 className="text-sm font-semibold uppercase tracking-[1.2px] text-[#071F2A]">Birthday reward</h2><p className="mt-1 text-xs font-medium text-gray-700">Voucher: {membershipComparisonRows.find((row) => row.tier === currentMembershipTier.name)?.birthday.replace(" voucher", "")}</p><p className="mt-1 max-w-lg text-xs leading-relaxed text-gray-500">Add your birthday in Account settings to get your reward during your birthday month.</p></div>
+                  <button type="button" onClick={() => setIsBirthdayDialogOpen(true)} className="inline-flex h-9 shrink-0 items-center gap-2 border border-[#071F2A] bg-white px-3 text-[9px] font-semibold uppercase tracking-wide text-[#071F2A] transition-colors hover:bg-[#071F2A] hover:text-white sm:px-4 sm:text-[10px]">View benefit <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" /></button>
+                </div>
+              </section>
+              <Dialog open={isBirthdayDialogOpen} onOpenChange={setIsBirthdayDialogOpen}>
+                <DialogContent className="z-[140] max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-4xl overflow-y-auto rounded-none border-gray-200 bg-white p-0 sm:w-[calc(100vw-4rem)]">
+                  <div className="relative h-52 w-full sm:h-72">
+                    <Image src="/banners/birthday-reward.png" alt="" fill sizes="(max-width: 768px) 100vw, 896px" className="object-cover" />
+                  </div>
+                  <div className="space-y-6 px-5 pb-6 pt-5 sm:px-8 sm:pb-8 sm:pt-7">
+                    <DialogHeader className="space-y-2 text-left">
+                      <DialogTitle className="text-2xl font-normal text-[#071F2A]">Birthday Reward</DialogTitle>
+                      <DialogDescription className="text-sm leading-relaxed text-[#071F2A]">Add your birthday in account settings to receive your {membershipComparisonRows.find((row) => row.tier === currentMembershipTier.name)?.birthday} voucher during your birthday month.</DialogDescription>
+                    </DialogHeader>
+                    <section>
+                      <h3 className="mb-3 text-sm font-semibold text-[#071F2A]">Birthday rewards by tier</h3>
+                      <div className="grid grid-cols-[1fr_1fr_1fr] border-b border-gray-200 pb-3 text-xs font-medium uppercase tracking-wide text-gray-500"><span>Tier</span><span>Spend</span><span className="text-right">Voucher</span></div>
+                      <div className="divide-y divide-gray-100">
+                        {membershipComparisonRows.map((row) => <div key={row.tier} className={`grid grid-cols-[1fr_1fr_1fr] items-center py-3 text-sm ${row.tier === currentMembershipTier.name ? "font-semibold text-[#071F2A]" : "text-gray-600"}`}><span style={{ color: membershipTierTextColors[row.tier] }}>{row.tier}</span><span>{row.spend}</span><span className="text-right">{row.birthday}</span></div>)}
+                      </div>
+                    </section>
+                    <details className="border-b border-gray-200 pb-4">
+                      <summary className="cursor-pointer list-none text-sm font-medium uppercase tracking-wide text-[#071F2A]">Terms and conditions</summary>
+                      <p className="mt-3 text-xs leading-relaxed text-gray-600">Birthday vouchers are issued once per year for the member&apos;s birthday month. Voucher value is based on the current membership tier. Add or update your birthday from Account settings.</p>
+                    </details>
+                    <div className="flex justify-center">
+                      <button type="button" onClick={() => { setIsBirthdayDialogOpen(false); router.push("/dashboard?tab=settings"); }} className="inline-flex h-12 items-center gap-3 bg-[#071F2A] px-8 text-sm font-semibold text-white hover:bg-[#183744]">Add Your Birthday <ChevronRight aria-hidden="true" className="h-4 w-4" /></button>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
+
+              <section className="space-y-4">
+                <div>
+                  <div className="flex items-center justify-between gap-4">
+                    <h2 className="text-sm font-semibold uppercase tracking-[1.2px] text-[#071F2A]">Purchase history</h2>
+                    <Link href="/dashboard?tab=orders" className="inline-flex h-9 shrink-0 items-center justify-center gap-2 border border-[#071F2A] bg-white px-3 text-[9px] font-semibold uppercase tracking-wide text-[#071F2A] transition-colors hover:bg-[#071F2A] hover:text-white sm:px-4 sm:text-[10px]">View all <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" /></Link>
+                  </div>
+                  <p className="mt-1 text-xs text-gray-500">Your recent orders</p>
+                </div>
+                <Card className="rounded-none border-gray-200 bg-white shadow-none">
+                  <CardContent className="divide-y divide-gray-200 px-5 py-1">
+                    {membershipPurchaseHistory.length ? membershipPurchaseHistory.map((order) => <div key={`${order.id}-membership`} className="flex items-center justify-between gap-4 py-4">
+                      <div className="min-w-0"><p className="text-xs font-semibold text-[#071F2A]">{order.orderNumber}</p><p className="mt-1 text-xs text-gray-500">{new Date(order.date).toLocaleDateString()} · {order.status}</p></div>
+                      <span className="shrink-0 text-xs font-semibold tabular-nums text-[#071F2A]">{formatCurrency(order.total)}</span>
+                    </div>) : <p className="py-5 text-xs text-gray-500">Your purchases will appear here.</p>}
                   </CardContent>
                 </Card>
-              </aside>
+              </section>
             </div>
 
-            <section id="tier-comparison" className="scroll-mt-24 space-y-4">
-              <div>
-                <h2 className="text-sm font-semibold uppercase tracking-[1.2px] text-[#071F2A]">Compare all tiers</h2>
-                <p className="mt-1 text-xs text-gray-500">See the ongoing perks included at each level</p>
-              </div>
-              <div className="overflow-x-auto border border-gray-200 bg-white">
-                <table className="w-full min-w-[760px] border-collapse text-left text-xs">
-                  <thead className="bg-gray-50">
+            <Dialog open={isTierComparisonOpen} onOpenChange={setIsTierComparisonOpen}>
+              <DialogContent className="fixed inset-0 left-0 top-0 z-[140] h-[100dvh] w-screen max-w-none translate-x-0 translate-y-0 gap-4 overflow-y-auto rounded-none border-gray-200 bg-white p-4 sm:left-1/2 sm:top-1/2 sm:h-[90dvh] sm:max-h-[90dvh] sm:w-[calc(100vw-3rem)] sm:max-w-7xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:grid-rows-[auto_minmax(0,1fr)] sm:overflow-hidden sm:p-8 lg:w-[calc(100vw-5rem)]">
+                <DialogHeader className="pb-3 text-center sm:pb-5 sm:text-center">
+                  <DialogTitle className="text-xl font-normal tracking-tight text-[#071F2A] sm:text-2xl">Compare Rewards</DialogTitle>
+                  <DialogDescription className="text-xs text-gray-500">See the ongoing perks included at each level</DialogDescription>
+                </DialogHeader>
+                <div className="hidden min-h-0 h-full overflow-auto bg-white md:block">
+                <table className="h-full w-full min-w-[1050px] table-fixed border-collapse text-left text-sm">
+                  <thead>
                     <tr>
-                      <th scope="col" className="sticky left-0 z-10 border-b border-r border-gray-200 bg-gray-50 px-4 py-3 text-[10px] font-semibold uppercase tracking-wide text-gray-500">Tier benefit</th>
-                      {membershipTiers.map((tier, index) => <th key={tier.name} scope="col" className={`border-b border-gray-200 px-4 py-3 text-center text-[10px] font-semibold uppercase tracking-wide ${index === currentMembershipTierIndex ? "bg-[#071F2A] text-white" : "text-[#071F2A]"}`}>{tier.name}</th>)}
+                      <th scope="col" className="w-52 border-b border-gray-200 px-5 py-5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Tier benefit</th>
+                      {membershipComparisonRows.map((row) => {
+                        const isCurrent = row.tier === currentMembershipTier.name;
+                        return <th key={row.tier} scope="col" className={`border-b border-gray-200 px-5 py-5 text-center ${isCurrent ? "bg-gray-200" : "bg-white"}`}>
+                          <span className="flex flex-col items-center gap-2">
+                            <span className="h-4 text-xs font-normal leading-4 text-[#071F2A]">{isCurrent ? "My current tier" : "\u00a0"}</span>
+                            <span style={{ color: membershipTierTextColors[row.tier] }} className="text-lg font-medium">{row.tier}</span>
+                            <span className="text-sm font-normal text-[#071F2A]">{row.spend}</span>
+                          </span>
+                        </th>;
+                      })}
                     </tr>
                   </thead>
                   <tbody>
-                    {membershipComparisonRows.map((row) => <tr key={row.label}>
-                      <th scope="row" className="sticky left-0 border-b border-r border-gray-200 bg-white px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-600">{row.label}</th>
-                      {row.values.map((value, index) => <td key={index} className={`border-b border-gray-200 px-4 py-3 text-center ${index === currentMembershipTierIndex ? "bg-gray-50 font-semibold text-[#071F2A]" : "text-gray-600"}`}>{value}</td>)}
+                    {([
+                      { label: "Birthday voucher", key: "birthday" },
+                      { label: "Permanent discount", key: "discount" },
+                      { label: "Free standard delivery", key: "delivery" },
+                      { label: "Fashion concierge", key: "support" },
+                    ] as const).map((benefit) => <tr key={benefit.key}>
+                      <th scope="row" className="border-b border-gray-100 bg-white px-5 py-5 text-left text-sm font-normal text-[#071F2A]">{benefit.label}</th>
+                      {membershipComparisonRows.map((row) => <td key={row.tier} className={`border-b border-gray-100 px-5 py-5 text-center text-sm ${row.tier === currentMembershipTier.name ? "bg-gray-200 font-medium text-[#071F2A]" : "text-gray-700"}`}>
+                        {benefit.key === "support" ? (row.support ? <span className="flex flex-col items-center gap-1"><span className="text-base leading-none text-[#071F2A]">&#10003;</span><span className="text-[11px] font-normal leading-tight text-gray-600">{row.support}</span></span> : null) : benefit.key === "delivery" ? (row.delivery ? <span className="flex flex-col items-center gap-1"><span className="text-base leading-none text-[#071F2A]">&#10003;</span><span className="text-[11px] font-normal leading-tight text-gray-600">{row.delivery}</span></span> : null) : row[benefit.key]}
+                      </td>)}
                     </tr>)}
                   </tbody>
                 </table>
-              </div>
-            </section>
+                </div>
+                <div className="space-y-3 md:hidden">
+                  {membershipComparisonRows.map((row) => {
+                    const isCurrent = row.tier === currentMembershipTier.name;
+                    const mobileBenefits = [
+                      { label: "Birthday voucher", value: row.birthday === "—" ? "" : row.birthday },
+                      { label: "Permanent discount", value: row.discount },
+                      { label: "Free standard delivery", value: row.delivery },
+                      { label: "Fashion concierge", value: row.support ? row.support : "" },
+                    ].filter((benefit) => benefit.value);
+                    return <section key={row.tier} className={`border p-4 ${isCurrent ? "border-gray-300 bg-gray-100" : "border-gray-200 bg-white"}`}>
+                      <div className="flex flex-col items-start gap-1 pb-1">
+                        <span className="h-4 text-[10px] font-normal leading-4 text-gray-600">{isCurrent ? "My current tier" : "\u00a0"}</span>
+                        <h3 style={{ color: membershipTierTextColors[row.tier] }} className="text-base font-medium uppercase tracking-wide">{row.tier}</h3>
+                        <p className="text-sm text-[#071F2A]">{row.spend}</p>
+                      </div>
+                      <dl className="mt-3 grid gap-3 text-xs">
+                        {mobileBenefits.map((benefit) => <div key={benefit.label} className="flex justify-between gap-4 border-t border-gray-200 pt-2"><dt className="text-gray-500">{benefit.label}</dt><dd className="max-w-[58%] text-right font-medium text-gray-800">{benefit.label === "Free standard delivery" || benefit.label === "Fashion concierge" ? <span className="flex flex-col items-center gap-1 text-center"><span className="text-base leading-none text-[#071F2A]">&#10003;</span><span className="text-[11px] font-normal leading-tight text-gray-600">{benefit.value}</span></span> : benefit.value}</dd></div>)}
+                      </dl>
+                    </section>;
+                  })}
+                </div>
+              </DialogContent>
+            </Dialog>
 
-            <section id="points-ledger" className="scroll-mt-24 space-y-4">
-              <div>
-                <h2 className="text-sm font-semibold uppercase tracking-[1.2px] text-[#071F2A]">Full points history</h2>
-                <p className="mt-1 text-xs text-gray-500">All recent points activity</p>
-              </div>
-              <Card className="rounded-none border-gray-200 bg-white shadow-none">
-                <CardContent className="divide-y divide-gray-200 px-5 py-1">
-                  {membership.activity.map((entry) => <div key={entry.id} className="flex items-center justify-between gap-4 py-4">
-                    <div className="min-w-0"><p className="text-xs font-semibold text-[#071F2A]">{entry.title}</p><p className="mt-1 truncate text-xs text-gray-500">{entry.detail}</p></div>
-                    <div className="shrink-0 text-right"><p className="text-xs font-semibold tabular-nums text-green-700">+{entry.points.toLocaleString()} pts</p><p className="mt-1 text-[10px] text-gray-400">{new Date(entry.date).toLocaleDateString()}</p></div>
-                  </div>)}
-                </CardContent>
-              </Card>
-            </section>
           </div>
         </TabsContent>
 
@@ -1191,6 +1257,12 @@ export default function DashboardPage() {
                   </div>
                 </CardContent>
               </Card>
+              <div className="border border-gray-200 bg-white p-5 sm:p-6">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-[#071F2A]">Birthday</h3>
+                <p className="mt-1 text-xs text-gray-500">Used to prepare your annual birthday voucher.</p>
+                <label htmlFor="account-membership-birthday" className="mt-4 block text-[10px] font-semibold uppercase tracking-wide text-gray-500">Date of birth</label>
+                <input id="account-membership-birthday" type="date" value={membership.birthday} onChange={(event) => setMembership((current) => ({ ...current, birthday: event.target.value }))} className="mt-2 block h-11 w-full max-w-sm border border-gray-300 bg-white px-3 text-sm text-[#071F2A] outline-none focus:border-[#071F2A]" />
+              </div>
             </section>
 
             <section className="space-y-4">
