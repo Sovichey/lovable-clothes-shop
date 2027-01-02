@@ -29,8 +29,8 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const regions = [
-  { id: "kh", name: "Cambodia", language: "Khmer", flag: "🇰🇭" },
-  { id: "uk", name: "United Kingdom", language: "English", flag: "🇬🇧" },
+  { id: "kh", name: "Cambodia", language: "Khmer", flag: "/flags/khmer-flag.png" },
+  { id: "uk", name: "United Kingdom", language: "English", flag: "/flags/uk-flag.png" },
 ];
 
 const mobileCategories = [
@@ -451,7 +451,7 @@ export function Header() {
                   onClick={() => setIsDesktopRegionOpen((open) => !open)}
                 >
                   <Image
-                    src={selectedRegion === "kh" ? "/flags/khmer-flag.png" : "/flags/uk-flag.png"}
+                    src={currentRegion.flag}
                     alt={`${currentRegion.name} flag`}
                     width={24}
                     height={24}
@@ -459,7 +459,7 @@ export function Header() {
                   />
                 </Button>
               {isDesktopRegionOpen && (
-                <div role="menu" aria-label="Country, language, and currency" className="absolute right-0 top-full z-[110] mt-2 w-60 border border-gray-200 bg-white p-2 text-[#071F2A] shadow-xl">
+                <div role="menu" aria-label="Country, language, and currency" className="absolute right-0 top-full z-[110] mt-2 w-72 border border-gray-200 bg-white p-2 text-[#071F2A] shadow-xl">
                   <p className="px-2 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Country / Language</p>
                   {regions.map((region) => (
                     <button
@@ -473,8 +473,8 @@ export function Header() {
                       }}
                       className="flex w-full items-center gap-2 px-2 py-2 text-left text-sm hover:bg-gray-100"
                     >
-                      <span aria-hidden="true">{region.flag}</span>
-                      <span>{region.name}</span>
+                      <Image aria-hidden="true" src={region.flag} alt="" width={24} height={24} className="h-5 w-5 shrink-0 rounded-full object-cover" />
+                      <span className="whitespace-nowrap">{region.name}</span>
                       <span className="ml-auto text-xs text-gray-500">{region.language}</span>
                     </button>
                   ))}
@@ -675,7 +675,7 @@ export function Header() {
                     >
                       <span className="flex min-w-0 items-center gap-3">
                         <Image
-                          src={selectedRegion === "kh" ? "/flags/khmer-flag.png" : "/flags/uk-flag.png"}
+                          src={currentRegion.flag}
                           alt=""
                           width={24}
                           height={24}
@@ -698,8 +698,8 @@ export function Header() {
                     >
                       {regions.map((region) => (
                         <DropdownMenuRadioItem key={region.id} value={region.id}>
-                          <span aria-hidden="true">{region.flag}</span>
-                          <span>{region.name}</span>
+                          <Image aria-hidden="true" src={region.flag} alt="" width={24} height={24} className="h-5 w-5 shrink-0 rounded-full object-cover" />
+                          <span className="whitespace-nowrap">{region.name}</span>
                           <span className="ml-auto text-muted-foreground">
                             {region.language}
                           </span>

@@ -290,7 +290,7 @@ export default function CheckoutPage() {
     }
     try {
       const savedMembership = JSON.parse(window.localStorage.getItem("fashion-haven-membership") || "null") as { rollingSpend?: unknown } | null;
-      const spend = typeof savedMembership?.rollingSpend === "number" ? Math.max(3000, savedMembership.rollingSpend) : 3000;
+      const spend = typeof savedMembership?.rollingSpend === "number" ? Math.max(3800, savedMembership.rollingSpend) : 3800;
       const tier = [
         { name: "Bronze", threshold: 0, discount: 0 },
         { name: "Silver", threshold: 1000, discount: 10 },
@@ -505,10 +505,10 @@ export default function CheckoutPage() {
     window.localStorage.setItem(ORDER_HISTORY_STORAGE_KEY, JSON.stringify([...savedOrders.filter((order) => order.orderNumber !== receipt.orderNumber), receipt]));
     try {
       const savedMembership = JSON.parse(window.localStorage.getItem("fashion-haven-membership") || "null") as { rollingSpend?: unknown; birthday?: unknown } | null;
-      const currentSpend = typeof savedMembership?.rollingSpend === "number" ? Math.max(3000, savedMembership.rollingSpend) : 3000;
+      const currentSpend = typeof savedMembership?.rollingSpend === "number" ? Math.max(3800, savedMembership.rollingSpend) : 3800;
       window.localStorage.setItem("fashion-haven-membership", JSON.stringify({ ...savedMembership, rollingSpend: currentSpend + Math.max(0, discountedSubtotal) }));
     } catch {
-      window.localStorage.setItem("fashion-haven-membership", JSON.stringify({ rollingSpend: 3000 + Math.max(0, discountedSubtotal) }));
+      window.localStorage.setItem("fashion-haven-membership", JSON.stringify({ rollingSpend: 3800 + Math.max(0, discountedSubtotal) }));
     }
     window.localStorage.setItem(ORDER_SUCCESS_PENDING_KEY, "true");
     setOrderFinished(true);
@@ -523,6 +523,11 @@ export default function CheckoutPage() {
     return sum + (isSaleItem ? 0 : item.product.price * item.quantity * membershipDiscount / 100);
   }, 0);
   const tierDiscountedSubtotal = Math.max(0, subtotal - membershipDiscountAmount);
+  const hasFreeStandardDelivery = total > 50
+    || (membershipTierName === "Gold" && tierDiscountedSubtotal >= 35)
+    || membershipTierName === "Platinum"
+    || membershipTierName === "Diamond";
+  const hasFreeExpressDelivery = membershipTierName === "Diamond";
   const couponSavings = getCouponSavings(appliedCoupon, tierDiscountedSubtotal);
   const discountedSubtotal = tierDiscountedSubtotal - couponSavings;
   const today = getPhnomPenhCalendarDate();
@@ -531,7 +536,7 @@ export default function CheckoutPage() {
   const isPhnomPenh = formData.province === "12" || normalizeLocationName(selectedSavedAddress?.province ?? "") === "phnompenh";
   const isSameDayAvailable = phnomPenhMinutes !== null && phnomPenhMinutes < 17 * 60;
   const sameDayArrival = `${formatPhnomPenhTimeAfter(120)}–${formatPhnomPenhTimeAfter(180)} today`;
-  const deliveryCost = deliveryMethod === "same-day" && isPhnomPenh && isSameDayAvailable ? 4.5 : deliveryMethod === "express" ? 3 : total > 50 ? 0 : 1.5;
+  const deliveryCost = deliveryMethod === "same-day" && isPhnomPenh && isSameDayAvailable ? 4.5 : deliveryMethod === "express" ? (hasFreeExpressDelivery ? 0 : 3) : hasFreeStandardDelivery ? 0 : 1.5;
   const displayedDeliveryCost = checkoutStep === 1 ? 0 : deliveryCost;
   const SelectedDeliveryIcon = deliveryMethod === "same-day" ? Bike : deliveryMethod === "express" ? Truck : Package;
   const tax = discountedSubtotal * 0.08;
@@ -723,8 +728,8 @@ export default function CheckoutPage() {
               <h2 className="border-b border-gray-200 pb-3 text-base font-semibold uppercase tracking-[1px]">Delivery Method</h2>
               <div className="space-y-3">
                 {([
-                  { id: "standard" as const, title: "Standard Delivery", icon: Package, price: total > 50 ? "Free" : formatCurrency(1.5), arrival: `Estimated arrival ${standardArrival}`, detail: "Free for orders over $50" },
-                  { id: "express" as const, title: "Express Delivery", icon: Truck, price: formatCurrency(3), arrival: `Estimated arrival Tomorrow (${expressArrival})`, detail: "Next business day" },
+                  { id: "standard" as const, title: "Standard Delivery", icon: Package, price: hasFreeStandardDelivery ? "Free" : formatCurrency(1.5), arrival: `Estimated arrival ${standardArrival}`, detail: membershipTierName === "Platinum" || membershipTierName === "Diamond" ? `Free for ${membershipTierName} members` : membershipTierName === "Gold" ? "Free for Gold orders $35+; otherwise free over $50" : "Free for orders over $50" },
+                  { id: "express" as const, title: "Express Delivery", icon: Truck, price: hasFreeExpressDelivery ? "Free" : formatCurrency(3), arrival: `Estimated arrival Tomorrow (${expressArrival})`, detail: hasFreeExpressDelivery ? "Included with Diamond membership" : "Next business day" },
                   { id: "same-day" as const, title: "Same-Day Delivery", icon: Bike, price: formatCurrency(4.5), arrival: isSameDayAvailable ? `Estimated arrival: ${sameDayArrival}` : "Same-day orders close at 5:00 PM Phnom Penh time", detail: !isPhnomPenh ? "Available in Phnom Penh only" : isSameDayAvailable ? "Usually delivered 2–3 hours after ordering; by 8:00 PM" : "Available again tomorrow", disabled: !isPhnomPenh || !isSameDayAvailable },
                 ]).map((option) => (
                   <label

@@ -20,6 +20,8 @@ export default function CartPage() {
   const [appliedCoupon, setAppliedCoupon] = useState("")
   const [couponMessage, setCouponMessage] = useState("")
   const [isCouponOpen, setIsCouponOpen] = useState(false)
+  const [membershipDiscount, setMembershipDiscount] = useState(15)
+  const [membershipTierName, setMembershipTierName] = useState("Gold")
 
   useEffect(() => {
     const savedCoupon = window.localStorage.getItem(CART_COUPON_STORAGE_KEY) || ""
@@ -31,8 +33,32 @@ export default function CartPage() {
     }
   }, [])
 
-  const couponSavings = getCouponSavings(appliedCoupon, total)
-  const discountedSubtotal = total - couponSavings
+  useEffect(() => {
+    try {
+      const savedMembership = JSON.parse(window.localStorage.getItem("fashion-haven-membership") || "null") as { rollingSpend?: unknown } | null
+      const spend = typeof savedMembership?.rollingSpend === "number" ? Math.max(3800, savedMembership.rollingSpend) : 3800
+      const tier = [
+        { name: "Bronze", threshold: 0, discount: 0 },
+        { name: "Silver", threshold: 1000, discount: 10 },
+        { name: "Gold", threshold: 3000, discount: 15 },
+        { name: "Platinum", threshold: 6000, discount: 20 },
+        { name: "Diamond", threshold: 10000, discount: 30 },
+      ].reverse().find((level) => spend >= level.threshold)
+      setMembershipDiscount(tier?.discount ?? 0)
+      setMembershipTierName(tier?.name ?? "Bronze")
+    } catch {
+      setMembershipDiscount(15)
+      setMembershipTierName("Gold")
+    }
+  }, [])
+
+  const membershipDiscountAmount = items.reduce((sum, item) => {
+    const isSaleItem = Boolean(item.product.salePrice && item.product.salePrice < item.product.price)
+    return sum + (isSaleItem ? 0 : item.product.price * item.quantity * membershipDiscount / 100)
+  }, 0)
+  const tierDiscountedSubtotal = Math.max(0, total - membershipDiscountAmount)
+  const couponSavings = getCouponSavings(appliedCoupon, tierDiscountedSubtotal)
+  const discountedSubtotal = tierDiscountedSubtotal - couponSavings
   const deliveryCost = 0
   const tax = discountedSubtotal * 0.08
   const orderTotal = discountedSubtotal + deliveryCost + tax
@@ -40,7 +66,7 @@ export default function CartPage() {
   const applyCoupon = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const normalizedCoupon = couponInput.trim().toUpperCase()
-    if (getCouponSavings(normalizedCoupon, total) <= 0) {
+    if (getCouponSavings(normalizedCoupon, tierDiscountedSubtotal) <= 0) {
       setCouponMessage("That coupon code isn’t valid.")
       return
     }
@@ -101,11 +127,12 @@ export default function CartPage() {
         {/* Cart Items */}
         <div className="lg:col-span-2 space-y-4">
           {items.map((item) => {
-            const hasDiscount = item.product.salePrice && item.product.salePrice < item.product.price
-            const currentPrice = item.product.salePrice || item.product.price
-            const discountPercentage = hasDiscount
+            const isSaleItem = Boolean(item.product.salePrice && item.product.salePrice < item.product.price)
+            const currentPrice = isSaleItem ? item.product.salePrice! : item.product.price * (1 - membershipDiscount / 100)
+            const hasDiscount = isSaleItem || membershipDiscount > 0
+            const discountPercentage = isSaleItem
               ? Math.round(((item.product.price - item.product.salePrice!) / item.product.price) * 100)
-              : 0
+              : membershipDiscount
             const primaryImage = item.product.images.find((img) => img.isPrimary) || item.product.images[0]
 
             return (
@@ -259,6 +286,12 @@ export default function CartPage() {
                 <span>Subtotal ({itemCount} items)</span>
                 <span>{formatCurrency(total)}</span>
               </div>
+              {membershipDiscountAmount > 0 && (
+                <div className="flex justify-between text-emerald-700">
+                  <span>{membershipTierName} member discount ({membershipDiscount}%)</span>
+                  <span>−{formatCurrency(membershipDiscountAmount)}</span>
+                </div>
+              )}
               {couponSavings > 0 && (
                 <div className="flex justify-between text-emerald-700">
                   <span>Coupon ({appliedCoupon})</span>

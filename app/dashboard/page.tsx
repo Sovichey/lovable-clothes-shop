@@ -5,7 +5,7 @@ import type { ChangeEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Award, CheckCircle2, ChevronDown, ChevronRight, CreditCard, Download, Gift, Laptop, LoaderCircle, LockOpen, LogOut, MapPin, MoreVertical, Percent, PencilLine, Plus, Redo2, Settings, Smartphone, Trash2, Truck, UserRound, Package, BookUser } from "lucide-react";
+import { Award, CheckCircle2, ChevronDown, ChevronRight, CreditCard, Download, Gift, Laptop, LoaderCircle, LogOut, MapPin, MoreVertical, Percent, PencilLine, Plus, Redo2, Settings, Smartphone, Trash2, Truck, UserRound, Package, BookUser } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import {
@@ -90,7 +90,7 @@ const membershipComparisonRows = [
 ] as const;
 
 const initialMembershipState: MembershipState = {
-  rollingSpend: 3000,
+  rollingSpend: 3800,
   birthday: "",
 };
 
@@ -161,6 +161,7 @@ export default function DashboardPage() {
   const [isSignOutDialogOpen, setIsSignOutDialogOpen] = useState(false);
   const [profileAvatar, setProfileAvatar] = useState("/avatars/a1.png");
   const [profileDetails, setProfileDetails] = useState({ firstName: mockUser.firstName, lastName: mockUser.lastName, email: mockUser.email, phone: mockUser.phone });
+  const [profileBirthdayDraft, setProfileBirthdayDraft] = useState("");
   const [isProfileEditing, setIsProfileEditing] = useState(false);
   const [securityPreferences, setSecurityPreferences] = useState({ twoFactor: false, signInAlerts: true, smsOrderUpdates: true, emailOrderUpdates: true, restockAlerts: false, priceDrops: false, promoNewsletters: false });
   const [membership, setMembership] = useState<MembershipState>(initialMembershipState);
@@ -223,7 +224,6 @@ export default function DashboardPage() {
   const filteredHistoryOrders = orderStatusFilter === "all"
     ? historyOrders
     : historyOrders.filter((order) => order.status.toLowerCase() === orderStatusFilter);
-  const membershipPurchaseHistory = [...historyOrders].sort((left, right) => new Date(right.date).getTime() - new Date(left.date).getTime()).slice(0, 4);
   const currentMembershipTier = [...membershipTiers].reverse().find((tier) => membership.rollingSpend >= tier.threshold) || membershipTiers[0];
   const currentMembershipTierIndex = membershipTiers.findIndex((tier) => tier.name === currentMembershipTier.name);
   const nextMembershipTier = membershipTiers.find((tier) => tier.threshold > currentMembershipTier.threshold);
@@ -658,6 +658,7 @@ export default function DashboardPage() {
 
   const saveProfileDetails = () => {
     window.localStorage.setItem("fashion-haven-profile-details", JSON.stringify(profileDetails));
+    setMembership((current) => ({ ...current, birthday: profileBirthdayDraft }));
     markSettingsSaving();
     setIsProfileEditing(false);
     addToast({ type: "success", title: "Profile saved", message: "Your profile details have been saved on this device." });
@@ -676,6 +677,7 @@ export default function DashboardPage() {
     } catch {
       setProfileDetails({ firstName: mockUser.firstName, lastName: mockUser.lastName, email: mockUser.email, phone: mockUser.phone });
     }
+    setProfileBirthdayDraft(membership.birthday);
     setIsProfileEditing(false);
     setSettingsSaveStatus("saved");
     if (saveStatusTimerRef.current) clearTimeout(saveStatusTimerRef.current);
@@ -748,9 +750,9 @@ export default function DashboardPage() {
               { id: "settings", label: "Account Settings", icon: Settings },
             ] as const).map((item) => {
               const Icon = item.icon;
-              if (item.id === "membership") return <Link key={item.id} href="/dashboard?tab=membership" aria-current={activeTab === "membership" ? "page" : undefined} className={`flex min-h-11 items-center gap-2.5 border-l-2 px-2.5 py-2 text-left text-[10px] font-medium uppercase tracking-[0.45px] transition-colors sm:text-xs lg:px-3 ${activeTab === "membership" ? "border-[#071F2A] bg-gray-50 text-[#071F2A]" : "border-transparent text-gray-600 hover:bg-gray-50 hover:text-[#071F2A]"}`}>
+              if (item.id === "membership") return <button key={item.id} type="button" onClick={() => { setActiveTab("membership"); router.push("/dashboard?tab=membership", { scroll: false }); }} aria-current={activeTab === "membership" ? "page" : undefined} className={`flex min-h-11 items-center gap-2.5 border-l-2 px-2.5 py-2 text-left text-[10px] font-medium uppercase tracking-[0.45px] transition-colors sm:text-xs lg:px-3 ${activeTab === "membership" ? "border-[#071F2A] bg-gray-50 text-[#071F2A]" : "border-transparent text-gray-600 hover:bg-gray-50 hover:text-[#071F2A]"}`}>
                 <Icon aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={1.7} /><span>{item.label}</span>
-              </Link>;
+              </button>;
               const selected = activeTab === item.id;
               return <button key={item.id} type="button" onClick={() => setActiveTab(item.id)} aria-current={selected ? "page" : undefined} className={`flex min-h-11 items-center gap-2.5 border-l-2 px-2.5 py-2 text-left text-[10px] font-medium uppercase tracking-[0.45px] transition-colors sm:text-xs lg:px-3 ${selected ? "border-[#071F2A] bg-gray-50 text-[#071F2A]" : "border-transparent text-gray-600 hover:bg-gray-50 hover:text-[#071F2A]"}`}>
                 <Icon aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={1.7} /><span>{item.label}</span>
@@ -867,10 +869,10 @@ export default function DashboardPage() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="membership" className="row-start-2 space-y-8 lg:col-start-2 lg:row-start-2">
-          <div className="space-y-8">
+        <TabsContent value="membership" className="row-start-2 space-y-10 sm:space-y-12 lg:col-start-2 lg:row-start-2">
+          <div className="space-y-10 sm:space-y-12">
             <Card className="rounded-none border-gray-200 bg-gray-100 text-[#071F2A] shadow-none">
-              <CardContent className="space-y-6 p-5 sm:p-7">
+              <CardContent className="space-y-7 p-6 sm:p-8">
                 <div className="grid grid-cols-[1fr_auto] items-start gap-4">
                   <div>
                     <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-gray-500">Current tier</p>
@@ -880,15 +882,15 @@ export default function DashboardPage() {
                     </div>
                     <p className="mt-3 text-xs text-gray-600">Member since Sep 2024</p>
                   </div>
-                  <button type="button" onClick={() => setIsTierComparisonOpen(true)} className="inline-flex h-9 items-center justify-center gap-2 border border-[#071F2A] bg-white px-3 text-center text-[9px] font-semibold uppercase tracking-wide text-[#071F2A] transition-colors hover:bg-[#071F2A] hover:text-white sm:px-4 sm:text-[10px]">Compare All Tiers <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /></button>
+                  <button type="button" onClick={() => setIsTierComparisonOpen(true)} className="inline-flex h-9 items-center justify-center gap-2 border border-[#071F2A] bg-[#071F2A] px-3 text-center text-[9px] font-semibold uppercase tracking-wide text-white transition-colors hover:bg-white hover:text-[#071F2A] sm:px-4 sm:text-[10px]">Compare All Tiers <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /></button>
                 </div>
                 <div>
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wide text-gray-600">
-                    <span>{nextMembershipTier ? `$${(nextMembershipTier.threshold - membership.rollingSpend).toLocaleString()} spend to ${nextMembershipTier.name}` : "Top tier unlocked"}</span>
-                    <span>${membership.rollingSpend.toLocaleString()} / ${nextMembershipTier ? nextMembershipTier.threshold.toLocaleString() : currentMembershipTier.threshold.toLocaleString()} spend</span>
+                    <span>{nextMembershipTier ? `$${(nextMembershipTier.threshold - membership.rollingSpend).toLocaleString()} to ${nextMembershipTier.name}` : "Top tier unlocked"}</span>
+                    <span>${membership.rollingSpend.toLocaleString()} / ${nextMembershipTier ? nextMembershipTier.threshold.toLocaleString() : currentMembershipTier.threshold.toLocaleString()}</span>
                   </div>
                   <div role="progressbar" aria-label="Progress to next membership tier" aria-valuenow={tierProgress} aria-valuemin={0} aria-valuemax={100} className="h-2 w-full bg-gray-300">
-                    <div className="h-full bg-[#071F2A] transition-[width] duration-500" style={{ width: `${tierProgress}%` }} />
+                    <div className="h-full transition-[width] duration-500" style={{ width: `${tierProgress}%`, backgroundColor: membershipTierTextColors[currentMembershipTier.name] }} />
                   </div>
                   {nextMembershipTier && <div className="mt-2 flex justify-between text-[9px] font-semibold uppercase tracking-wide"><span style={{ color: membershipTierTextColors[currentMembershipTier.name] }}>{currentMembershipTier.name}</span><span style={{ color: membershipTierTextColors[nextMembershipTier.name] }}>{nextMembershipTier.name}</span></div>}
                   <div className="relative mt-7 px-0.5">
@@ -916,16 +918,16 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
 
-            <div className="space-y-8">
-              <section className="space-y-4">
+            <div className="space-y-10 sm:space-y-12">
+              <section className="space-y-5">
                 <div>
                   <h2 className="text-sm font-semibold uppercase tracking-[1.2px] text-[#071F2A]">Your {currentMembershipTier.name} Benefits</h2>
                   <p className="mt-1 text-xs text-gray-500">These perks are active with your membership</p>
                 </div>
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid gap-5 sm:grid-cols-3">
                   {(membershipPerks[currentMembershipTier.name] || membershipPerks.Bronze).map((perk) => {
                     const BenefitIcon = perk.toLowerCase().includes("birthday") ? Gift : perk.toLowerCase().includes("delivery") ? Truck : perk.includes("% off") ? Percent : CheckCircle2;
-                    return <div key={perk} className="relative flex min-h-44 flex-col items-center justify-start gap-4 overflow-hidden border border-gray-200 bg-white px-6 pb-7 pt-9 text-center">
+                    return <div key={perk} className="relative flex min-h-44 flex-col items-center justify-start gap-5 overflow-hidden border border-gray-200 bg-white px-6 pb-8 pt-10 text-center">
                       <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border bg-gray-50" style={{ borderColor: `${membershipTierTextColors[currentMembershipTier.name]}55` }}>
                         <BenefitIcon aria-hidden="true" className="h-6 w-6" style={{ color: membershipTierTextColors[currentMembershipTier.name] }} />
                       </span>
@@ -935,34 +937,35 @@ export default function DashboardPage() {
                 </div>
               </section>
 
-              <section className="border border-gray-200 bg-gray-50 p-4 sm:p-5">
+              <section className="flex w-full flex-col overflow-hidden border border-gray-200 bg-white sm:min-h-36 sm:flex-row sm:items-center sm:gap-5">
+                <Image src="/banners/birthday-reward.png" alt="" width={800} height={300} className="h-40 w-full shrink-0 object-cover sm:h-36 sm:w-40" />
+                <div className="flex flex-1 flex-col items-start gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:py-4 sm:pl-0 sm:pr-6">
+                  <div><h2 className="text-sm font-semibold uppercase tracking-[1.2px] text-[#071F2A]">Birthday reward</h2><p className="mt-1 text-xs font-medium text-gray-700">Voucher: {membershipComparisonRows.find((row) => row.tier === currentMembershipTier.name)?.birthday.replace(" voucher", "")}</p><p className="mt-5 max-w-lg text-xs leading-relaxed text-gray-500">Add your birthday in Account settings to get your reward during your birthday month.</p></div>
+                  <button type="button" onClick={() => setIsBirthdayDialogOpen(true)} className="inline-flex h-9 shrink-0 items-center gap-2 border border-[#071F2A] bg-[#071F2A] px-3 text-[9px] font-semibold uppercase tracking-wide text-white transition-colors hover:bg-white hover:text-[#071F2A] sm:px-4 sm:text-[10px]">View benefit <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" /></button>
+                </div>
+              </section>
+
+              <section className="border border-gray-200 bg-white p-5 sm:p-6">
                 {nextMembershipTier ? <>
                   <p className="text-[10px] font-semibold uppercase tracking-[1.3px] text-gray-500">Your next upgrade</p>
-                  <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="mt-3 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <h2 style={{ color: membershipTierTextColors[nextMembershipTier.name] }} className="text-lg font-semibold uppercase tracking-wide">{nextMembershipTier.name}</h2>
-                      <p className="mt-1 text-xs text-gray-600">Spend ${(nextMembershipTier.threshold - membership.rollingSpend).toLocaleString()} more to unlock this tier.</p>
+                      <p className="mt-1 text-sm text-gray-700">Only <strong className="text-[#071F2A]">${(nextMembershipTier.threshold - membership.rollingSpend).toLocaleString()} more</strong> to unlock your {nextMembershipTier.name} benefits.</p>
                     </div>
-                    <button type="button" onClick={() => setIsTierComparisonOpen(true)} className="inline-flex h-10 w-fit shrink-0 items-center gap-2 border border-[#071F2A] bg-white px-4 text-[10px] font-semibold uppercase tracking-wide text-[#071F2A] hover:bg-[#071F2A] hover:text-white">Compare All Tiers <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" /></button>
+                    <button type="button" onClick={() => setIsTierComparisonOpen(true)} className="inline-flex h-10 w-fit shrink-0 items-center gap-2 border border-[#071F2A] bg-[#071F2A] px-4 text-[10px] font-semibold uppercase tracking-wide text-white transition-colors hover:bg-white hover:text-[#071F2A]">Compare All Tiers <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" /></button>
                   </div>
-                  <div className="mt-4 divide-y divide-gray-200 border-t border-gray-200">
-                    {membershipPerks[nextMembershipTier.name].map((perk) => <div key={perk} className="flex items-center gap-3 py-3">
-                      <LockOpen aria-hidden="true" className="h-4 w-4 shrink-0 text-[#071F2A]" />
+                  <div className="mt-5 divide-y divide-gray-200 border-t border-gray-200">
+                    {membershipPerks[nextMembershipTier.name].map((perk) => <div key={perk} className="flex items-center gap-3 py-4">
+                      <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0" style={{ color: membershipTierTextColors[nextMembershipTier.name] }} />
                       <span className="text-sm text-gray-700">{perk}</span>
                     </div>)}
                   </div>
                 </> : <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><p className="text-sm font-semibold text-[#071F2A]">You have unlocked the highest tier.</p><button type="button" onClick={() => setIsTierComparisonOpen(true)} className="inline-flex h-10 w-fit items-center gap-2 border border-[#071F2A] bg-white px-4 text-[10px] font-semibold uppercase tracking-wide text-[#071F2A] hover:bg-[#071F2A] hover:text-white">Compare All Tiers <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" /></button></div>}
               </section>
 
-              <section className="flex w-full flex-col overflow-hidden border border-gray-200 bg-white sm:min-h-36 sm:flex-row sm:items-center sm:gap-5">
-                <Image src="/banners/birthday-reward.png" alt="" width={800} height={300} className="h-40 w-full shrink-0 object-cover sm:h-36 sm:w-40" />
-                <div className="flex flex-1 flex-col items-start gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:py-3 sm:pl-0 sm:pr-6">
-                  <div><h2 className="text-sm font-semibold uppercase tracking-[1.2px] text-[#071F2A]">Birthday reward</h2><p className="mt-1 text-xs font-medium text-gray-700">Voucher: {membershipComparisonRows.find((row) => row.tier === currentMembershipTier.name)?.birthday.replace(" voucher", "")}</p><p className="mt-1 max-w-lg text-xs leading-relaxed text-gray-500">Add your birthday in Account settings to get your reward during your birthday month.</p></div>
-                  <button type="button" onClick={() => setIsBirthdayDialogOpen(true)} className="inline-flex h-9 shrink-0 items-center gap-2 border border-[#071F2A] bg-white px-3 text-[9px] font-semibold uppercase tracking-wide text-[#071F2A] transition-colors hover:bg-[#071F2A] hover:text-white sm:px-4 sm:text-[10px]">View benefit <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" /></button>
-                </div>
-              </section>
               <Dialog open={isBirthdayDialogOpen} onOpenChange={setIsBirthdayDialogOpen}>
-                <DialogContent className="z-[140] max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-4xl overflow-y-auto rounded-none border-gray-200 bg-white p-0 sm:w-[calc(100vw-4rem)]">
+                <DialogContent className="z-[140] inset-0 left-0 top-0 h-[100dvh] max-h-[100dvh] w-screen max-w-none translate-x-0 translate-y-0 overflow-y-auto overscroll-contain rounded-none border-gray-200 bg-white p-0 sm:bottom-auto sm:left-1/2 sm:right-auto sm:top-1/2 sm:h-auto sm:max-h-[calc(100dvh-4rem)] sm:w-[calc(100vw-4rem)] sm:max-w-4xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-none [&>button]:text-white sm:[&>button]:text-[#071F2A]">
                   <div className="relative h-52 w-full sm:h-72">
                     <Image src="/banners/birthday-reward.png" alt="" fill sizes="(max-width: 768px) 100vw, 896px" className="object-cover" />
                   </div>
@@ -978,9 +981,15 @@ export default function DashboardPage() {
                         {membershipComparisonRows.map((row) => <div key={row.tier} className={`grid grid-cols-[1fr_1fr_1fr] items-center py-3 text-sm ${row.tier === currentMembershipTier.name ? "font-semibold text-[#071F2A]" : "text-gray-600"}`}><span style={{ color: membershipTierTextColors[row.tier] }}>{row.tier}</span><span>{row.spend}</span><span className="text-right">{row.birthday}</span></div>)}
                       </div>
                     </section>
-                    <details className="border-b border-gray-200 pb-4">
-                      <summary className="cursor-pointer list-none text-sm font-medium uppercase tracking-wide text-[#071F2A]">Terms and conditions</summary>
-                      <p className="mt-3 text-xs leading-relaxed text-gray-600">Birthday vouchers are issued once per year for the member&apos;s birthday month. Voucher value is based on the current membership tier. Add or update your birthday from Account settings.</p>
+                    <details className="group border-t border-gray-200 pb-4 pt-3">
+                      <summary className="flex cursor-pointer list-none items-center justify-between border-b border-gray-200 pb-3 text-sm font-medium uppercase tracking-wide text-[#071F2A]">Terms and conditions <Plus aria-hidden="true" className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-45" /></summary>
+                      <ul className="mt-3 divide-y divide-gray-200 border-b border-gray-200 text-xs leading-relaxed text-gray-600">
+                        <li className="py-3">Add your correct date of birth in Account settings to qualify for a birthday voucher.</li>
+                        <li className="py-3">Each member may receive one birthday voucher per year, during their birthday month.</li>
+                        <li className="py-3">Voucher value is based on your membership tier when the reward is issued.</li>
+                        <li className="py-3">Use the voucher before the expiry date shown with the reward.</li>
+                        <li className="py-3">Birthday vouchers are non-transferable and cannot be exchanged for cash.</li>
+                      </ul>
                     </details>
                     <div className="flex justify-center">
                       <button type="button" onClick={() => { setIsBirthdayDialogOpen(false); router.push("/dashboard?tab=settings"); }} className="inline-flex h-12 items-center gap-3 bg-[#071F2A] px-8 text-sm font-semibold text-white hover:bg-[#183744]">Add Your Birthday <ChevronRight aria-hidden="true" className="h-4 w-4" /></button>
@@ -989,23 +998,6 @@ export default function DashboardPage() {
                 </DialogContent>
               </Dialog>
 
-              <section className="space-y-4">
-                <div>
-                  <div className="flex items-center justify-between gap-4">
-                    <h2 className="text-sm font-semibold uppercase tracking-[1.2px] text-[#071F2A]">Purchase history</h2>
-                    <Link href="/dashboard?tab=orders" className="inline-flex h-9 shrink-0 items-center justify-center gap-2 border border-[#071F2A] bg-white px-3 text-[9px] font-semibold uppercase tracking-wide text-[#071F2A] transition-colors hover:bg-[#071F2A] hover:text-white sm:px-4 sm:text-[10px]">View all <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" /></Link>
-                  </div>
-                  <p className="mt-1 text-xs text-gray-500">Your recent orders</p>
-                </div>
-                <Card className="rounded-none border-gray-200 bg-white shadow-none">
-                  <CardContent className="divide-y divide-gray-200 px-5 py-1">
-                    {membershipPurchaseHistory.length ? membershipPurchaseHistory.map((order) => <div key={`${order.id}-membership`} className="flex items-center justify-between gap-4 py-4">
-                      <div className="min-w-0"><p className="text-xs font-semibold text-[#071F2A]">{order.orderNumber}</p><p className="mt-1 text-xs text-gray-500">{new Date(order.date).toLocaleDateString()} · {order.status}</p></div>
-                      <span className="shrink-0 text-xs font-semibold tabular-nums text-[#071F2A]">{formatCurrency(order.total)}</span>
-                    </div>) : <p className="py-5 text-xs text-gray-500">Your purchases will appear here.</p>}
-                  </CardContent>
-                </Card>
-              </section>
             </div>
 
             <Dialog open={isTierComparisonOpen} onOpenChange={setIsTierComparisonOpen}>
@@ -1076,42 +1068,37 @@ export default function DashboardPage() {
         <TabsContent value="orders" className="row-start-2 space-y-6 lg:col-start-2 lg:row-start-2">
           <div className="space-y-4">
                 {filteredHistoryOrders.length > 0 ? filteredHistoryOrders.map((order) => (
-                  <div key={order.id} className="border border-gray-200 p-5 sm:p-6">
-                    <div className="flex items-center justify-between mb-4">
+                  <div key={order.id} className="border border-gray-200 bg-white p-4 sm:p-6">
+                    <div className="flex flex-col gap-3 border-b border-gray-200 pb-4 sm:flex-row sm:items-start sm:justify-between">
                       <div>
-                        <h3 className="font-semibold">{order.orderNumber}</h3>
-                        <p className="text-sm text-muted-foreground">
-                          Placed on {new Date(order.date).toLocaleDateString()}
-                        </p>
+                        <p className="text-[10px] font-semibold uppercase tracking-[1.2px] text-gray-500">Order</p>
+                        <h3 className="mt-1 text-sm font-semibold text-[#071F2A]">{order.orderNumber}</h3>
+                        <p className="mt-1 text-xs text-gray-500">Placed {new Date(order.date).toLocaleDateString()}</p>
                       </div>
-                      <div className="text-right">
+                      <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end sm:gap-1">
                         <Badge className={`rounded-none ${getStatusColor(order.status)}`}>
                           {order.status.charAt(0).toUpperCase() +
                             order.status.slice(1)}
                         </Badge>
-                        <p className="text-lg font-semibold mt-1">
-                          {formatCurrency(order.total)}
-                        </p>
+                        <p className="text-base font-semibold text-[#071F2A]">{formatCurrency(order.total)}</p>
                       </div>
                     </div>
 
-                    <div className="space-y-2">
+                    <div className="divide-y divide-gray-100">
                       {order.items.map((item, index) => (
                         <div
                           key={index}
-                          className="flex justify-between text-sm"
+                          className="flex items-start justify-between gap-4 py-3 text-sm"
                         >
                           <span>
                             {item.name} × {item.quantity}
                           </span>
-                          <span>
-                            {formatCurrency(item.price * item.quantity)}
-                          </span>
+                          <span className="shrink-0 font-medium text-[#071F2A]">{formatCurrency(item.price * item.quantity)}</span>
                         </div>
                       ))}
                     </div>
 
-                    <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                    <div className="mt-1 grid grid-cols-2 gap-2 border-t border-gray-200 pt-4 sm:flex sm:flex-wrap sm:justify-end">
                       <Button type="button" variant="outline" size="sm" onClick={() => setSelectedOrder(order)} className="w-full min-w-0 justify-center whitespace-nowrap rounded-none border-[#071F2A] bg-white text-[#071F2A] hover:bg-[#071F2A] hover:text-white sm:w-auto">
                         View Details
                       </Button>
@@ -1134,12 +1121,12 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 items-start gap-8">
           <section className="space-y-4">
             <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <div className="min-w-0"><h2 className="text-sm font-semibold uppercase tracking-wide text-[#071F2A]">Delivery Addresses</h2><p className="mt-1 text-xs text-gray-500">Choose a saved address during checkout.</p></div>
+              <div className="min-w-0"><h2 className="text-sm font-semibold uppercase tracking-[1.2px] text-[#071F2A]">Delivery Addresses</h2></div>
               <Button type="button" onClick={() => { setAddressDraft({ label: "", firstName: "", lastName: "", address: "", province: "", district: "", commune: "", postalCode: "", phone: "" }); setEditingAddressId(null); setShowAddressForm(true); setShowPaymentForm(false); setSavedDetailsError(""); }} className="h-10 w-full shrink-0 justify-center whitespace-nowrap rounded-none border border-[#071F2A] bg-[#071F2A] px-3 text-[10px] font-semibold uppercase tracking-wide text-white transition-colors hover:!bg-white hover:!text-[#071F2A] sm:w-[190px]"><Plus className="h-4 w-4" />Add Address</Button>
             </div>
-            <div className="border border-gray-200 bg-white">
-            <div className="flex flex-col gap-3 p-5 sm:p-6">
-              {savedAddresses.length > 0 && <p style={{ order: editingAddressId ? 1 : 2 }} className="text-[10px] font-semibold uppercase tracking-[1.2px] text-gray-500">Saved addresses · {savedAddresses.length}</p>}
+            <div>
+            <div className="flex flex-col gap-3">
+              
               {savedAddresses.length === 0 && !showAddressForm && <p className="order-2 border border-dashed border-gray-300 px-4 py-6 text-center text-sm text-gray-500">No saved delivery addresses yet.</p>}
               {savedAddresses.map((address, index) => editingAddressId === address.id ? null : <div key={address.id} style={{ order: editingAddressId ? index + 2 : index + 3 }} className="flex items-start justify-between gap-4 border border-gray-200 p-4 lg:p-3">
                 <div className="flex min-w-0 items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-gray-300 text-[#071F2A]"><MapPin className="h-5 w-5" strokeWidth={1.7} /></span><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-[#071F2A]">{address.label}</p>{address.isDefault && <span className="inline-flex h-[18px] shrink-0 items-center border border-gray-300 px-2 text-[9px] font-semibold uppercase leading-none tracking-wide text-gray-500">Default</span>}</div><p className="mt-2 text-sm text-gray-700 lg:mt-1 lg:text-xs">{address.firstName} {address.lastName}<span className="hidden lg:inline"> · {address.phone}</span></p><p className="mt-1 text-xs leading-5 text-gray-500 lg:leading-4">{address.address}<br />{address.commune}, {address.district}, {address.province}{address.postalCode ? ` ${address.postalCode}` : ""}<span className="lg:hidden"><br />{address.phone}</span></p></div></div>
@@ -1158,7 +1145,7 @@ export default function DashboardPage() {
                   <input aria-label="Commune or sangkat" placeholder="Commune / Sangkat *" value={addressDraft.commune} onChange={(event) => setAddressDraft({ ...addressDraft, commune: event.target.value })} className="h-11 rounded-none border border-gray-300 bg-white px-3 text-sm outline-none focus:border-[#071F2A]" />
                   <input aria-label="Postal code optional" placeholder="Postal code (optional)" value={addressDraft.postalCode} onChange={(event) => setAddressDraft({ ...addressDraft, postalCode: event.target.value })} className="h-11 rounded-none border border-gray-300 bg-white px-3 text-sm outline-none focus:border-[#071F2A]" />
                 </div>
-                <div className="flex gap-2"><Button type="button" onClick={saveAddress} className="h-10 rounded-none border border-[#071F2A] bg-[#071F2A] px-5 text-xs font-semibold uppercase tracking-wide text-white transition-colors hover:!bg-white hover:!text-[#071F2A]">{editingAddressId ? "Update Address" : "Save Address"}</Button><Button type="button" variant="outline" onClick={() => { setShowAddressForm(false); setEditingAddressId(null); setSavedDetailsError(""); }} className="h-10 rounded-none border-[#071F2A] bg-white px-5 text-xs font-semibold uppercase tracking-wide text-[#071F2A] transition-colors hover:bg-[#071F2A] hover:text-white">Cancel</Button></div>
+                <div className="flex justify-end gap-2"><Button type="button" onClick={saveAddress} className="h-10 rounded-none border border-[#071F2A] bg-[#071F2A] px-5 text-xs font-semibold uppercase tracking-wide text-white transition-colors hover:!bg-white hover:!text-[#071F2A]">{editingAddressId ? "Update Address" : "Save Address"}</Button><Button type="button" variant="outline" onClick={() => { setShowAddressForm(false); setEditingAddressId(null); setSavedDetailsError(""); }} className="h-10 rounded-none border-[#071F2A] bg-white px-5 text-xs font-semibold uppercase tracking-wide text-[#071F2A] transition-colors hover:bg-[#071F2A] hover:text-white">Cancel</Button></div>
               </div>}
             </div>
             </div>
@@ -1166,12 +1153,12 @@ export default function DashboardPage() {
 
           <section className="space-y-4">
             <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <div className="min-w-0 flex-1"><h2 className="text-sm font-semibold uppercase tracking-wide text-[#071F2A]">Payment Methods</h2><p className="mt-1 max-w-[230px] text-xs text-gray-500">Only the card brand and last four digits are saved.</p></div>
+              <div className="min-w-0 flex-1"><h2 className="text-sm font-semibold uppercase tracking-[1.2px] text-[#071F2A]">Payment Methods</h2></div>
               <Button type="button" onClick={() => { setPaymentDraft({ cardNumber: "", expiryDate: "", cvv: "", nameOnCard: "" }); setShowPaymentForm(true); setShowAddressForm(false); setSavedDetailsError(""); }} className="h-10 w-full shrink-0 justify-center whitespace-nowrap rounded-none border border-[#071F2A] bg-[#071F2A] px-3 text-[10px] font-semibold uppercase tracking-wide text-white transition-colors hover:!bg-white hover:!text-[#071F2A] sm:w-[190px]"><Plus className="h-4 w-4" />Add Payment Method</Button>
             </div>
-            <div className="border border-gray-200 bg-white">
-            <div className="flex flex-col gap-3 p-5 sm:p-6">
-              {savedPaymentMethods.length > 0 && <p className="order-2 text-[10px] font-semibold uppercase tracking-[1.2px] text-gray-500">Saved methods · {savedPaymentMethods.length}</p>}
+            <div>
+            <div className="flex flex-col gap-3">
+              
               {savedPaymentMethods.length === 0 && <p className="order-2 border border-dashed border-gray-300 px-4 py-6 text-center text-sm text-gray-500">No saved payment methods yet.</p>}
               {savedPaymentMethods.map((method) => <div key={method.id} className="order-2 flex items-center justify-between gap-4 border border-gray-200 p-4">
                 <div className="flex min-w-0 items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border border-gray-300 bg-white p-1">{["Visa", "Mastercard", "UnionPay"].includes(method.brand) ? <img src={`/payment/${method.brand.toLowerCase()}.png`} alt={`${method.brand} logo`} className={`h-full w-full rounded-full object-contain ${method.brand === "Visa" ? "scale-[1.65]" : method.brand === "Mastercard" ? "scale-[1.3]" : ""}`} /> : <CreditCard className="h-4 w-4 text-[#071F2A]" />}</span><div className="min-w-0"><p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[#071F2A]">{method.brand}{method.isDefault && <span className="inline-flex h-[18px] shrink-0 items-center border border-gray-300 px-2 text-[9px] font-semibold uppercase leading-none tracking-wide text-gray-500">Default</span>}</p><p className="mt-1 text-xs font-medium tracking-wide text-gray-700">{"****  ****  ****  "}{method.lastFour}</p><p className="mt-1 truncate text-xs text-gray-500">{method.nameOnCard} · Expires {method.expiryDate}</p></div></div>
@@ -1186,7 +1173,7 @@ export default function DashboardPage() {
                   <input aria-label="Name on card" placeholder="Name on card *" value={paymentDraft.nameOnCard} onChange={(event) => setPaymentDraft({ ...paymentDraft, nameOnCard: event.target.value })} className="h-11 rounded-none border border-gray-300 bg-white px-3 text-sm outline-none focus:border-[#071F2A] sm:col-span-2" />
                 </div>
                 <p className="text-[11px] leading-5 text-gray-500">The card number and CVV are used only while saving, then discarded. CVV is never saved.</p>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2"><Button type="button" onClick={savePaymentMethod} className="h-10 w-full rounded-none border border-[#071F2A] bg-[#071F2A] px-3 text-xs font-semibold uppercase tracking-wide text-white transition-colors hover:!bg-white hover:!text-[#071F2A]">Save Payment Method</Button><Button type="button" variant="outline" onClick={() => { setShowPaymentForm(false); setPaymentDraft({ cardNumber: "", expiryDate: "", cvv: "", nameOnCard: "" }); setSavedDetailsError(""); }} className="h-10 w-full rounded-none border-[#071F2A] bg-white px-3 text-xs font-semibold uppercase tracking-wide text-[#071F2A] transition-colors hover:bg-[#071F2A] hover:text-white">Cancel</Button></div>
+                <div className="flex justify-end gap-2"><Button type="button" onClick={savePaymentMethod} className="h-10 rounded-none border border-[#071F2A] bg-[#071F2A] px-5 text-xs font-semibold uppercase tracking-wide text-white transition-colors hover:!bg-white hover:!text-[#071F2A]">Save Payment Method</Button><Button type="button" variant="outline" onClick={() => { setShowPaymentForm(false); setPaymentDraft({ cardNumber: "", expiryDate: "", cvv: "", nameOnCard: "" }); setSavedDetailsError(""); }} className="h-10 rounded-none border-[#071F2A] bg-white px-5 text-xs font-semibold uppercase tracking-wide text-[#071F2A] transition-colors hover:bg-[#071F2A] hover:text-white">Cancel</Button></div>
               </div>}
             </div>
             </div>
@@ -1198,8 +1185,8 @@ export default function DashboardPage() {
           <div className="space-y-8 sm:space-y-10">
             <section className="space-y-4">
               <h2 className="text-sm font-semibold uppercase tracking-[1.2px] text-[#071F2A]">Profile information</h2>
-              <Card className="rounded-none border-gray-200 bg-white shadow-sm">
-                <CardContent className="p-5 sm:p-6">
+              <div>
+                <div className="space-y-6">
                   <input
                     ref={profileImageInputRef}
                     type="file"
@@ -1208,7 +1195,7 @@ export default function DashboardPage() {
                     className="sr-only"
                     aria-label="Choose a profile photo"
                   />
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-4 border border-gray-200 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                     <div className="flex min-w-0 items-center gap-4">
                       <Image src={profileAvatar} alt="Your profile photo" width={64} height={64} unoptimized className="h-14 w-14 shrink-0 rounded-full border border-gray-200 object-cover object-top sm:h-16 sm:w-16" />
                       <div className="min-w-0">
@@ -1217,15 +1204,15 @@ export default function DashboardPage() {
                         {avatarError && <p className="mt-2 text-xs text-red-600">{avatarError}</p>}
                       </div>
                     </div>
-                    <div className="flex items-center gap-4 pl-[4.5rem] text-xs font-semibold uppercase tracking-wide sm:pl-0">
+                    <div className="flex items-center gap-4 pl-[4.5rem] text-xs font-semibold uppercase tracking-wide sm:border-l sm:border-gray-200 sm:pl-5">
                       <button type="button" onClick={resetProfileImage} className="text-gray-400 transition-colors hover:text-gray-600">Delete</button>
                       <button type="button" onClick={() => profileImageInputRef.current?.click()} className="text-[#071F2A] underline underline-offset-4 hover:text-gray-600">Upload</button>
                     </div>
                   </div>
-                  <div className="mt-6">
+                  <div className="mt-6 border border-gray-200 p-4 sm:p-5">
                     <div className="mb-4 flex items-center justify-between">
                       <p className="text-xs font-semibold uppercase tracking-wide text-[#071F2A]">Full name</p>
-                      {!isProfileEditing && <button type="button" onClick={() => setIsProfileEditing(true)} className="text-xs font-semibold uppercase tracking-wide text-[#071F2A] underline underline-offset-4 hover:text-gray-600">Edit</button>}
+                      {!isProfileEditing && <button type="button" onClick={() => { setProfileBirthdayDraft(membership.birthday); setIsProfileEditing(true); }} className="text-xs font-semibold uppercase tracking-wide text-[#071F2A] underline underline-offset-4 hover:text-gray-600">Edit</button>}
                     </div>
                     {isProfileEditing ? <>
                       <div className="grid gap-4 sm:grid-cols-2">
@@ -1238,6 +1225,10 @@ export default function DashboardPage() {
                           <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[1px] text-gray-500">{field.label}</span>
                           <input type={field.type} value={profileDetails[field.key]} onChange={(event) => { setProfileDetails((current) => ({ ...current, [field.key]: event.target.value })); setSettingsSaveStatus("saving"); if (saveStatusTimerRef.current) clearTimeout(saveStatusTimerRef.current); }} className="h-11 w-full rounded-none border border-gray-300 bg-white px-3 text-sm text-[#071F2A] outline-none transition-colors focus:border-[#071F2A]" />
                         </label>)}
+                        <label className="block min-w-0">
+                          <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[1px] text-gray-500">Birthday</span>
+                          <input type="date" value={profileBirthdayDraft} onChange={(event) => { setProfileBirthdayDraft(event.target.value); setSettingsSaveStatus("saving"); if (saveStatusTimerRef.current) clearTimeout(saveStatusTimerRef.current); }} className="h-11 w-full rounded-none border border-gray-300 bg-white px-3 text-sm text-[#071F2A] outline-none transition-colors focus:border-[#071F2A]" />
+                        </label>
                       </div>
                       <div className="mt-4 flex flex-wrap justify-end gap-2">
                         <Button type="button" onClick={saveProfileDetails} className="h-10 rounded-none bg-[#071F2A] px-4 text-[10px] font-semibold uppercase tracking-wide text-white hover:bg-[#0d3545]">Save changes</Button>
@@ -1249,19 +1240,14 @@ export default function DashboardPage() {
                         { label: "Last name", value: profileDetails.lastName },
                         { label: "Email address", value: profileDetails.email },
                         { label: "Phone number", value: profileDetails.phone },
+                        { label: "Birthday", value: membership.birthday || "Not provided" },
                       ]).map((field) => <div key={field.label}>
                         <dt className="text-[10px] font-semibold uppercase tracking-[1px] text-gray-500">{field.label}</dt>
                         <dd className="mt-1 break-words text-sm font-medium text-[#071F2A]">{field.value}</dd>
                       </div>)}
                     </dl>}
                   </div>
-                </CardContent>
-              </Card>
-              <div className="border border-gray-200 bg-white p-5 sm:p-6">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-[#071F2A]">Birthday</h3>
-                <p className="mt-1 text-xs text-gray-500">Used to prepare your annual birthday voucher.</p>
-                <label htmlFor="account-membership-birthday" className="mt-4 block text-[10px] font-semibold uppercase tracking-wide text-gray-500">Date of birth</label>
-                <input id="account-membership-birthday" type="date" value={membership.birthday} onChange={(event) => setMembership((current) => ({ ...current, birthday: event.target.value }))} className="mt-2 block h-11 w-full max-w-sm border border-gray-300 bg-white px-3 text-sm text-[#071F2A] outline-none focus:border-[#071F2A]" />
+                </div>
               </div>
             </section>
 
